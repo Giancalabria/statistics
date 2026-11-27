@@ -119,6 +119,7 @@ Errores que anticipó para el 2° parcial:
 - El estimador tiene que ser coherente con el parámetro: nunca comparar contra Δ₀.
 - **Sin β ni n en ensayos de medias con t** (necesitan la t no central).
 - Diferencia mínima o máxima: un solo límite, con t(1−α).
+- Comparar dos grupos con una tabla de clases («¿qué marca se elegiría?», VI-20a; «¿existen diferencias…?», 2° parcial 19/11/26) es comparación de **medias** con las marcas de clase (test F previo y t), no χ². Sin dirección, la muestra orienta, y las hipótesis se escriben igual (en palabras y en símbolos): en el 19/11 el 1a sin hipótesis fue «Mal».
 
 ## 9. Contrastes χ² (Tema VI)
 
@@ -134,7 +135,8 @@ Errores que anticipó para el 2° parcial:
   - bondad: **clases efectivas** − 1 − (parámetros estimados con la muestra).
 - **Completar el dominio**: agregar clase al final y/o al principio con O = 0 y probabilidad **acumulada** (G o F), no puntual.
   - Son clases **nuevas**: no se estiran las observadas. Se amalgaman solo si su E < 5. En VI-15 (Gumbel del mínimo), «≤ 0» da E = 7,04, queda sola y por eso ν = 4.
-  - Depende del dominio del modelo: Gumbel y normal, en los dos extremos; Weibull, exponencial y gamma (x ≥ 0) con datos desde 0, solo al final.
+  - Depende del dominio del modelo: Gumbel y normal, en los dos extremos; Weibull, exponencial y gamma (x ≥ 0) con datos desde 0, solo al final. Si los datos de una gamma empiezan más arriba (100 en el 19/11), se agrega también «0 a 100» con F(100).
+  - Gamma por momentos: r = (x̄/S)², λ = x̄/S²; F con `DISTR.GAMMA.N(x; r; 1/λ; VERDADERO)`. Mostrar la tabla Fo, P, Fe, (Fo − Fe)²/Fe con 4 decimales y la suma: en el 19/11 el profesor puso «?» en el χ² final (1c, «Bien −»).
 - **Modelos continuos** (29/10):
   - Primero procesar los datos (x̄ y S con las marcas de clase). Las probabilidades siempre por intervalos.
   - Parámetros por momentos:
@@ -185,6 +187,8 @@ Teoría y mínimos cuadrados el 29/10; validación, inferencias y VII-13 resuelt
 - Ensayo de β₁: **no hay bilateral**. «Disminuye en más de 0,25» ⇒ H1: β₁ < −0,25 (más negativo); b₁c = β₁₀ − t(1 − α)·S_b₁. Ojo con el signo.
 - ρ por Fisher (Zρ ± Z(1 − α/2)·√(1/(n − 3))); ρ² = los límites al cuadrado. Casi nunca pide ρ: pide la influencia (ρ²).
 - «Promedio» (o «toda la estructura») ⇒ E(y | x₀); un caso puntual («un sector», «un acero») ⇒ **intervalo de predicción** (pronóstico, con «1 +» en la raíz). Un pronóstico es un intervalo.
+- **Escribir el modelo** (2° parcial 19/11/26, problema 3: «no puse modelo» ⇒ Mal): poblacional puntual y = β₀ + β₁x + ε, promedio E(y|x) = β₀ + β₁x y estimador ŷ = b₀ + b₁x con los valores (apunte, p. 113).
+- **Elegir la forma del modelo**: «nunca uno se tiene que quedar con las variables tal cual las observa … uno tiene que pensar cómo me conviene trabajar la variable» (26/11, con el ejemplo de aplicar ln a Y y comparar R², R² ajustado y S). En clase (05/11): la forma depende de cómo cambian las variables (absoluto o en %). No dijo qué hacer cuando el lineal se valida y un linealizable ajusta mejor: en el 19/11 queda la duda (ver `GUIA_CONTROL.md` 3.4 sexies).
 - Modelos log: doble log ⇒ elasticidad (% por %); log-lineal ⇒ coeficiente·100 = % de Y por unidad de X; lineal-log ⇒ β₁/100 unidades de Y por 1 % de X. Si X ya está en %, es **punto porcentual**, no 1 %.
 
 ### 10.3 Múltiple (para el final)

@@ -88,7 +88,8 @@ Si muestra **⚠️ las 2 IA contra las reglas**, la app eligió lo de las IA, p
 - IC interpretado en %.
 
 ### Comparación de medias (Tema V)
-- **Frases**: «promedio», «rendimiento», «performance» de dos grupos; «supera en X», «diferencia de más del X%».
+- **Frases**: «promedio», «rendimiento», «performance» de dos grupos; «supera en X», «diferencia de más del X%»; «¿existen diferencias en [variable] en los procedimientos?» con una tabla de clases de dos grupos (19/11/26, como VI-20a).
+- **Sin dirección** («¿existen diferencias?», «¿difieren?»): la muestra orienta. Escribir en la justificación los dos x̄ y H0/H1 **en palabras** («la media de incrustaciones con B no supera a la de A»): el profesor puso «Mal» sin hipótesis.
 - **¿Apareadas?** Solo si es el mismo individuo o la misma unidad experimental (no por n iguales).
 - **Test F previo** (unilateral, α = 0,10) → amalgamado (S ponderada) o Welch (ν truncado).
 - **Nunca bilateral**: la muestra orienta.
@@ -126,9 +127,11 @@ Fuentes: clases del 06/08 y del 22/10 (Poisson de la guía: «se cumple el proce
 
 ### Regresión (Tema VII)
 - **Frases**: «recta», «modelo lineal», «asociación lineal», «por cada unidad de X» (β₁, contribución marginal), «influencia porcentual» (r², coeficiente de determinación).
-- ¿Cuál es Y (explicada) y cuál X (explicativa)?
+- ¿Cuál es Y (explicada) y cuál X (explicativa)? **X es la que «influye sobre / incide en / afecta a» la otra, y la que sigue a «por cada»** (19/11/26: la app las tenía al revés).
+- ¿Está escrito el **modelo**? Poblacional y = β0 + β1·x + ε (ε = perturbación del entorno) y estimador ŷ = b0 + b1·x con los números.
+- ¿Los datos son rectos? Mirar la tabla «Elección del modelo» (lineal contra log-lineal, lineal-log y doble log): elegir uno y justificarlo (se valida, r² más alto, y responde lo que pregunta: «por cada unidad de X» ⇒ X sin log; «por cada 1 %» ⇒ X con log).
 - Promedio → IC de la media de Y; valor puntual → pronóstico (intervalo de predicción).
-- «Máximo / mínimo por cada unidad» → un límite del IC de β₁.
+- «Máximo / mínimo por cada unidad» → un límite del IC de β₁, con t(1 − α). Si b1 es negativo, el «máximo» β1 ≤ −0,4584 se lee «disminuye **como mínimo** 0,4584».
 - **Solo regresión simple entra en el parcial** (múltiple, para el final).
 - ¿Validó el modelo antes de usarlo (aunque no lo pidan)? ¿Se valida para el uso del problema (técnico ⇒ r² ≥ 0,8)? Si no es válido, la pregunta no tiene sentido.
 - ¿Están bien Y, X y sus **unidades** (campos «Y/X en palabras» y «Unidad»)? Las conclusiones las usan.
@@ -208,6 +211,18 @@ Todas quedaron corregidas, pero en el parcial va a haber frases nuevas. Cuando l
 
 **Qué mirar:** ¿el uso que tomó la app es el del problema? El mínimo es orientativo: si el problema es de otro campo, se cambia el criterio y se justifica.
 
+### 3.4 sexies El 2° parcial real (19/11/26): lo que copié de la app y el profesor marcó
+Problemas 1 y 3 (el 2, proporción, está aparte). A ciegas, antes de corregir: reglas 1/4, consenso 1/4 (sin consensos equivocados, pero con «una sola lectura» y «sin consenso» que elegían mal).
+- **1a «¿Existen diferencias en la presencia de incrustaciones en los procedimientos?»** (tabla de clases con A y B, sin riesgo). Nota: **Mal**, «no puse las hipótesis». Las reglas lo tomaban como bondad de ajuste («faltan datos», arrastrado por el «modelo Gamma» del c). Es **comparación de dos medias** con datos agrupados, como VI-20a: test F previo (no rechaza, Sa = 55,0899), sin bilateral, la muestra orienta (x̄B = 229 > x̄A = 206,5217 p.p.m.) ⇒ H0: μB − μA ≤ 0 vs H1: μB − μA > 0, α = 0,05 elegido; dc = 10,7231 < d = 22,4783 ⇒ se rechaza. La justificación de H0 era el texto genérico «H1 recoge lo que el enunciado quiere probar», que acá no es cierto (el enunciado no da dirección). *(Corregido: «¿existen / hay diferencias?» con una tabla de clases de dos grupos es comparación de medias; la justificación dice que la muestra orienta, con los dos x̄, y escribe H0 y H1 en palabras y en símbolos; la variable y su unidad salen del encabezado de la columna de clases.)*
+- **1b «diferencia mínima del procedimiento B respecto del A»** (NC 90%). Nota: Bien (la IA por tema lo tenía bien; las reglas no): las reglas daban la cota de **μA − μB** (−30,8252) por el orden de las columnas. Lo correcto: μB − μA ≥ **14,1313 p.p.m.** *(Corregido: va primero el grupo que el inciso nombra primero.)*
+- **1c Gamma de A con 5% de riesgo.** Nota: Bien −, con «?» en el χ² final. El valor de la app es correcto (recalculado con scipy): r = (x̄/S)² = 15,3615, λ = x̄/S² = 0,074382, clases nuevas 0 a 100 (F) y 350 a ∞ (G), amalgamadas por Fe < 5 ⇒ 5 clases efectivas, ν = 5 − 1 − 2 = 2, **χ² = 1,7706** < 5,9915 ⇒ buen candidato. Lo flojo era la presentación: λ = 0,0744 (con 4 decimales las P ya no cierran), aportes como 0,166 y 0,826, sin la F de la Gamma ni la clase 0 a 100 explicada. *(Corregido: tabla con P, Fe y (Fo − Fe)²/Fe con 4 decimales fijos y la suma; λ con 6 decimales; F de la Gamma con su fórmula en Excel `DISTR.GAMMA.N(x; r; 1/λ; VERDADERO)` y un ejemplo; qué clases se agregan por el dominio y por qué; qué parámetros restan en ν.)* No sé qué escribí yo en el χ²: si no copié la tabla, el «?» puede ser por eso.
+- **3 «por cada ppm de partículas de óxido, ¿cuál será el máximo espesor…?»** Nota: **Mal**, «no puse modelo» y «?» en la justificación. La app tenía **X e Y al revés** (Y = partículas, X = espesor): leyó «influye sobre **el** espesor» como «regresión … sobre el» (X) y respondió «por cada μ de espesor, las partículas cambian como máximo −1,0704 ppm/μ». Además no escribía el modelo, no procesaba los datos cuando el inciso pedía solo la cota, decía «no se reconoció el uso» (es técnico) y no miraba que los datos bajan en curva. *(Corregido: lo que «influye sobre / incide en / afecta» es X y lo que sigue a «por cada» también; la resolución escribe el modelo poblacional y = β0 + β1·x + ε, el promedio y el estimador ŷ = b0 + b1·x; procesa los datos siempre; justifica la H0 de la validación; reconoce el uso técnico (galvanizado, recubrimiento, óxido, ppm); compara el lineal con los linealizables en una tabla «Elección del modelo»; si el logarítmico lineal ajusta mejor y también responde «por cada unidad de X», muestra la cota con ese modelo, en %.)*
+  - Bien resuelto (lineal): ŷ = 10,0365 − 0,6074·x; r² = 0,8613 ≥ 0,8 (técnico) y |t| = 7,4769 > t(0,95; 9) = 1,8331 ⇒ se valida; **β1 ≤ −0,4584 μ/ppm** con 95% (b1 + t(0,95; 9)·Sb1 = −0,6074 + 1,8331·0,0812): por cada ppm el espesor disminuye como mínimo 0,4584 μ.
+  - Elección del modelo: lineal r² = 0,8613; logarítmico lineal 0,9347; lineal logarítmico 0,9821; doble log 0,8049. «Por cada ppm» es un cambio absoluto de X ⇒ lineal o log-lineal. Con el log-lineal: β1·100 ≤ −19,1054 % ⇒ por cada ppm el espesor baja como mínimo un 19,11 %.
+  - **Duda que no se puede cerrar con las fuentes**: si el profesor quería el lineal o el linealizable. La app resuelve con el lineal y muestra la alternativa; elegir uno y **justificarlo** (r², validación y que responda «por cada ppm»).
+
+**Qué mirar:** en regresión, ¿cuál es X (la que influye, la que sigue a «por cada»)? ¿Está escrito el modelo? ¿Los datos son rectos o curvos (mirar la tabla «Elección del modelo»)? En comparaciones sin dirección, ¿las hipótesis están en palabras, con la muestra que orienta?
+
 ### 3.5 Diferencias a propósito con la guía (la app sigue al profesor)
 | Ejercicio | Guía | App | Por qué |
 |---|---|---|---|
@@ -223,5 +238,6 @@ Todas quedaron corregidas, pero en el parcial va a haber frases nuevas. Cuando l
 | Exámenes 2024 (Notion) | 8/12 | 2 |
 | 1° parcial 29/04/25 | 4/5 | 1 |
 | 2° parcial 10/11/25 | 2/5 | 1 |
+| 2° parcial 19/11/26, problemas 1 y 3 (el real) | 1/4 | 0 (pero «una sola lectura» y «sin consenso» mal) |
 
 Después de cada uno se corrigieron las reglas (hoy acierta todos los del banco), pero **cada examen nuevo trajo errores nuevos**: hay que contar con que en el parcial aparezcan uno o dos.

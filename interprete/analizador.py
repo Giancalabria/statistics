@@ -3403,6 +3403,15 @@ def analizar(planteo: str, incisos: Optional[IncisosIn] = None, tablas: Optional
         if acc:
             an.datos["accion"] = acc
             an.evidencias.append(Evidencia("accion", acc, "", f"lo que se hace al rechazar H0 (criterio {an.criterio})"))
+    if (an.tema in TEMAS_VARIABLE or an.tema.startswith("chi")) and "variable" not in an.datos:
+        # tabla de clases: el encabezado de la columna de intervalos es la variable con su unidad (paso 1)
+        from .variable import variable_de_tabla
+        vt = variable_de_tabla(an.tablas)
+        if vt:
+            an.datos["variable"] = vt[0]
+            an.datos.setdefault("unidad", vt[1])
+            an.evidencias.append(Evidencia("variable", f"{vt[0]} ({vt[1]})", "", "encabezado de la columna de clases "
+                                                                              "de la tabla (paso 1: la variable con su unidad)"))
     if an.tema in TEMAS_VARIABLE and "unidad" not in an.datos:
         texto_u = an.planteo + " " + " ".join(i.texto for i in an.incisos)
         u = detectar_unidad(texto_u, an.datos) or unidad_en_palabras(texto_u)

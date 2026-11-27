@@ -98,6 +98,7 @@ Diseño (todavía no hay muestra): pasos 1 a 5.
 - **Optimista** (control de proceso, recepción de un **proveedor habitual**, controles de rutina): H0 = «cumple, está bajo control». Rechazar = detener el proceso o rechazar el lote.
 - **La igualdad va siempre en H0.**
 - **Sin bilaterales** en σ², σ, p ni comparaciones: «jamás me planteen una hipótesis bilateral en comparación». La muestra orienta: si S₂ > S₁, solo se puede intentar probar σ₂ > σ₁.
+- **«¿Existen diferencias…?» sin dirección**: igual se escriben H0 y H1, en palabras y en símbolos, y se justifica con la muestra: «como x̄B = 229 > x̄A = 206,52, lo único que se puede probar es μB > μA (H1); H0: la media con B no supera a la de A». Sin esto el 1a del 19/11 fue «Mal».
 - **α no dado**: se elige y se justifica (chico ≤ 0,01; estándar 0,05; grande ≥ 0,10). Ruleta: 0,05 «no porque sea estándar», sino porque el perito tiene que ser imparcial. **Una vez fijado, no se toca.** Nunca decidir con el p-valor.
 
 ### Justificar la distribución
@@ -224,7 +225,7 @@ Decir qué evento es en palabras («no implementar la modificación cuando la pr
 
 ## 5. Tema V · Comparación de medias
 
-**Se reconoce por**: «promedio», «rendimiento», «performance» de dos grupos; «supera en X», «más de un X% más».
+**Se reconoce por**: «promedio», «rendimiento», «performance» de dos grupos; «supera en X», «más de un X% más»; «¿existen diferencias en [variable] en los procedimientos?» con una tabla de clases de dos grupos (VI-20a; 2° parcial 19/11/26).
 
 **Controlar de la app**
 - **¿Apareadas?** Solo si es el mismo individuo o la misma unidad experimental («los mismos operarios antes y después»). **No** por n iguales.
@@ -270,13 +271,15 @@ Decir qué evento es en palabras («no implementar la modificación cuando la pr
 - N ≥ 60 y todos los E ≥ 5 (los O pueden ser 0). Si un E < 5, **amalgamar** con la clase vecina (O y E juntos). N < 60: anotarlo como limitación.
 - ν: tablas, (f − 1)(k − 1); bondad, **clases efectivas** − 1 − parámetros estimados con la muestra (Poisson con x̄ ⇒ 1; uniforme o patrón histórico ⇒ 0).
 - **Completar el dominio**: una clase nueva al final (y/o al principio) con O = 0 y probabilidad **acumulada** (G en la última, F en la primera), nunca la puntual. Son clases nuevas: se amalgaman solo si su E < 5.
-  - Normal y Gumbel: los dos extremos. Exponencial, Weibull y gamma (x ≥ 0) con datos desde 0: solo al final.
+  - Normal y Gumbel: los dos extremos. Exponencial, Weibull y gamma (x ≥ 0) con datos desde 0: solo al final; si empiezan más arriba (100), también «0 a 100» con F(100).
+- **Copiar la tabla entera**: Clase, Fo, P, Fe, (Fo − Fe)²/Fe con 4 decimales y la suma = χ². En el 19/11 el profesor puso «?» en el χ² final.
 - CR siempre a la derecha: χ²calc > χ²(1 − α; ν). α en general 0,05.
 - **Ajuste demasiado perfecto**: si χ²calc < χ²(α; ν), sospechar de los datos.
 
 **Modelos continuos**: x̄ y S con las marcas de clase; probabilidades por intervalos.
 - Gumbel: β = S·√6/π; θ = x̄ + 0,5772·β (mínimo) o θ = x̄ − 0,5772·β (máximo).
 - Weibull: por Solver, Buscar objetivo o la tabla de ajuste por momentos (CV = S/x̄): **decir cuál se usó**.
+- Gamma: r = (x̄/S)², λ = x̄/S² (λ con 6 decimales); F(x) = `DISTR.GAMMA.N(x; r; 1/λ; VERDADERO)`. Restan 2 grados de libertad.
 - **Mejor ajuste** = el de menor χ² entre los que no se rechazan.
 
 **Conclusión: ¿«sigue» o «es un buen candidato»?**
@@ -300,7 +303,9 @@ Decir qué evento es en palabras («no implementar la modificación cuando la pr
 **Se reconoce por**: «recta», «modelo lineal», «asociación lineal», «por cada unidad de X» (β₁), «influencia porcentual» (r²). Regresión **múltiple no entra** en el parcial.
 
 **Controlar de la app**
-- ¿Cuál es Y (explicada, aleatoria) y cuál X (explicativa)? Nunca decir «variable independiente». Revisar las unidades.
+- ¿Cuál es Y (explicada, aleatoria) y cuál X (explicativa)? **X es la que «influye sobre» la otra y la que sigue a «por cada»**. Nunca decir «variable independiente». Revisar las unidades.
+- **Escribir el modelo** (19/11: «no puse modelo» ⇒ Mal): y = β0 + β1·x + ε (poblacional, ε = perturbación del entorno), E(y | x) = β0 + β1·x (promedio) y ŷ = b0 + b1·x con los números.
+- ¿Los datos son curvos? Tabla «Elección del modelo» de la app: elegir y **justificar** (se valida, r² mayor, y responde la pregunta: «por cada unidad de X» ⇒ lineal o log-lineal; «por cada 1 %» ⇒ lineal-log o doble log).
 - ¿Validó el modelo, con el mínimo de r² del **uso del problema**?
 - «Disminuye en más de 0,25» ⇒ **β₁₀ = −0,25** y cola izquierda: revisar el signo.
 - ¿x₀ está dentro del entorno observado? Si no, es extrapolar y hay que decirlo.
@@ -320,6 +325,7 @@ Si no se valida, «la pregunta no tiene sentido»: no se lo usa para estimar.
 
 **Interpretar en términos del problema, con unidades**
 - b1: «por cada m/min más de velocidad, el desgaste aumenta en promedio 0,002577 mm» (contribución marginal).
+- «Por cada ppm, ¿cuál será el máximo…?» ⇒ límite superior de β1 con t(1 − α; n − 2). Con b1 negativo: β1 ≤ −0,4584 μ/ppm ⇒ «por cada ppm el espesor disminuye como mínimo 0,4584 μ».
 - r²: «la velocidad influye en un 99,30% sobre el desgaste; el resto, la perturbación del entorno u otras variables».
 - b0: solo «en teoría», si x = 0 está en el entorno observado. **β₀ no se estima**: el modelo vale de x mín a x máx.
 
@@ -345,6 +351,7 @@ Se sacan con *Probability Distributions* o con Excel (en castellano). La app ya 
 | F(1 − α; ν₁; ν₂) | `INV.F(1−α; ν₁; ν₂)` |
 | F_F(x), acumulada de la F | `DISTR.F.N(x; ν₁; ν₂; VERDADERO)` |
 | χ²(1 − α; ν) | `INV.CHICUAD(1−α; ν)` |
+| Gamma acumulada F(x) (r, λ) | `DISTR.GAMMA.N(x; r; 1/λ; VERDADERO)` |
 | Binomial puntual P_b(r) | `DISTR.BINOM.N(r; n; p; FALSO)` |
 | Binomial F_b(r) = P(R ≤ r) | `DISTR.BINOM.N(r; n; p; VERDADERO)` |
 | Binomial G_b(r) = P(R ≥ r) | `1 − DISTR.BINOM.N(r − 1; n; p; VERDADERO)` |

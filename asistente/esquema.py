@@ -71,6 +71,7 @@ for _tema in ("media", "varianza", "dos_medias", "dos_varianzas", "proporcion"):
     CLAVES_TEMA[_tema][0].extend(["variable", "unidad", "accion"])
 for _tema in ("chi_contingencia", "chi_ajuste"):
     CLAVES_TEMA[_tema][0].append("variable")
+CLAVES_TEMA["chi_ajuste"][0].append("unidad")   # la variable de una tabla de clases trae su unidad («(en p.p.m.)»)
 _OTRO_TEMA_INC = list(dict.fromkeys(_UNA_POB_INC + CLAVES_TEMA["dos_medias"][1] + CLAVES_TEMA["dos_varianzas"][1]))
 for _tema, (_datos, _params) in CLAVES_TEMA.items():
     CLAVES_TEMA[_tema] = (_datos, list(dict.fromkeys(_params + _OTRO_TEMA_INC)))
