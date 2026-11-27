@@ -1043,5 +1043,136 @@
     ]
    ]
   ]
+ },
+ {
+  "id": "U2",
+  "examen": "2° parcial 19/11/2026 (tema 2), corregido por el profesor: 2a Bien − (mal la conclusión), 2b R (mal el paso a paso)",
+  "planteo": "En un proceso productivo se especifica un porcentaje de fallas máximo del 5%. De una muestra de 105 unidades elegidas al azar, se detectó que 98 de las unidades no tienen fallas.",
+  "incisos": [
+   [
+    "a",
+    "¿Considera que el proceso cumple con la especificación, tomando un riesgo máximo del 10%?"
+   ],
+   [
+    "b",
+    "Para un riesgo del 5%, estimar el porcentaje de unidades defectuosas."
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    "rc = 9",
+    [
+     "d",
+     "no_rechaza"
+    ]
+   ],
+   [
+    [
+     "n",
+     0.0272
+    ],
+    [
+     "n",
+     0.1326
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "D1",
+  "examen": "1er parcial 29/04/2025 (tema 1), corregido por el profesor (nota 7): 1a B, 1b B− (β mal calculado: reemplazó σ por otro número)",
+  "planteo": "El departamento de ingeniería de un establecimiento ha desarrollado un nuevo dispositivo que quiere implementar en el proceso de fabricación. Luego de pruebas experimentales, se piensa que el nuevo dispositivo aumenta la productividad a un promedio de 5,8 piezas por minuto. El proceso de fabricción actual tiene una productividad promedio de 4,2 piezas por minuto con un desvío estándar de 1,53 piezas por minuto. El departamento de ingeniería propone que es conveniente establecer una probabilidad de 0,95 de instalar el nuevo dispositivo cuando con él se obtiene un valor promedio de 5,8 piezas por minuto; en cambio el gerente general desea asumir la certeza del 99% de no instalar el nuevo dispositivo, cuando con él no se consigue el efecto deseado. Se asume que el desvío estándar no se modificará.",
+  "incisos": [
+   [
+    "a",
+    "Indicar el tamaño de la muestra y la hipótesis adecuada, también establecer la condición de rechazo y la regla de decisión."
+   ],
+   [
+    "b",
+    "¿Cuál es la probabilidad de no implementar el dispositivo cuando la productividad es de 4,8 piezas por minuto?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    "n = 15",
+    [
+     "n",
+     5.119
+    ]
+   ],
+   [
+    [
+     "n",
+     0.7903
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "D2",
+  "examen": "1er parcial 29/04/2025 (tema 1), corregido por el profesor (nota 7): 2a M (hipótesis con criterio optimista; el profesor marcó «P», pesimista), 2b B, 2c B",
+  "planteo": "Un establecimiento agropecuario ha realizado una compra de un lote de cerdos para faena. Con el motivo de estimar la producción de chacinados decide efectuar un control del lote adquirido, de manera que si el lote pesa en promedio más de 45 Kg y un desvío estándar menor a 6,5 Kg, se usará para chacinados de primera categoría, caso contrario se usará para segunda categoría. A tal efecto se tomó una muestra de 20 cerdos elegidos al azar obteniéndose los siguientes resultados de pesos (medidos en Kg): 50,1 - 51,1 - 50,8 - 44,1 - 43,7 - 43,1 - 50,5 - 43,5 - 42,5 - 51,5 - 50,2 - 50,9 - 50,8 - 51,5 - 42,3 - 51,8 - 51,4 - 51,7 - 42,1 - 50,6",
+  "incisos": [
+   [
+    "a",
+    "¿Considera que los datos son concluyentes como para usar el lote para chacinados de primera categoría? Asumir un riesgo del 1%."
+   ],
+   [
+    "b",
+    "Estimar la resistencia promedio y el desvío estándar de todo el lote. Tomar un N.C.= 99%"
+   ],
+   [
+    "c",
+    "¿Cuántos cerdos más se deberán pesar para reducir en un 15% el error de estimación del valor promedio calculado anteriormente?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    "H0: μ ≤ 45",
+    [
+     "n",
+     47.2367
+    ],
+    [
+     "n",
+     4.1198
+    ],
+    [
+     "d",
+     "rechaza"
+    ]
+   ],
+   [
+    [
+     "n",
+     45.6902
+    ],
+    [
+     "n",
+     50.7298
+    ],
+    [
+     "n",
+     2.764
+    ],
+    [
+     "n",
+     6.5629
+    ]
+   ],
+   [
+    [
+     "n",
+     27
+    ],
+    [
+     "n",
+     7
+    ]
+   ]
+  ]
  }
 ]

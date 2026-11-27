@@ -353,7 +353,7 @@ def rd_en_palabras(texto: str, tema: str, d: Dict) -> str:
         texto = re.sub(r"\b(superior|inferior|mayor|menor) (a|que) " + _NUM + r"(?! ?" + re.escape(u) + ")",
                        lambda m: f"{m.group(1)} {m.group(2)} {m.group(3)} {u}", texto)
     acc = acciones(d)
-    if acc and not d.get("control"):
+    if acc and not d.get("control") and not d.get("ambos"):   # con dos condiciones la acción exige rechazar LAS DOS
         si, no = acc
         texto = re.sub(r"se rechaza H0\.(?=\s|$)", f"se rechaza H0: {si}; si no, {no}.", texto)
     return texto

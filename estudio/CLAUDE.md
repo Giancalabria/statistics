@@ -1,6 +1,6 @@
-# Estadística Aplicada: estudio para el 2° parcial
+# Estadística Aplicada: estudio para el recuperatorio del 1er parcial
 
-Carpeta `estudio/` del repo del solver, para preparar el **2° parcial de Estadística Aplicada (UADE)**, que es el que hay que aprobar. Docente: Ing. Sergio Aníbal Dopazo (cátedra Dopazo–García). El plan y el estado de avance están en [PLAN.md](PLAN.md); las reglas del profesor, en [REGLAS_PROFESOR.md](REGLAS_PROFESOR.md); qué controlar del planteo de la app, en [GUIA_CONTROL.md](GUIA_CONTROL.md); la teoría conceptual (qué representa cada símbolo), en [TEORIA.md](TEORIA.md).
+Carpeta `estudio/` del repo del solver, para preparar el **recuperatorio del 1er parcial de Estadística Aplicada (UADE)** (temas I a III: una población; fecha pendiente). El 2° parcial se rindió el 19/11/2026 (notas en `PLAN.md`). Docente: Ing. Sergio Aníbal Dopazo (cátedra Dopazo–García). El plan y el estado de avance están en [PLAN.md](PLAN.md); las reglas del profesor, en [REGLAS_PROFESOR.md](REGLAS_PROFESOR.md); qué controlar del planteo de la app, en [GUIA_CONTROL.md](GUIA_CONTROL.md); la teoría conceptual (qué representa cada símbolo), en [TEORIA.md](TEORIA.md).
 
 ## Prioridad de las fuentes
 

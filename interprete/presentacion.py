@@ -31,7 +31,10 @@ def _v(x) -> str:
 _PIDE_PROBAR = re.compile(
     r"(?:¿\s*)?\b(?:confirman?|confirmar|corroboran?|corroborar|respaldan?|avalan?)\b[^.?;]{0,80}"
     r"|\bse (?:quiere|desea|pretende|busca) (?:probar|demostrar|verificar|comprobar)\b[^.?;]{0,80}"
-    r"|\b(?:quiere|quieren|desea|desean|pretende|pretenden) (?:probar|demostrar)\b[^.?;]{0,80}")
+    r"|\b(?:quiere|quieren|desea|desean|pretende|pretenden) (?:probar|demostrar)\b[^.?;]{0,80}"
+    # «¿los datos son concluyentes como para usar el lote para primera?» (1er parcial 29/04/25): la decisión va en H1
+    r"|\b(?:datos|resultados?|prueba|muestra|experimento)s? (?:son|es|sean|resultan?|fueron|fue) concluyentes? "
+    r"(?:como )?para\b[^.?;]{0,80}")
 
 
 def que_pide_probar(texto: str) -> Optional[str]:
@@ -81,12 +84,24 @@ def justificar_h0(tema: str, tipo: str, d: Dict, criterio: Optional[str], tail: 
         v0 = _v(ref) if ref is not None else f"{sim}₀"
     h0 = f"H0: {sim} {OPUESTO[tail]} {v0}"
     h1 = f"H1: {sim} {SIGNO[tail]} {v0}"
+    cola_txt = None
     if d.get("ambos") and d.get("mu0") is not None and d.get("sigma0") is not None:
+        # cada condición con su propia dirección (1er parcial 29/04/25: μ > 45 kg pero σ < 6,5 kg)
         m0, s0 = _v(d["mu0"]), _v(d["sigma0"])
-        h0 = f"H0: μ {OPUESTO[tail]} {m0} y σ {OPUESTO[tail]} {s0}"
-        h1 = f"H1: μ {SIGNO[tail]} {m0} y σ {SIGNO[tail]} {s0}"
+        tm, ts = d.get("tail_mu") or tail, d.get("tail_sigma") or tail
+        if tm in SIGNO and ts in SIGNO:
+            v0 = f"{m0} para μ y {s0} para σ"
+            h0 = f"H0(μ): μ {OPUESTO[tm]} {m0} y H0(σ): σ {OPUESTO[ts]} {s0}"
+            h1 = f"H1(μ): μ {SIGNO[tm]} {m0} y H1(σ): σ {SIGNO[ts]} {s0}"
+            lado = {"derecha": "a la derecha", "izquierda": "a la izquierda", "bilateral": "bilateral"}
+            cola_txt = (f"Son dos ensayos unilaterales: el de μ {lado[tm]} y el de σ {lado[ts]} (cada zona de rechazo "
+                        "está donde apunta su H1).")
     alt = d.get(ALT[tema])
-    return _lineas_justificacion(tema, tipo, d, criterio, tail, h0, h1, v0, f"{sim} = {v0}", alt, sim)
+    borde = f"μ = {_v(d['mu0'])} / σ = {_v(d['sigma0'])}" if cola_txt else f"{sim} = {v0}"
+    txt = _lineas_justificacion(tema, tipo, d, criterio, tail, h0, h1, v0, borde, alt, sim)
+    if cola_txt:
+        txt = re.sub(r"• El ensayo es [^\n]*$", "• " + cola_txt, txt)
+    return txt
 
 
 def _orientacion_muestra(tema: str, d: Dict, h0: str, h1: str) -> Optional[str]:
@@ -125,7 +140,9 @@ def _lineas_justificacion(tema, tipo, d, criterio, tail, h0, h1, v0, borde, alt=
         lineas.append(f"**El enunciado dice qué se quiere probar** («{d['pide_probar']}»): eso va en {h1}. {h0} es el "
                       f"complemento y lleva la igualdad (el valor de referencia {v0}). Así el error grave (afirmarlo "
                       f"sin que sea cierto) queda acotado por α. (Regla del profesor: primero lo que pide el enunciado; "
-                      f"el criterio pesimista / optimista solo si el enunciado no lo dice.)")
+                      f"el criterio pesimista / optimista solo si el enunciado no lo dice.)" +
+                      (" Es además el **criterio pesimista**: la decisión se toma solo si los datos la prueban."
+                       if criterio == "pesimista" else ""))
     elif criterio == "pesimista":
         lineas.append(f"**Criterio pesimista**: hay una decisión costosa en juego (compra, inversión, cambio). {h0} supone "
                       f"lo desfavorable y solo se la rechaza con evidencia fuerte; {h1} es la situación favorable que "

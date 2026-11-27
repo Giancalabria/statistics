@@ -1,4 +1,4 @@
-# Todo para el examen (2° parcial)
+# Todo para el examen (recuperatorio del 1er parcial; sirve también para el final)
 
 Un solo archivo para tener abierto en el examen. Junta lo que sirve de `GUIA_CONTROL.md` (control de la app), `REGLAS_PROFESOR.md` y `ESTILO_CATEDRA.md` (cómo se escribe), `TEORIA.md` (letras) y `EJERCICIOS_EXPLICADOS.md` (Excel). Esos archivos siguen como estaban.
 
@@ -25,6 +25,39 @@ Un solo archivo para tener abierto en el examen. Junta lo que sirve de `GUIA_CON
 - Se rechaza: «De manera que la hipótesis se rechaza, por lo cual **se puede asegurar que** …».
 - No se rechaza: «De manera que la hipótesis no se rechaza, por lo cual **no hay evidencia suficiente para asegurar que** …». **Nunca «acepto H0».**
 - Intervalo: «P(A ≤ θ ≤ B) = 0,95: se estima con un 95% de confianza que [parámetro en palabras] está entre A y B [unidad]».
+
+---
+
+## 0. Recuperatorio del 1er parcial: una población (μ, σ², p)
+
+**Qué toma**: IC de μ (σ conocido / desconocido), de σ y σ², de p; ensayos de μ, σ², p; diseño (n con α y β, x̄c, CR y RD); β / potencia en un valor; n para reducir el error un %; «cuántos más».
+
+**Controlar de la app (lo que falló en exámenes reales)**
+- **¿Qué cuenta r?** «98 de las unidades **no** tienen fallas» y la especificación habla de las fallas ⇒ r = n − 98 = 7. La app ahora lo escribe («Casos: r = n − 98 = 105 − 98 = 7»); si no aparece ese paso y lo contado es el complemento, corregir r a mano (2° parcial 19/11, 2a y 2b).
+- **Doble condición (media Y desvío) para tomar una decisión** («si pesa en promedio más de 45 kg y el desvío es menor a 6,5 kg, se usa para primera»): lo que habilita la decisión va en H1 ⇒ **criterio pesimista**, H0(μ): μ ≤ 45 y H0(σ): σ ≥ 6,5. Aunque diga «control del lote». La decisión exige rechazar **las dos**. (1er parcial 29/04/25, 2a: «M», el profesor marcó «P».) Si las dos son **especificaciones** («máximo de 1,5 y desvío máximo de 0,015», II-13), es optimista: H0 = cumple, y basta rechazar una para decir que no cumple.
+- **α de un «cuántos más»**: es la confianza del IC que se quiere achicar (la app la hereda del inciso anterior).
+
+**Diseño con α y β (μ con σ conocido)**
+1. Variable en palabras con unidad. Criterio y H0 justificada («nuevo dispositivo ⇒ pesimista: H0: μ ≤ 4,2»).
+2. Las 4 probabilidades en términos del problema: α = P(instalar | μ = μ₀), 1 − α, β = P(no instalar | μ = μ₁), 1 − β. **Leer cuál es cuál**: «probabilidad de 0,95 de instalar cuando se obtiene 5,8» = 1 − β; «certeza del 99% de no instalar cuando no se consigue el efecto» = 1 − α.
+3. Fractiles **con su valor**: Z(1 − α) = Z(0,99) = 2,3263; Z(1 − β) = Z(0,95) = 1,6449 (el profesor los escribió en rojo donde faltaban).
+4. n = [(Z(1−α) + Z(1−β))·σ/(μ₁ − μ₀)]² = … → entero superior.
+5. x̄c = μ₀ + Z(1−α)·σ/√n con ese n (nunca con un n viejo). CR: x̄ > x̄c. RD en lenguaje de planta.
+6. β en otro μ: z = (x̄c − μ)/(σ/√n) con **σ** (no otro número: 1b B− del 29/04/25), β = Φ(z) en cola derecha, 1 − Φ(z) en izquierda.
+
+**Ensayo de p (control de una especificación)**: optimista, H0: p ≤ p₀. r_c con G_b ≤ α (mostrar los dos vecinos). Conclusión si no se rechaza: «no hay evidencia suficiente para afirmar que el porcentaje de fallas supere el 5%; se sigue considerando que el proceso cumple (no queda probado que cumpla)». Si se rechaza: «se puede asegurar que no cumple; se detiene el proceso». Nunca «acepto H0».
+
+**IC de p (paso a paso que pidió el profesor en 2b: «¿cómo obtuvo los resultados?»)**
+1. r con su origen (dato o n − contados) y p̂ = r/n = 7/105 = 0,0667.
+2. 1 − α = 0,95 ⇒ α/2 = 0,025 ⇒ fractiles de la F con 0,975 (con r = 0, un solo límite y α entero).
+3. A = 1/[1 + ((n−r+1)/r)·F(1−α/2; 2(n−r+1); 2r)] con los números; B = 1/[1 + (n−r)/((r+1)·F(1−α/2; 2(r+1); 2(n−r)))].
+4. Límites con 4 decimales hacia afuera; P(A ≤ p ≤ B) = 1 − α (probabilidad entre 0 y 1).
+5. En % solo porque piden «porcentaje»: «entre 2,72% y 13,26% de unidades defectuosas».
+- **Siempre exacto (F / Beta)**: la normal para estimar p es «aberración». Las aproximaciones (n·p > 10 y n·(1−p) > 10; Poisson si p ≤ 0,005; Mermoz) son solo para calcular n.
+
+**IC de μ y n**: A = x̄ − e y B = x̄ + e escritos con la cuenta; t(1 − α/2; ν) con su valor. «Reducir el error un 15%» ⇒ e' = 0,85·e; con t se itera mostrando cada vuelta (n = 40 → ν = 39 → t(0,995; 39) = … → n = …) hasta que el n que sale es el que entra; «cuántos más» = n − n actual.
+
+**IC de σ**: χ²(α/2; ν) y χ²(1 − α/2; ν) con su valor; A = ν·S²/χ²(1−α/2), B = ν·S²/χ²(α/2); A' = √A, B' = √B; relación R' = B'/A' (para n, R = R'², Ecuación de García).
 
 ---
 

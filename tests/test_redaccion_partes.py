@@ -79,7 +79,9 @@ def test_t2_los_numeros_son_los_del_solver_y_el_b_cuenta_las_no_falladas(ia):
     assert "(unidades no falladas) → r = n - 9 = 95 - 9 = 86" in red.texto
     assert "porcentaje poblacional de unidades no falladas estará entre 82,77% y 95,58%" in red.texto
     assert "G_b(11) = 0,0683 > α y G_b(12) = 0,0335 ≤ α" in red.texto
-    assert "**Respuesta**: No hay evidencia suficiente" in red.texto
+    # la respuesta a «¿cumple con la especificación?» ya la da el solver en la conclusión (desde el 27/11): la de la
+    # IA repite lo mismo y no se agrega
+    assert "**Respuesta**: no hay evidencia suficiente para afirmar que no cumple" in red.texto
     assert "profesor" not in red.texto.lower() and "Aviso" not in red.texto
     assert any("Considera" in p for p in falsa.pedidos)
 
@@ -88,7 +90,8 @@ def test_lo_contrario_que_no_es_opuesto_no_se_usa(ia):
     ia(IAFalsa({"variable": "unidades con fallas"}, que_pide="unidades falladas", opuestas=False, rechaza=False))
     red = rp.redactar_por_partes(_examen("T2"), hilos=1)
     assert "unidades falladas" not in red.texto        # diría lo opuesto de lo que pide el b)
-    assert "estimar → r = n - 9" in red.texto           # el b) queda con el texto del solver, sin nombre
+    # el b) queda con el texto del solver (desde el 27/11 las reglas ya nombran lo que se cuenta: «sin fallas»)
+    assert "estimar (unidades sin fallas) → r = n - 9" in red.texto
     assert any("no es lo contrario" in d for d in red.descartados)
 
 
@@ -119,8 +122,11 @@ def test_t1_numeros_del_solver_y_cota_con_su_expresion_formal(ia):
 def test_sin_ia_util_queda_la_resolucion_del_solver(ia):
     ia(IAFalsa({"variable": "123"}, rechaza=None))
     red = rp.redactar_por_partes(_examen("T2"), hilos=1)
-    assert "⟨qué se cuenta" in red.texto and "⚠️ Quedaron huecos" in red.texto
+    # lo que se cuenta lo nombran las reglas («fallas» en el enunciado); sin eso quedaría el hueco ⟨qué se cuenta⟩
+    assert "r = cantidad de unidades con fallas" in red.texto and "123" not in red.texto
     assert "r_c = 12" in red.texto
+    red = rp.redactar_por_partes(_examen("E2"), hilos=1)
+    assert "⟨qué se mide" in red.texto and "⚠️ Quedaron huecos" in red.texto
 
 
 def test_numeros_al_pie_de_la_letra_y_con_su_signo():
@@ -194,4 +200,4 @@ def test_ejercicios_nuevos_lo_que_se_quiere_probar_nombres_y_r_de_un_porcentaje(
     assert "μ(Antes) - μ(Después)" in n3.resumen                  # sin el salto de línea del renglón «Antes: …»
     n10 = resolver(_examen_nuevo("N10"))[1]
     assert any("r = p̂·n = 0,0625·400 = 25" in p for p in n10.pasos)
-    assert any("1/[1 + ((n − r + 1)/r)·F] = 1/[1 + (376/25)" in p for p in n10.pasos)
+    assert any("1/[1 + ((n − r + 1)/r)·F] = 1/[1 + (376 / 25)" in p for p in n10.pasos)

@@ -1,10 +1,12 @@
-# Plan de estudio: 2° parcial de Estadística Aplicada
+# Plan de estudio: recuperatorio del 1er parcial de Estadística Aplicada
 
-- **Fecha del parcial:** jueves 19/11/2026. Duración: mínimo 120 minutos.
-- **Materia:** Estadística Aplicada (UADE). Docente: Ing. Sergio Aníbal Dopazo.
-- **Régimen:** final obligatorio (no se promociona), se puede recuperar **un solo** parcial. Final regular, probablemente el 17/12 o el 21/12 (a confirmar).
-- **Entra (deducido de las clases):** ensayos sobre p (III), comparación de varianzas (IV), comparación de medias independientes y apareadas (V), χ² (VI) y regresión (VII; la múltiple solo si se da).
+- **Próximo objetivo: RECUPERATORIO DEL 1er PARCIAL.** Fecha: **pendiente** (confirmar en el campus; el recuperatorio cae en la misma fecha que el final anticipado).
+- **Entra (1er parcial):** estimación por intervalos de μ (σ conocido y desconocido), σ / σ² y p; ensayos de μ, σ² y p con una muestra; diseño de la prueba (n con α y β, x̄c / condición de rechazo y regla de decisión); β / potencia para un valor alternativo; n para reducir el error de estimación en un %; «cuántos más hay que medir». Ver la sección «Recuperatorio del 1er parcial» de [EXAMEN.md](EXAMEN.md).
+- **2° parcial: rendido el 19/11/2026** (tema 2). Notas por inciso: **1a Mal** (faltaron H0/H1), **1b Bien**, **1c Bien −** (χ² dudoso), **2a Bien −** (mal la conclusión), **2b R** (mal el paso a paso: «¿cómo obtuvo los resultados?»), **3 Mal** (faltó el modelo). Enunciado y correcciones en el banco (`U2`) y abajo.
+- **Materia:** Estadística Aplicada (UADE). Docente: Ing. Sergio Aníbal Dopazo. Final obligatorio; se recupera **un solo** parcial.
 - **Herramientas en el examen:** apuntes, computadora con programas propios (este repo, con la IA local), *Probability Distributions*, Excel y calculadora. Wifi apagado y celular en modo avión.
+
+El plan del 2° parcial (31/10 al 19/11) queda abajo como historial.
 
 ---
 
@@ -42,7 +44,18 @@ Cada examen nuevo sirve además como **prueba a ciegas de la app** (se corre `py
 
 > Actualizar al final de cada sesión.
 
-**Última actualización:** 16/11/2026 (2ª tanda de ejercicios nuevos tipo examen a ciegas: consenso 13/17 antes de corregir, 17/17 después; y `EJERCICIOS_EXPLICADOS.md`, un ejercicio por tema paso a paso, también en la sección «Teoría» de la app). Antes, 15/11 (1ª tanda de ejercicios nuevos y práctica del examen T). Antes, 11/11/2026 (banco de ejercicios de clase a ciegas y paso a paso con números reemplazados). Antes, 09/11/2026 (examen R en curso; prácticas sin cronómetro, mejorando la app). Antes, 05/11/2026 (clase 14 procesada: `informes/informe_clase_14.md`). Antes, 31/10: plan reemplazado por el enfoque «el solver resuelve, yo controlo». El plan anterior (resolver en papel) quedó en `informes/plan_anterior_31-10.md`, con los valores de los ejercicios hechos en clase.
+**Última actualización:** 27/11/2026 — **preparación del recuperatorio del 1er parcial.**
+
+### Recuperatorio del 1er parcial (desde el 27/11)
+
+- **Qué pasó en el 2° parcial, problema 2 (proporción, una población).** La app tomó r = 98 (las unidades **sin** fallas) como si fueran las defectuosas: con r_c = 9 «rechazaba» y la conclusión salió al revés (2a Bien −, «mal la conclusión»), y el IC estimó el porcentaje de **no** defectuosas (2b R). Corregido: la app ve que lo contado (sin fallas) es lo contrario de lo que habla el parámetro (porcentaje de fallas) y usa r = 105 − 98 = 7, con el paso escrito. Resolución correcta:
+  - **2a**: criterio optimista (control de una especificación), H0: p ≤ 0,05 vs H1: p > 0,05, α = 0,10. G_b(8 | 105; 0,05) = 0,1555 > 0,10 y G_b(9) = 0,0803 ≤ 0,10 ⇒ r_c = 9. RD: si en 105 unidades hay 9 o más con fallas, se detiene el proceso. r = 7 < 9 ⇒ **no se rechaza H0**: no hay evidencia suficiente para afirmar que el porcentaje de fallas supere el 5%; se sigue considerando que el proceso cumple (no queda probado que cumpla).
+  - **2b**: p̂ = 7/105 = 0,0667. 1 − α = 0,95 ⇒ α/2 = 0,025. A = 1/[1 + (99/7)·F(0,975; 198; 14)] con F = 2,5268 ⇒ A = 0,0272; B = 1/[1 + 98/(8·F(0,975; 16; 196))] con F = 1,8717 ⇒ B = 0,1326. P(0,0272 ≤ p ≤ 0,1326) = 0,95: el porcentaje de unidades defectuosas está entre 2,72% y 13,26%. **Exacto, nunca la normal.**
+- **1er parcial 29/04/25 tema 1 (PDF corregido, nota 7)** cargado al banco como `D1`/`D2`. Lo que marcó el profesor: 1a B (las rayas rojas largas son tildes de «visto», no tachaduras; escribió en rojo los fractiles Z(0,99) = 2,3263 y Z(0,95) = 1,6449 que faltaban), 1b B− (β mal: reemplazó σ por otro número; da β = Φ(0,8073) = 0,7903, no 0,5921), **2a M** (H0 con criterio optimista; marcó «P»: pesimista, H0: μ ≤ 45 y σ ≥ 6,5), 2b B (agregó en rojo t(0,995; 19) = 2,8609 y los χ²), 2c B (7 cerdos más).
+- **Medición a ciegas (solo reglas, banco de exámenes)**: antes 36/42 (fallaban U2a, U2b y D2c, más Q1 que falla siempre por reglas); después 39/42. Guía: 532/536 antes y después. Números sin origen en los temas I a III (`auditar_origen.py I II III`): 42/179 incisos antes, 7/179 después.
+- **Pendiente**: practicar con el formato del recuperatorio (D1, D2, E1, E2, U2 sin mirar la resolución); confirmar fecha; las calculadoras de las páginas 1 y 2 todavía muestran solo el resultado (el paso a paso completo está en *Interpretar un enunciado*).
+
+**Antes (2° parcial):** 16/11/2026 (2ª tanda de ejercicios nuevos tipo examen a ciegas: consenso 13/17 antes de corregir, 17/17 después; y `EJERCICIOS_EXPLICADOS.md`, un ejercicio por tema paso a paso, también en la sección «Teoría» de la app). Antes, 15/11 (1ª tanda de ejercicios nuevos y práctica del examen T). Antes, 11/11/2026 (banco de ejercicios de clase a ciegas y paso a paso con números reemplazados). Antes, 09/11/2026 (examen R en curso; prácticas sin cronómetro, mejorando la app). Antes, 05/11/2026 (clase 14 procesada: `informes/informe_clase_14.md`). Antes, 31/10: plan reemplazado por el enfoque «el solver resuelve, yo controlo». El plan anterior (resolver en papel) quedó en `informes/plan_anterior_31-10.md`, con los valores de los ejercicios hechos en clase.
 
 | Fecha | Qué | Estado |
 |---|---|---|
@@ -99,7 +112,9 @@ Están en `datos/examenes_reales.json`, con la referencia de cada inciso.
 | F1–F4 | Final 12/12/2024 (Notion) | dos medias con tabla de resumen; regresión | no |
 | P1–P3 | Final 15/12/25 | regresión; dos medias + ajuste Exponencial; p | no |
 | T1–T2 | 2° parcial 10/11/25 | dos medias % con tabla de clases + Gamma; p | no |
-| E1–E2 | 1° parcial 29/04/25 (corregido) | μ y σ² (no entra; sirve para ver cómo corrige) | — |
+| E1–E2 | 1° parcial 29/04/25 tema 2 (corregido) | μ y σ² con doble condición; diseño con α y β | no |
+| D1–D2 | 1° parcial 29/04/25 tema 1 (PDF corregido, nota 7) | diseño μ con α y β, β; doble condición μ y σ, IC, cuántos más | no |
+| U2 | 2° parcial 19/11/26 (el mío), problema 2 | ensayo e IC de p (con lo contado al revés) | sí (2a B−, 2b R) |
 
 Si consigo más exámenes (sobre todo 2° parciales corregidos), son lo más valioso: se agregan al banco y se usan como práctica y como prueba a ciegas.
 

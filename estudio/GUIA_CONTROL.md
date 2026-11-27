@@ -231,12 +231,28 @@ Problemas 1 y 3 (el 2, proporción, está aparte). A ciegas, antes de corregir: 
 | III-16a | RD 228 | CR 233 exacto / 229 normal | El exacto del profesor es el menor n con G ≤ α y F ≤ β. |
 | III-15d | 26909 | 22255 | La guía usó Poisson por tanteo; la app no lo reproduce. |
 
+### 3.6 Una población (recuperatorio del 1er parcial)
+- **Lo contado al revés** (2° parcial 19/11/26, 2): «98 de las unidades **no** tienen fallas» con un «porcentaje de fallas máximo del 5%». La app tomó r = 98 como fallas: r_c = 9 ⇒ «rechaza» (conclusión al revés, 2a Bien −) y el IC salió de las **no** defectuosas (2b R). *(Corregido el 27/11: si lo contado es bueno y el parámetro habla de lo malo, o al revés, r = n − contados, con el paso escrito; la cola sale de «porcentaje … máximo»; la conclusión responde «¿cumple?».)*
+- **Doble condición con criterio equivocado** (1er parcial 29/04/25 tema 1, 2a, «M» y «P»): la app escribía «Criterio optimista» y «H0: μ ≥ 45 y σ ≥ 6,5» (las dos con la misma cola) aunque calculaba bien H0: μ ≤ 45 y σ ≥ 6,5. *(Corregido: pesimista cuando las dos condiciones habilitan una decisión; cada hipótesis con su cola; la acción solo con las dos rechazadas.)*
+- **«Cuántos más para reducir el error … calculado anteriormente»** después de un IC de μ y σ: la app decía «falta α». *(Corregido: hereda la confianza del IC.)*
+- **Números sin origen** en I a III: A y B del IC de μ (aparecían solo en la conclusión), iteraciones de n sin los t, z de β dentro de P(…), fractiles sin argumento («t(1-α) = 2,5395»). *(Corregido: 42 → 7 incisos de la guía con números sin origen.)*
+
+**Qué mirar:** ¿r es lo que dice el parámetro (fallas / sin fallas)? ¿H0 de cada condición con su dirección y el criterio que corresponde? ¿Cada fractil con su argumento?
+
+### Checklist del 1er parcial (antes de entregar)
+- [ ] Diseño: las 4 probabilidades leídas bien (cuál es α, cuál 1 − β), Z(1−α) y Z(1−β) con valor, n entero superior, x̄c con ese n, CR y RD.
+- [ ] β en otro valor: z con σ (no con otro número), β = Φ(z) o 1 − Φ(z).
+- [ ] Ensayos de μ / σ² / p: H0 justificada (regla 1, después criterio), estimador contra crítico, conclusión en términos del problema y respondiendo la pregunta.
+- [ ] IC de p exacto con F y su paso a paso; % solo si piden porcentaje.
+- [ ] «Cuántos más»: e' = (1 − %)·e, iteración con t mostrada, Δn = n − n actual.
+
 ### Cómo rindió la app en exámenes que no había visto
 | Examen (a ciegas) | Acertó | Consensos equivocados |
 |---|---|---|
 | Final 15/12/25 + 2° parcial 23/06/25 | 11/12 | 0 |
 | Exámenes 2024 (Notion) | 8/12 | 2 |
 | 1° parcial 29/04/25 | 4/5 | 1 |
+| 1° parcial 29/04/25 tema 1 + 2° parcial 19/11/26 (p. 2), solo reglas | 4/7 | — |
 | 2° parcial 10/11/25 | 2/5 | 1 |
 | 2° parcial 19/11/26, problemas 1 y 3 (el real) | 1/4 | 0 (pero «una sola lectura» y «sin consenso» mal) |
 
