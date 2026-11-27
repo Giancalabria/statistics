@@ -266,7 +266,7 @@ def test_examen_doble_condicion_media_y_desvio():
     an = analizar(EXAMEN_P2, EXAMEN_I2)
     assert an.datos["doble"] and an.datos["mu0"] == 1.5 and an.datos["sigma0"] == 0.09
     a, b, c, d = resolver(an)
-    assert a.resumen.count("RECHAZA H0") == 2 and "se recomienda" in a.conclusion
+    assert a.resumen.count("RECHAZA H0") == 2 and "ambas condiciones → corresponde recomendar la compra" in a.conclusion
     assert b.numeros[0] == pytest.approx(0.8304, abs=1e-4)
     assert c.numeros[0] == 34 and c.numeros[-1] == 14
     assert d.numeros[:2] == [pytest.approx(1.0265, abs=1e-4), pytest.approx(1.0655, abs=1e-4)]

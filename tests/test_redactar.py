@@ -43,12 +43,12 @@ def test_una_redaccion_correcta_pasa_el_checklist():
 
 def test_el_checklist_marca_redondeo_numeros_inventados_y_falta_de_expresion_formal():
     an, res, fuentes = _resuelto(PROP)
-    texto = ("### única) Intervalo\nX: atributo de cada pieza. F(0,95; 20; 2) = 19,5 ⇒ A = 0,0052 y B = 0,3941; el "
+    texto = ("### única) Intervalo\nX: atributo de cada pieza. F(0,95; 20; 2) = 19,9 ⇒ A = 0,0052 y B = 0,3941; el "
              "intervalo va de 0,0052 a 0,3941.")
     fallas = " | ".join(_fallas(texto, an, res, fuentes))
     assert "expresión formal" in fallas
     assert "faltan 0,0051, 0,3942" in fallas
-    assert "19,5" in fallas
+    assert "19,9" in fallas
 
 
 def test_el_checklist_marca_acepto_h0_y_falta_de_cr_y_rd():

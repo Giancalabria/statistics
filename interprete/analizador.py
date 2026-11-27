@@ -1882,10 +1882,14 @@ def detectar_cola(norm: str, planteo_norm: str, tema: str, datos: dict) -> Tuple
         texto = re.sub(r"\b(en|por) (mas|menos) de\b", " ", texto)
         # especificaciones de control (criterio optimista)
         if _hay(r"(mayor o igual|por lo menos|como minimo|minimo admisible|minima es de|resistencia media minima|"
-                r"no menos de)", texto) and donde == "planteo" and not _hay(r"(aument|increment)", texto):
+                r"no menos de|(porcentaje|proporcion|fraccion)[a-z ]{0,30}\bminim[oa] (del?|admitid))", texto) \
+                and donde == "planteo" and not _hay(r"(aument|increment)", texto):
             return "izquierda", "La especificación es un mínimo (≥ μ₀): se rechaza si la muestra da BAJO → cola izquierda."
         if _hay(r"(menor o igual|como maximo|a lo sumo|no debe superar|no mas de|no supere|no exceda|no sobrepase|"
-                r"no debe exceder|no puede (superar|exceder))", texto) and donde == "planteo" \
+                r"no debe exceder|no puede (superar|exceder)|"
+                # 'se especifica un porcentaje de fallas máximo del 5%' (2° parcial 19/11/26, 2)
+                r"(porcentaje|proporcion|fraccion)[a-z ]{0,30}\bmaxim[oa] (del?|admitid)|"
+                r"(porcentaje|proporcion|fraccion) maxim[oa] (de|del)\b)", texto) and donde == "planteo" \
                 and not _hay(r"(disminu|reduc)", texto):
             return "derecha", "La especificación es un máximo (≤ valor): se rechaza si la muestra da ALTO → cola derecha."
         mas, menos, dist = _cuenta(P_MAS, texto), _cuenta(P_MENOS, texto), _cuenta(P_DISTINTO, texto)
@@ -2028,6 +2032,51 @@ def complemento_r(planteo_norm: str, r: int, inc_norm: str) -> Optional[str]:
     return w.group(2) if neg_r != neg_q else None
 
 
+# lo contado y lo pedido, como «malo» (fallas, defectos) o «bueno» (sin fallas, aprobadas): «98 de las unidades NO
+# tienen fallas» cuenta las buenas; «porcentaje de fallas máximo del 5%» habla de las malas (2° parcial 19/11/26, 2)
+_ATRIBUTO = re.compile(r"\b(fallas?|fallad[oa]s?|defect[a-z]*|mal[oa]s|rechazad[oa]s|averiad[oa]s|buen[oa]s|"
+                       r"aprobad[oa]s|conformes?|correct[oa]s|sanas?|sanos)\b")
+
+
+def polaridad(texto_norm: str) -> Optional[str]:
+    """'mala' / 'buena' según el primer atributo del texto (con la negación que lo precede), o None."""
+    m = _ATRIBUTO.search(texto_norm or "")
+    if not m:
+        return None
+    mala = bool(re.match(r"(fall|defect|mal|rechaz|averi)", m.group(1)))
+    antes = texto_norm[max(0, m.start() - 30):m.start()]
+    if re.search(r"\b(no|sin|nunca|ningun[oa]?)\b(\s+[a-z]+){0,2}\s*$", antes):
+        mala = not mala
+    return "mala" if mala else "buena"
+
+
+def polaridad_cuenta(planteo_norm: str, r: int) -> Optional[str]:
+    """Lo que cuenta el r del planteo: la frase que sigue al número ('98 de las unidades no tienen fallas')."""
+    m = re.search(r"(?<![\d.,])" + str(r) + r"(?![\d,])([^.;?]{0,70})", planteo_norm)
+    return polaridad(m.group(1)) if m else None
+
+
+def polaridad_parametro(texto_norm: str) -> Optional[str]:
+    """De qué habla el parámetro: 'porcentaje de fallas máximo del 5%', 'proporción de piezas defectuosas'."""
+    m = re.search(r"\b(porcentaje|proporcion|fraccion|tasa)\b([^.;?%]{0,45})", texto_norm or "")
+    return polaridad(m.group(2)) if m else None
+
+
+def variable_proporcion(planteo_norm: str, pol: Optional[str]) -> Optional[str]:
+    """'unidades con fallas' / 'piezas sin defectos': lo que se cuenta, para el paso 1 y la conclusión. Solo con fallas o
+    defectos (lo demás lo escribe el alumno)."""
+    if pol is None:
+        return None
+    if not re.search(r"\b(fall|defect)", planteo_norm):
+        return None
+    m = re.search(r"\b(?:muestra|lote|partida)s?\s+(?:aleatoria\s+)?de\s+\d+\s+([a-z]{4,})", planteo_norm) or \
+        re.search(r"\b\d+\s+(unidades|piezas|articulos|productos|envases|componentes|bielas|tornillos|lamparas|"
+                  r"botellas|latas|cajas)\b", planteo_norm)
+    cosa = m.group(1) if m and re.match(r"[a-z]+s$", m.group(1)) else "unidades"
+    que = "fallas" if re.search(r"\bfall", planteo_norm) else "defectos"
+    return f"{cosa} {'con' if pol == 'mala' else 'sin'} {que}"
+
+
 def extraer_params_inciso(inc: Inciso, an: Analisis, previo: Dict):
     t = Texto(inc.texto)
     norm = t.norm
@@ -2120,6 +2169,22 @@ def extraer_params_inciso(inc: Inciso, an: Analisis, previo: Dict):
             p["r_buenas"] = True
             inc.razones.append(f"Los {an.datos['r']} casos contados son los del caso CONTRARIO al que se pregunta "
                                f"(uno con 'no {verbo}' y el otro sin la negación): r = n - {an.datos['r']}.")
+    if tema == "proporcion" and inc.tipo in ("ic", "n", "ensayo", "beta", "diseno") and "r" not in p:
+        # lo que pregunta el inciso; si no lo dice («¿cumple con la especificación?»), aquello de lo que habla p₀
+        planteo_norm = normalizar(an.planteo)
+        pedida = polaridad_parametro(norm) or polaridad(norm if inc.tipo in ("ic", "ensayo") else "") or \
+            polaridad_parametro(planteo_norm)
+        contada = polaridad_cuenta(planteo_norm, int(an.datos["r"])) if an.datos.get("r") is not None else None
+        if pedida and contada and pedida != contada and not p.get("r_buenas"):
+            # 2° parcial 19/11/26, 2: «98 de las unidades NO tienen fallas» y la especificación (y el inciso b) hablan
+            # de las unidades CON fallas: r = 105 - 98 = 7
+            p["r_buenas"] = True
+            inc.razones.append(f"Los {an.datos['r']} casos contados son los {'buenos' if contada == 'buena' else 'malos'} "
+                               f"y el parámetro habla de los {'malos' if contada == 'buena' else 'buenos'}: "
+                               f"r = n - {an.datos['r']}.")
+        var = variable_proporcion(planteo_norm, pedida or contada)
+        if var:
+            p["_variable_auto"] = var
     if tema == "proporcion" and inc.tipo in ("diseno", "beta", "curva", "n"):
         # 'AQL = p0 = 1,5% y LTPD = p1 = 4%'
         for clave, patron in (("p0", r"(aql|\bp\s*[0₀])\s*=\s*(p\s*[0₀]\s*=\s*)?$"), ("p1", r"(ltpd|\bp\s*[1₁])\s*=\s*(p\s*[1₁]\s*=\s*)?$")):
@@ -2422,6 +2487,20 @@ def doble_condicion(an: Analisis, t: Texto) -> bool:
                                    "la decisión depende de la media Y del desvío: hay que hacer los dos ensayos"))
     an.razones_tema.append("Doble condición (media y desvío): se ensayan μ y σ por separado y la decisión exige "
                            "rechazar las dos H0.")
+    # las dos condiciones son las que habilitan la decisión (usar el lote para primera, comprar, faenar): eso es lo que
+    # se quiere probar y va en H1 → criterio PESIMISTA, aunque el enunciado hable de «control del lote» (1er parcial
+    # 29/04/25, tema 1, 2a: el alumno planteó optimista y el profesor puso «M» y marcó «P»)
+    if re.match(r"(maxim|minim)", dir_mu) and re.match(r"(maxim|minim)", dir_sigma):
+        # 'peso promedio máximo de 1,5 con un desvío máximo de 0,015' (II-13): son ESPECIFICACIONES; H0 = cumple
+        an.datos["doble_spec"] = True
+        an.criterio = "optimista"
+        an.criterio_razon = ("Las dos condiciones son especificaciones (máximos / mínimos): H0 supone que se cumplen "
+                             "(criterio OPTIMISTA) y se rechaza si la muestra muestra que alguna no se cumple.")
+    else:
+        an.criterio = "pesimista"
+        an.criterio_razon = ("La decisión se toma solo si se cumplen las DOS condiciones (media y desvío): eso es lo "
+                             "que se quiere probar y va en H1; H0 supone que no se cumplen (criterio PESIMISTA), "
+                             "aunque el enunciado hable de «control» del lote.")
     return True
 
 
@@ -3354,7 +3433,9 @@ def analizar(planteo: str, incisos: Optional[IncisosIn] = None, tablas: Optional
         # no es el riesgo de otro test (2° parcial 10/11/25, 1c: el ajuste Gamma heredaba α = 0,10 del IC del inciso b
         # y rechazaba; sin α dado se elige y se justifica)
         heredables = ("alpha", "tail", "mu1", "sigma1", "p1", "prob", "mu0", "sigma0", "p0", "phi1", "sobre") \
-            if tema_inc == tema_previo else (("alpha",) if tipo_previo != "ic" else ())
+            if tema_inc == tema_previo else (("alpha",) if tipo_previo != "ic" or inc.tipo == "n" else ())
+        # (un n que reduce el error de la estimación anterior usa SU confianza, aunque el IC haya sido de μ y σ juntos:
+        # 1er parcial 29/04/25 tema 1, 2c: «reducir en un 15% el error de estimación del valor promedio»)
         for k in heredables:
             if k not in inc.params and k in previo and not (k == "tail" and inc.tipo in ("ensayo", "diseno")):
                 inc.params[k] = previo[k]
@@ -3399,7 +3480,15 @@ def analizar(planteo: str, incisos: Optional[IncisosIn] = None, tablas: Optional
         an.avisos.append("No se encontró el riesgo α ni la confianza: se asume α = 0,05 (revisalo).")
     if an.tema in TEMAS_VARIABLE and an.criterio in ("pesimista", "optimista") and not an.datos.get("control") \
             and "accion" not in an.datos:
-        acc = detectar_accion(an.planteo + " " + " ".join(i.texto for i in an.incisos), an.criterio)
+        texto_acc = an.planteo + " " + " ".join(i.texto for i in an.incisos)
+        acc = detectar_accion(texto_acc, an.criterio)
+        norm_acc = normalizar(texto_acc)
+        if not acc and an.criterio == "optimista" and _hay(r"especific", norm_acc) and _hay(r"\bcumpl", norm_acc):
+            # control de una especificación sin acción escrita («¿el proceso cumple con la especificación?»): rechazar
+            # H0 es declarar que no cumple y actuar (2° parcial 19/11/26, 2a: la conclusión tiene que responder eso)
+            que = "el lote" if _hay(r"\b(lote|partida)s?\b", norm_acc) else "el proceso" if _hay(r"proceso", norm_acc) else None
+            if que:
+                acc = (f"{'rechazar' if que == 'el lote' else 'detener'} {que} por no cumplir con la especificación")
         if acc:
             an.datos["accion"] = acc
             an.evidencias.append(Evidencia("accion", acc, "", f"lo que se hace al rechazar H0 (criterio {an.criterio})"))
