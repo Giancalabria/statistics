@@ -33,6 +33,7 @@ SECCIONES = {
         "pages/3_Comparacion_2_Poblaciones.py": ("Comparación de 2 poblaciones", None),
         "pages/4_Chi_Cuadrado.py": ("Chi cuadrado", None),
         "pages/6_Regresion.py": ("Regresión", None),
+        "pages/9_Regresion_Multiple.py": ("Regresión múltiple", None),
     },
     "Estudio": {
         "pages/7_Guia_Resuelta.py": ("Guía resuelta", "📗"),

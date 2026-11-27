@@ -188,5 +188,22 @@ Teoría y mínimos cuadrados el 29/10; validación, inferencias y VII-13 resuelt
 - Modelos log: doble log ⇒ elasticidad (% por %); log-lineal ⇒ coeficiente·100 = % de Y por unidad de X; lineal-log ⇒ β₁/100 unidades de Y por 1 % de X. Si X ya está en %, es **punto porcentual**, no 1 %.
 
 ### 10.3 Múltiple (para el final)
-- Todo por computadora: va a dar la salida del Excel y pedir interpretarla.
-- El análisis global (ANOVA / F) «no sirve»: se evalúa **cada variable** (t individual).
+Clases del 12/11 (teoría) y 26/11 (VIII-4 compost y VIII-6 energía eléctrica, con la macro y el Excel); apunte pp. 118 a 122. En la app: página **Regresión múltiple** (`pages/9_Regresion_Multiple.py`).
+
+- **Modelo**: y = β0 + β1x1 + … + βkxk + ε, con **p = k + 1** parámetros. Mínimos cuadrados con matrices: «se hace con computadora» (no a mano). Es probable que en el final **dé las tablas ya hechas** (la de candidatos y la salida del Excel) y pida decidir e interpretar.
+- **Principio de parsimonia**: cuantas menos variables, mejor (para pronosticar hacen falta los datos de todas).
+- **La validación global (F, H0: β1 = … = βk = 0) «no sirve, tírenla a la basura»**: rechazarla dice que *alguno* es distinto de 0, no cuál (el ejemplo de los «sánganos» del grupo). Queda como dato.
+- **Supuestos**: las **perturbaciones** (no las variables) aproximadamente normales con esperanza 0; **homocedasticidad** (prueba de igualdad de varianzas); **autocorrelación serial** solo si hay series de tiempo (tendencia o estacionalidad; Durbin-Watson); **multicolinealidad**, «la más grave» y difícil de detectar (se busca la *severa*).
+- **1° Análisis exploratorio** (selección del modelo candidato): tabla con **todos** los candidatos (2^k − 1 combinaciones) y sus indicadores R², R² ajustado, S², DET, Cp, p, Cp/p, PRESS y VIF.
+  1. **Eliminar** los de **DET < 0,1** (DET = determinante de la matriz de correlaciones entre las x del modelo; 1 con una sola x) y los de **Cp/p > 5** (Cp de Mallows = SCR_p/S²_completo − (n − 2p); el completo da Cp = p). Son los dos que permiten desechar; el resto es orientativo.
+  2. Entre los que quedan: **R² ajustado alto** (el R² siempre sube al agregar variables, «la cantidad de bananas que me comí»), **S² bajo**, **PRESS bajo** si se quiere predecir o extrapolar (suma de los cuadrados de predecir cada renglón sacándolo del ajuste) y **VIF < 10** (VIF = 1/(1 − R²ⱼ)).
+  3. Si quedan parecidos («son casi iguales»), **el más sencillo**.
+  - Compost (VIII-4): ninguno por DET; por Cp/p quedan 4 (completo; x1, x2, x4; x1, x4; x1, x3, x4); el completo tiene el mayor R², el menor S² y el menor PRESS y «los otros son muy diferentes» ⇒ el completo.
+  - Energía (VIII-6): ninguno por DET; por Cp se eliminan x3, x4 y x3 x4; x1, x2 tiene el menor S² y el mayor R² ajustado; el menor PRESS es el de x2 (3472 contra 3506, «no es muy diferente») ⇒ x1, x2.
+  - Ejemplo de la macro (12/11, es el VIII-7): DET < 0,1 elimina el completo; quedan 4 y se elige x1, x3, x4 (mayor R², menor S² y menor PRESS).
+- **2° Análisis confirmatorio** sobre el elegido: **un ensayo por variable**, H0: βᵢ = 0. |t_obs| = |bᵢ|/S_bᵢ (S_bᵢ = S·√Cᵢᵢ), ν = n − k − 1 = n − p. Se rechaza ⇒ la variable aporta y se queda; no se rechaza ⇒ **se elimina** (y se rehace la regresión sin ella).
+  - En el pizarrón (12/11) y en el apunte: rechazo si |t_obs| > **t(1 − α; n − p)**. Con la salida del Excel (26/11) decidió con el **p-valor** («Probabilidad») contra α, que es **bilateral** (equivale a t(1 − α/2)). **Duda abierta**: cuál de los dos quiere; en los ejercicios de clase dan lo mismo. La app muestra los dos y avisa si no coinciden.
+  - «**Siempre hay un α para rechazar y otro para no rechazar**»: compost, al 5 % todas aportan; al 1 % una no. Dijo «la variable cuatro», pero por los números es **x3** (% de basura: t = 2,24, p = 0,034); x4 tiene t = −20,4 (quizás contó la fila del intercepto). Energía con x1, x2: al 5 % solo x2 (número de días); al 1 % ninguna. Decir siempre con qué α.
+  - **Si se hace el confirmatorio sin el exploratorio**, con variables que no sirven, «parece que ninguna variable explica nada… eso es mentira» (VIII-6 con las 4 variables: ninguna significativa ni al 5 %).
+- **Transformaciones**: «nunca quedarse con las variables tal cual se observan». Con variables en %, **ln(Y)** (no a las x, que ya son porcentuales). Compost: R² 0,9641 → 0,9648; R² ajustado 0,9583 → 0,9592; S 31,48 → 0,02 (ojo: escalas distintas; el S del ln es un error relativo, ≈ S/ȳ = 2,46 % del lineal). Interpretar como log-lineal: 100·bᵢ = % de cambio de Y por **punto porcentual** de xᵢ (§10.2).
+- **Interpretar cada bᵢ** como contribución marginal **manteniendo constantes las demás variables**, con unidades, y R² (ajustado) como lo que explican las variables del modelo. β0 no se estima (entorno observado).

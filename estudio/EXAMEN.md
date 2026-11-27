@@ -332,6 +332,18 @@ Si no se valida, «la pregunta no tiene sentido»: no se lo usa para estimar.
 
 ---
 
+## 7 bis. Tema VIII · Regresión múltiple (solo para el final)
+
+En la app: **Regresión múltiple** (pestañas: datos crudos, tabla de candidatos ya hecha, salida del Excel). Detalle y ejemplos de clase en `REGLAS_PROFESOR.md` §10.3.
+
+1. **Modelo** y = β0 + β1x1 + … + βkxk + ε; p = k + 1. El F global «no sirve»: solo como dato.
+2. **Exploratorio** (tabla de todos los candidatos): eliminar **DET < 0,1** y **Cp/p > 5**; entre los que quedan, **R² ajustado alto, S² bajo, PRESS bajo** (si se quiere predecir) y **VIF < 10**; si son parecidos, **el más sencillo**.
+3. **Confirmatorio** sobre el elegido: por cada variable H0: βᵢ = 0, |t_obs| = |bᵢ|/S_bᵢ con ν = n − p (o el p-valor del Excel contra α). No se rechaza ⇒ **se elimina** y se rehace. Decir con qué α: «siempre hay un α para rechazar y otro para no rechazar». ⚠️ Duda: t(1 − α) del pizarrón o p-valor bilateral del Excel; decir cuál se usó.
+4. Con variables en % probar **ln(Y)**: comparar R² ajustado (el S está en otra escala). Interpretar 100·bᵢ = % de Y por punto porcentual de xᵢ.
+5. **Interpretar** cada bᵢ: «por cada [unidad] adicional de xᵢ, **manteniendo constantes las demás**, Y aumenta (disminuye) en promedio bᵢ [unidad de Y]». R² ajustado: lo que explican las variables del modelo. β0 no se estima.
+
+---
+
 ## 8. Valores de tabla y Excel
 
 Se sacan con *Probability Distributions* o con Excel (en castellano). La app ya los calcula: esto es para verificar.
