@@ -87,7 +87,7 @@ def test_variable_en_porcentaje_es_punto_porcentual():
 def test_paso_variable_y_unidad_en_la_conclusion():
     an, res = _resolver("I-1")
     assert an.datos.get("unidad") == "gramos"
-    assert res[0].pasos[0].startswith("**Variable** (paso 1)")
+    assert res[0].pasos[0].startswith("**Variable**")
     assert "entre 238,19 gramos y 253,81 gramos" in res[0].conclusion
     assert "P(238,19 ≤ μ ≤ 253,81)" in res[0].conclusion        # la expresión formal, sin unidades
     assert not res[1].pasos[0].startswith("**Variable**")        # una sola vez por problema

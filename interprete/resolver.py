@@ -22,6 +22,7 @@ from solver.muestra import resumen_muestra
 from .modelo import DESPACHO_EXTRA, TIPOS, Analisis, Inciso
 from .variable import acciones, con_unidades, h1_en_palabras, paso_variable, rd_en_palabras
 from .presentacion import agregar_presentacion, que_pide_probar, siete_pasos
+from .hoja import TEMAS as TEMAS_HOJA, separar as separar_hoja
 from . import redondeo
 from .texto import fmt, normalizar
 
@@ -37,6 +38,9 @@ class Resultado:
     tabla: Optional[List[Dict[str, Any]]] = None          # curvas OC / potencia
     avisos: List[str] = field(default_factory=list)
     errores: List[str] = field(default_factory=list)
+    # «para controlar (no copiar)»: por qué ese criterio, de dónde sale r, el α*, alternativas, reglas de la cátedra.
+    # En los temas I a III `pasos` y `conclusion` son solo lo que se copia en la hoja (ver interprete/hoja.py).
+    notas: List[str] = field(default_factory=list)
 
 
 class FaltaDato(Exception):
@@ -1999,9 +2003,14 @@ def resolver_inciso(an: Analisis, inc: Inciso, estado: Dict) -> Resultado:
             elif "RECHAZA" in res.resumen:
                 res.conclusion += (" **Respuesta**: no; con los datos se puede asegurar que no cumple con la "
                                    "especificación.")
-        if inc.tipo == "ensayo" and not d.get("ambos"):
+        if inc.tipo == "ensayo" and not d.get("ambos") and tema not in TEMAS_HOJA:
             res.pasos = siete_pasos(res.pasos, float(alpha), res.regla,
                                     elegido=alpha_elegido or any("no fija el riesgo α" in a for a in res.avisos))
+        if inc.tipo == "ensayo" and not d.get("ambos") and tema in TEMAS_HOJA:
+            res.pasos = siete_pasos(res.pasos, float(alpha), res.regla,
+                                    elegido=alpha_elegido or any("no fija el riesgo α" in a for a in res.avisos))
+        if tema in TEMAS_HOJA:
+            separar_hoja(res, tema, inc.tipo, dict(d, alpha=alpha), an.criterio, inc.texto)
     except FaltaDato as e:
         res.errores.append(str(e))
         res.resumen = "faltan datos"

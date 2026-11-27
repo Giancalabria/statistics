@@ -34,7 +34,7 @@ Para usar en el examen al lado de la app. Las **cuentas** del solver son confiab
    - Criterio optimista/pesimista → «Criterio para plantear H0». Invierte H0: cambiarlo **antes** de tocar datos.
    - n, x̄, S, p₀… → sección 3 «Datos del planteo» («Agregar un dato que no detectó» si falta).
    - Tipo de pregunta, cola, α, δ₀ de un inciso → sección 4 «Cada inciso» («Agregar parámetros a este inciso» si falta).
-6. **Escribir (15-20 min).** Los números se copian **solo del panel «Resolución»**: nunca del chat ni de una explicación de la IA (ver 3.4 bis). La redacción, con `REGLAS_PROFESOR.md`:
+6. **Escribir (15-20 min).** Se copia **solo lo de «📝 Para la hoja»** del panel «Resolución»: nunca del chat ni de una explicación de la IA (ver 3.4 bis). En los temas I a III, lo plegado en **«🔎 Para controlar (no copiar)»** (criterio, origen de r, α*, planes alternativos, reglas) sirve para controlar y no se copia. La redacción, con `REGLAS_PROFESOR.md`:
    - variable con unidad;
    - H0 justificada en palabras;
    - por qué Z, t o F;
@@ -184,7 +184,7 @@ Todas quedaron corregidas, pero en el parcial va a haber frases nuevas. Cuando l
 
 ### 3.4 ter La justificación de H0 es un texto genérico
 - En R3 (práctica del 09/11, varianzas de ferritina), la app justificó H0 con el criterio pesimista y escribió «la decisión implica una posible modificación en el diagnóstico». El enunciado no dice nada de eso. La justificación correcta es la regla 1: el enunciado dice qué se quiere probar («¿confirman estos datos la conclusión del paper?»), así que la afirmación del paper va en H1. Además, la muestra orienta: S mayores < S jóvenes. La dirección y los números estaban bien.
-- La **justificación de la distribución** sí la escribe, en «Modelos y distribuciones empleados» (poblaciones normales y muestras independientes ⇒ J²/ψ² ~ F(n₁−1; n₂−1)). Hay que copiarla: en la práctica quedó afuera.
+- La **justificación de la distribución** sí la escribe, en «Modelos y distribuciones empleados» (poblaciones normales y muestras independientes ⇒ J²/ψ² ~ F(n₁−1; n₂−1)). Hay que copiarla: en la práctica quedó afuera. (En los temas I a III, desde el 27/11, la justificación de H0 y la de la distribución van en una línea cada una dentro de «Para la hoja»; el desarrollo largo queda plegado en «Para controlar».)
 - En el consenso, las tres lecturas rechazaban H0 y eran equivalentes, pero se veían distintas:
   - **reglas**: «σ(Muestra 2)/σ(Muestra 1) ≤ 1», con los jóvenes arriba porque va arriba el S mayor. Es lo mismo que mayores/jóvenes ≥ 1, pero sin los nombres de los grupos;
   - **IA con ejemplos**: rótulo «σ(Muestra 2)/σ(Muestra 1)» con J = 52,6/84,2. Era un error de la app: tomaba los nombres de las reglas y los pegaba a los datos de la IA, que estaban en el orden inverso.

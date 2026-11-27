@@ -77,7 +77,8 @@ def test_I_36_a_posteriori_es_unilateral_hacia_la_muestra():
                                   "fuera de control, a la luz de los datos obtenidos, para un riesgo del 10%.")])
     res = resolver(an)[0]
     assert "μ ≤ 1" in res.resumen and "RECHAZA" in res.resumen
-    assert any("1,07" in p for p in res.pasos)
+    assert any("x̄c = μ₀ + 1,3968·S/√n = 1 + 1,3968·0,1495/√9 = 1,0696" in p for p in res.pasos)
+    assert any("x̄c = 1,07" in n for n in res.notas)      # el informado «como la cátedra», para controlar
 
 
 # --- proporciones -------------------------------------------------------------------------------

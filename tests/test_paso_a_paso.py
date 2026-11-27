@@ -13,7 +13,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 
 
 def _pasos(res) -> str:
-    return " ".join(res.pasos)
+    # las cuentas pueden estar en la hoja o en «para controlar» (las alternativas del plan, interprete/hoja.py)
+    return " ".join(res.pasos + res.notas)
 
 
 def test_varianza_cr_beta_y_n_con_tabla():

@@ -32,9 +32,16 @@ def test_u2a_cuenta_las_que_no_tienen_fallas_y_ensaya_las_fallas():
     assert "p̂ = r/n = 7/105 = 0,0667" in t
     assert "r_c = 9" in t and "NO rechaza" in a.resumen
     assert "H0: p ≤ 0,05" in t and "Criterio optimista" in t
-    # la conclusión responde la pregunta sin «aceptar H0»
-    assert "no hay evidencia suficiente para afirmar que no cumple" in a.conclusion
-    assert "acepto" not in a.conclusion.lower()
+    # la conclusión responde la pregunta sin «aceptar H0», en 1 o 2 oraciones y sin repetir
+    assert a.conclusion.startswith("No se rechaza H0: no hay evidencia suficiente para asegurar que la proporción de "
+                                   "unidades con fallas es mayor que 0,05")
+    assert "se considera que el proceso cumple con la especificación" in a.conclusion
+    assert "acepto" not in a.conclusion.lower() and a.conclusion.count("no hay evidencia") == 1
+    # lo que es para controlar no va en la hoja: el α*, las citas del profesor, la deducción de r
+    hoja = t.lower()
+    assert "α*" not in t and "profesor" not in hoja and "no me gusta" not in hoja and "lo contrario" not in hoja
+    assert "por no cumplir" not in hoja                       # la acción, sin frases forzadas
+    assert any("α* = 0,2722" in n for n in a.notas) and any(n.startswith("**Casos**") for n in a.notas)
     assert "Si hay 9 o más unidades con fallas" in t
     assert not a.avisos                       # la cola sale de «porcentaje de fallas máximo» (no del bilateral)
 
@@ -55,8 +62,9 @@ def test_d2a_doble_condicion_es_pesimista_y_cada_hipotesis_con_su_cola():
     an, (a, b, c) = _res("D2")
     assert an.criterio == "pesimista"
     t = _todo(a)
-    assert "H0(μ): μ ≤ 45 y H0(σ): σ ≥ 6,5" in t
+    assert "H0: μ ≤ 45  vs  H1: μ > 45" in t and "(en desvíos: H0: σ ≥ 6,5 vs H1: σ < 6,5" in t
     assert "Criterio optimista" not in t and "criterio pesimista" in t
+    assert "la decisión se toma solo si se rechazan las dos H0" in t
     assert "t(1-α) = t(0,99; 19) = 2,5395" in t                   # el fractil con su argumento
     assert "χ²(0,01; 19) = 7,6327" in t and "(σ < 6,5)" in a.conclusion
     assert a.resumen.count("RECHAZA H0") == 2

@@ -33,18 +33,19 @@ def test_I_10_aditivo():
     1 - β = 0,5231 en μ = 10,5; n = 30. α = P(lanzar el producto | no reduce el consumo)."""
     an, (a, b, c, d) = _resolver("I-10")
     assert an.datos["unidad"] == "litros" and an.datos["accion"] == "lanzar el producto"
-    assert a.pasos[0].startswith("**Variable** (paso 1)")
-    assert "α = P(corresponde lanzar el producto | μ = 11,2) = 0,05" in _todo(a)
-    assert "x̄c = 10,52" in _todo(a)
-    assert "Si x̄ < 10,5238 litros, se rechaza H0 → corresponde lanzar el producto" in _todo(a)
-    assert "x̄ = 10,6 litros" in a.conclusion and "no corresponde lanzar el producto" in a.conclusion
-    assert "1-β = 0,5231" in b.conclusion and "1 - β = P(corresponde lanzar el producto | μ = 10,5)" in b.conclusion
+    assert a.pasos[0].startswith("**Variable**")
+    assert "α = P(lanzar el producto | μ = 11,2) = 0,05" in _todo(a)          # como en el pizarrón
+    assert "x̄c = 10,52" in " ".join(a.notas) and "10,5238" in _todo(a)     # informado (para controlar) y exacto
+    assert "Si x̄ < 10,5238 litros, se rechaza H0 y corresponde lanzar el producto" in _todo(a)
+    assert "x̄ = 10,6" in _todo(a) and "no corresponde lanzar el producto" in a.conclusion
+    assert "1 − β = P(lanzar el producto | μ = 10,5) = 0,5231" in b.conclusion
     assert "n = 30" in c.conclusion and "inferior a 10,8096 litros" in c.conclusion
 
 
 def test_I_10_con_la_variable_escrita():
     _, (a, *_) = _resolver("I-10", variable="consumo de combustible de un automóvil en el recorrido")
-    assert "(la media de consumo de combustible de un automóvil en el recorrido es menor que 11,2 litros)" in a.conclusion
+    assert "asegurar que la media de consumo de combustible de un automóvil en el recorrido es menor que 11,2 litros" \
+        in a.conclusion
 
 
 def test_diseno_sistema_productivo():
@@ -59,8 +60,8 @@ def test_diseno_sistema_productivo():
     (a,) = resolver(an)
     t = _todo(a)
     assert "n = 40" in t and "5,1306 piezas por minuto" in t
-    assert "1 - α = P(no corresponde modificar el sistema productivo de una planta | μ = 4,2) = 0,99" in t
-    assert "1 - β = P(corresponde modificar el sistema productivo de una planta | μ = 5,8) = 0,95" in t
+    assert "1 - α = P(no modificar el sistema productivo de una planta | μ = 4,2) = 0,99" in t
+    assert "1 - β = P(modificar el sistema productivo de una planta | μ = 5,8) = 0,95" in t
 
 
 # ------------------------------------------------------------------ Tema II
@@ -76,10 +77,10 @@ def test_II_8_laminas():
 def test_II_12_suelas():
     """Clase: Sc = 6,86 g; β = 0,3222 en σ = 8; n = 27 (17 más). Control de proceso: rechazar H0 = detener."""
     an, (a, b, c) = _resolver("II-12")
-    assert "Sc = 6,86" in _todo(a)
-    assert "Si S > 6,8554, se rechaza H0 → corresponde detener el proceso" in a.conclusion   # RD, no «ver arriba»
-    assert "α = P(corresponde detener el proceso | σ = 5) = 0,05" in _todo(a)
-    assert "β = 0,3222" in b.conclusion and "β = P(no corresponde detener el proceso | σ = 8)" in b.conclusion
+    assert "Sc = 6,86" in " ".join(a.notas) and "S > 6,8554" in _todo(a)   # en la hoja, con 4 decimales
+    assert "Si S > 6,8554, se rechaza H0 y corresponde detener el proceso" in a.conclusion   # RD, no «ver arriba»
+    assert "α = P(detener el proceso | σ = 5) = 0,05" in _todo(a)
+    assert "β = P(no detener el proceso | σ = 8) = 0,3222" in b.conclusion
     assert "n = 27" in c.conclusion and "Δn = 27 - 10 = 17" in c.conclusion
     assert "Si S > 6,1147" in _todo(c)
 
@@ -99,9 +100,10 @@ def test_III_11_control_de_proceso():
     revisa»; β = P(no detener | p = 0,14) = 0,9176; c) exacto n = 755, normal 715."""
     an, (a, b, c) = _resolver("III-11", variable="piezas defectuosas")
     assert an.criterio == "optimista" and an.datos["accion"] == "detenerlo y revisarlo"
-    assert "Si en la muestra de 50 hay 11 o más piezas defectuosas, se rechaza H0: corresponde detenerlo y revisarlo"         in a.conclusion
-    assert "β = 0,9176" in b.conclusion and "β = P(no corresponde detenerlo y revisarlo | p = 0,14)" in b.conclusion
-    assert "n = 755" in c.conclusion and "n = 715" in c.conclusion
+    assert "Si en la muestra de 50 hay 11 o más piezas defectuosas, se rechaza H0 y corresponde detenerlo y revisarlo"         in a.conclusion
+    assert "β = P(no detenerlo y revisarlo | p = 0,14) = 0,9176" in b.conclusion
+    # el plan exacto va a la hoja; el de la aproximación normal (también válido) queda para controlar
+    assert "n = 755" in c.conclusion and "n = 715" in " ".join(c.notas)
 
 
 def test_III_16_campana():
@@ -110,10 +112,10 @@ def test_III_16_campana():
     an, (a, b, *_) = _resolver("III-16", variable="encuestados interesados")
     assert an.criterio == "pesimista" and an.datos["accion"] == "efectuar otra campaña"
     t = _todo(a)
-    assert "α = P(corresponde efectuar otra campaña | p = 0,12) = 0,01" in t
-    assert "Si hay 233 o más encuestados interesados, se rechaza H0: corresponde efectuar otra campaña" in a.conclusion
-    assert "n = 1637 y r_c = 229" in a.conclusion
-    assert "1-β = 0,5159" in _todo(b) and "1 - β = P(corresponde efectuar otra campaña | p = 0,14)" in b.conclusion
+    assert "α = P(efectuar otra campaña | p = 0,12) = 0,01" in t
+    assert "Si hay 233 o más encuestados interesados, se rechaza H0 y corresponde efectuar otra campaña" in a.conclusion
+    assert "n = 1637 y r_c = 229" in " ".join(a.notas)          # el plan de la normal (pizarrón), para controlar
+    assert "1-β = 0,5159" in " ".join(b.notas) and "1 − β = P(efectuar otra campaña | p = 0,14)" in b.conclusion
 
 
 def test_III_19_ruleta():
@@ -122,8 +124,8 @@ def test_III_19_ruleta():
     _, (a, b) = _resolver("III-19", variable="ceros")
     assert "H0: p ≤ 1/37" in _todo(a) and "r_c = 37" in _todo(a)
     assert "Si hay 37 o más ceros, se rechaza H0" in _todo(a)
-    assert "se rechaza la hipótesis nula" in a.conclusion
-    assert "(la proporción de ceros es mayor que 1/37)" in a.conclusion
+    assert a.conclusion.startswith("Se rechaza H0: se puede asegurar que")
+    assert "se puede asegurar que la proporción de ceros es mayor que 1/37" in a.conclusion
     assert "1-β = 0,9788" in b.conclusion
 
 

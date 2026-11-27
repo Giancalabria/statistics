@@ -309,10 +309,12 @@ def test_presentacion_justifica_h0_y_explica_distribuciones():
     """El examen pide en cada problema justificar H0 y explicar las distribuciones."""
     a, b = resolver(analizar(EXAMEN_P1, EXAMEN_I1))
     texto = " ".join(a.pasos)
-    assert "Justificación de H0" in texto and "Criterio optimista" in texto and "se detiene el proceso | μ = 3,2" in texto
-    assert "x̄ ~ N(μ; σ²/n)" in texto
-    assert a.pasos.index(next(p for p in a.pasos if p.startswith("**Justificación"))) < \
-        a.pasos.index(next(p for p in a.pasos if p.startswith("**Hipótesis**")))
+    # para la hoja: la justificación en una línea dentro de las hipótesis y la distribución en una línea
+    hip = next(p for p in a.pasos if p.startswith("**Hipótesis**"))
+    assert "Criterio optimista" in hip and "se detiene el proceso | μ = 3,2" in texto
+    assert "x̄ es normal" in texto and "⇒ Z" in texto
+    notas = " ".join(a.notas)                                   # el desarrollo largo queda para controlar
+    assert "Justificación de H0" in notas and "x̄ ~ N(μ; σ²/n)" in notas
     assert "H0: μ ≥ 3,2" in texto  # coma decimal
     d = resolver(analizar(EXAMEN_P2, EXAMEN_I2))[3]
     assert "t de Student" in " ".join(d.pasos) and "χ²" in " ".join(d.pasos)
@@ -326,15 +328,16 @@ def test_ensayo_sale_en_los_7_pasos_de_la_catedra():
     numerados = [p[2] for p in a.pasos if p.startswith("**") and p[2].isdigit() and p[3:6] == " · "]
     assert numerados == ["1", "2", "3", "4", "5", "6"]
     rd = next(p for p in a.pasos if p.startswith("**5 · Regla de decisión"))
-    assert "n = 25" in rd and "504,9346" in rd and "En caso contrario" in rd
-    assert a.conclusion.startswith("Con α = 0,05, ") and "se rechaza la hipótesis nula" in a.conclusion
-    assert "Se puede asegurar que" in a.conclusion and "acepta" not in a.conclusion and "5%" not in a.conclusion
+    assert "n = 25" in rd and "504,9346" in rd and "; si no, " in rd
+    # la conclusión, como en la guía: la decisión y lo que se puede asegurar, en una oración (α ya está en el paso 2)
+    assert a.conclusion.startswith("Se rechaza H0: se puede asegurar que")
+    assert "acepta" not in a.conclusion and "5%" not in a.conclusion
 
 
 def test_conclusion_formal_usa_la_accion_del_sistema_de_control():
     an = analizar(EXAMEN_P2, EXAMEN_I2)
     a = resolver(an)[0]
-    assert a.conclusion.count("Con α = ") == 2
+    assert a.conclusion.count("Media: ") == 1 and a.conclusion.count("Desvío: ") == 1   # una conclusión por ensayo
     assert sum(p.startswith("**5 · Regla de decisión") for p in a.pasos) == 2
 
 

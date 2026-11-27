@@ -3488,7 +3488,7 @@ def analizar(planteo: str, incisos: Optional[IncisosIn] = None, tablas: Optional
             # H0 es declarar que no cumple y actuar (2° parcial 19/11/26, 2a: la conclusión tiene que responder eso)
             que = "el lote" if _hay(r"\b(lote|partida)s?\b", norm_acc) else "el proceso" if _hay(r"proceso", norm_acc) else None
             if que:
-                acc = (f"{'rechazar' if que == 'el lote' else 'detener'} {que} por no cumplir con la especificación")
+                acc = f"{'rechazar' if que == 'el lote' else 'detener'} {que}"   # «por no cumplir…» sonaba forzado
         if acc:
             an.datos["accion"] = acc
             an.evidencias.append(Evidencia("accion", acc, "", f"lo que se hace al rechazar H0 (criterio {an.criterio})"))

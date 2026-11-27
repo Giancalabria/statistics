@@ -1,5 +1,6 @@
 import streamlit as st
 
+from hoja_ui import mostrar_paso_a_paso, palabras_del_problema
 from solver import hypothesis_one as hyp
 from solver import wording
 
@@ -30,6 +31,16 @@ if tail == "bilateral" and parametro != "Media":
              "bilateral para la varianza»; «no existe caso bilateral en p»). Elegí la cola según lo que se quiere probar "
              "(eso va en H1).")
     st.stop()
+
+# el mismo paso a paso de «Interpretar un enunciado», armado con lo que se carga acá
+palabras, criterio = palabras_del_problema("eh", con_criterio=True)
+base = dict(palabras, alpha=alpha)
+
+
+def incisos_ensayo(clave_alt: str, alt) -> list:
+    """El ensayo y, si se cargó el valor alternativo, β en ese valor (como un inciso b)."""
+    return [("ensayo", {"tail": tail})] + ([("beta", {"tail": tail, clave_alt: alt})] if alt is not None else [])
+
 
 # Función para mostrar resultados
 def mostrar_ensayo(result: hyp.HypothesisTestResult) -> None:
@@ -117,6 +128,9 @@ if parametro == "Media":
                         xbar=xbar, s=s, n=n, mu0=mu0, alpha=alpha, tail=tail, mu1=mu1
                     )
                 mostrar_ensayo(result)
+                mostrar_paso_a_paso("media", incisos_ensayo("mu1", mu1),
+                                    dict(base, mu0=mu0, xbar=xbar, n=int(n), sigma_conocido=sigma_conocido,
+                                         desvio=sigma if sigma_conocido else s), criterio)
             except ValueError as e:
                 st.error(f"Error: {e}")
 
@@ -202,6 +216,9 @@ if parametro == "Media":
 
             st.success(f"**Tamaño de muestra: n = {d.n}**")
             st.write(f"**Regla de decisión:** {d.regla_decision}")
+            mostrar_paso_a_paso("media", [("diseno", {"tail": d.tail, "mu1": d.mu1, "beta": d.beta_objetivo})],
+                                dict(base, mu0=d.mu0, alpha=d.alpha, desvio=st.session_state["diseno_sigma"],
+                                     sigma_conocido=st.session_state["diseno_sigma_conocido"]), criterio)
 
             with st.expander("Detalle del cálculo"):
                 st.write(f"Distribución utilizada: {d.distribution}")
@@ -295,6 +312,8 @@ elif parametro == "Varianza":
                 s2=s2, n=n, sigma0_2=sigma0_2, alpha=alpha, tail=tail, sigma1_2=sigma1_2
             )
             mostrar_ensayo(result)
+            mostrar_paso_a_paso("varianza", incisos_ensayo("sigma1", sigma1),
+                                dict(base, desvio=s, n=int(n), sigma0=sigma0), criterio)
         except ValueError as e:
             st.error(f"Error: {e}")
 
@@ -321,5 +340,7 @@ else:  # Proporción
                 r=int(r), n=int(n), p0=p0, alpha=alpha, tail=tail, p1=p1
             )
             mostrar_ensayo(result)
+            mostrar_paso_a_paso("proporcion", incisos_ensayo("p1", p1), dict(base, r=int(r), n=int(n), p0=p0),
+                                criterio)
         except ValueError as e:
             st.error(f"Error: {e}")

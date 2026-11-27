@@ -18,6 +18,7 @@ from interprete.editor import a_texto, de_texto
 from interprete.tablas import buscar_tablas, desde_texto_editado, a_texto as tabla_a_texto
 from interprete.modelo import (CAMPOS_INCISO, CAMPOS_PLANTEO, COLAS, TEMAS, TIPOS, TIPOS_POR_TEMA, Analisis,
                                Inciso)
+from hoja_ui import mostrar_hoja
 from interprete.resolver import resolver
 
 PAGINA = "pages/5_Interpretar_Enunciado.py"
@@ -449,20 +450,8 @@ if ss.get("resultados"):
     nuevo, resultados = ss["resultados"]
     st.subheader("Resolución")
     for inc, res in zip(nuevo.incisos, resultados):
-        st.markdown(f"### {res.titulo}")
-        for e in res.errores:
-            st.error(e)
-        for a in res.avisos:
-            st.warning(a)
-        for p in res.pasos:
-            if "\n|" in p:  # paso con una tabla: la tabla va fuera de la viñeta
-                texto, _, tabla_md = p.partition("\n\n")
-                st.markdown("- " + texto)
-                st.markdown(tabla_md)
-            else:
-                st.markdown("- " + p)
-        if res.conclusion:
-            st.success(("**7 · Conclusión formal:** " if inc.tipo == "ensayo" else "**Conclusión:** ") + res.conclusion)
+        # temas I a III: «para la hoja» arriba (copiable) y «para controlar (no copiar)» plegado
+        mostrar_hoja(res, inc.tipo)
         if res.tabla:
             df = pd.DataFrame(res.tabla)
             st.dataframe(df, hide_index=True)

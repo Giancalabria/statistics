@@ -6,6 +6,7 @@ App Streamlit que resuelve los ejercicios de la cátedra Dopazo: reglas (`interp
 - **En el examen la app resuelve y el usuario controla el planteo**: `estudio/GUIA_CONTROL.md` tiene el control y el catálogo de fallas reales de la app.
 - **`estudio/EXAMEN.md` es el único archivo para usar durante el examen** (primero en la sección Teoría): junta el control, la redacción, cada tema, Excel y las letras. Si cambia una regla en los otros archivos, actualizarla también ahí.
 - **Sección «Teoría» de la app** (`teoria.py`): muestra los .md útiles para resolver, con buscador. Para sumar uno, agregarlo a `DOCUMENTOS`.
+- **Temas I a III: dos capas por inciso** (`interprete/hoja.py`): `Resultado.pasos`/`conclusion` = lo que se copia en la hoja, en el orden y el tono de los resueltos de la guía (`ESTILO_CATEDRA.md` §0); `Resultado.notas` = lo que es para controlar (criterio, origen de r, α*, alternativas, reglas), plegado en la página. Las calculadoras (IC y ensayos) muestran el mismo paso a paso con `hoja_ui.py`. Revisión antes/después para la alumna: `estudio/REVISION_REDACCION.md`.
 - Reglas del profesor: `estudio/REGLAS_PROFESOR.md`. Mandan sobre la guía y sobre el solver; si el solver las contradice, se corrige y se anota en `CONVENCIONES_CATEDRA.md`.
 
 ## Comandos

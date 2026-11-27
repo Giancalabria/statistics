@@ -35,7 +35,8 @@ def tiene(res, valor, tol=1e-4):
 
 
 def texto(res):
-    return "\n".join(res.pasos) + "\n" + res.conclusion
+    # las cuentas se controlan en las dos capas: la hoja (pasos, conclusión) y «para controlar» (notas: alternativas)
+    return "\n".join(res.pasos) + "\n" + res.conclusion + "\n" + "\n".join(res.notas)
 
 
 # ------------------------------------------------------------------------------------------- TEMA I y II
@@ -222,5 +223,6 @@ def test_ajuste_demasiado_perfecto():
 
 def test_probabilidades_nunca_en_porcentaje_en_la_conclusion():
     _, (a, *_) = resolver_guia("I-10")
-    assert "Con α = 0,05" in a.conclusion and "5%" not in a.conclusion
-    assert "No hay evidencia suficiente para asegurar" in a.conclusion and "acepta" not in a.conclusion
+    # α va como probabilidad en el paso 2 (la conclusión, como en la guía, no lo repite)
+    assert any("= 0,05 (error de tipo I)" in p for p in a.pasos) and "5%" not in a.conclusion + " ".join(a.pasos)
+    assert "no hay evidencia suficiente para asegurar" in a.conclusion and "acepta" not in a.conclusion

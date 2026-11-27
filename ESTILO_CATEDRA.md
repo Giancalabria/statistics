@@ -20,6 +20,45 @@ De los ejemplos (`### Ejemplo …`) se manda **uno solo**: el que más comparte 
 `<!-- tipos: ... -->` (tipos de inciso como `ic`, `ensayo`, `diseno`, `beta`, `curva`, o el tema `chi_ajuste` /
 `chi_contingencia`). Con más ejemplos el modelo se confunde y copia números de otros ejercicios.
 
+## 0. Cómo están escritos los resueltos de la guía (temas I a III)
+<!-- temas: I II III -->
+
+El profesor pidió (26/11) desarrollar los problemas «como están los problemas resueltos en la guía». Fuente: los
+resueltos de la Guía 2026 (I-24, I-27, II-9, III-1, III-2, III-15, pp. 7 a 23) y el 1er parcial corregido del
+29/04/25. Son **prosa corta, en orden, sin comentarios sobre el método**:
+
+1. **Hipótesis con una sola razón, en términos del problema**: «Se ensaya la siguiente hipótesis optimista porque se
+   trata de un control periódico: H0) σ ≤ σ₀ = 15 cm³» (II-9). «Por tratarse de una inversión con riesgo económico,
+   se recomienda … criterio pesimista, adoptando como μ₀ el peor valor» (I-24). «Se plantea la siguiente hipótesis
+   pesimista: H0) p ≤ p₀ = 0,70, siendo p el verdadero porcentaje de árboles mayores a 5 metros» (III-15).
+2. **α (y n) dichos**: «El valor del Error de Tipo I y el tamaño de la muestra son datos: α = 0,05 y n = 30
+   árboles» (III-15). En el parcial: «P(instalar | μ₁ = 5,8) = 0,95 = 1 − β; P(no instalar | μ ≤ 4,2) = 0,99 =
+   1 − α», con la acción, no «rechazar H0».
+3. **El crítico con su fórmula, los números y el resultado**: «Siendo el crítico: Sc = [fórmula con los números] =
+   20,5664 cm³» (II-9). Los fractiles con su valor (el profesor los escribió en rojo donde faltaban).
+4. **RD en lenguaje de planta**: «Si de una muestra de 30 árboles … se encuentran 26 o más árboles mayores que 5
+   metros, se rechaza la hipótesis nula y se recomienda explotar el monte» (III-15).
+5. **Conclusión = dato muestral + decisión + acción + porqué**, en una o dos oraciones: «Como la muestra obtenida
+   arrojó un desvío de 18,2 cm³, no se recomienda detener la máquina y revisarla porque no se puede asegurar que el
+   desvío … supere los 15 cm³» (II-9). Con criterio optimista y sin rechazo: «no puedo rechazar la H0. Por lo tanto,
+   se considera que el torno no necesita ajuste» (I-27).
+6. **β**: «La probabilidad de no detectar que … es calcular la probabilidad de cometer error de tipo II: β = P(S ≤ Sc /
+   σ = 16 cm³) = … = 0,9054» (II-9).
+7. **n**: «Se necesitaría una muestra de 1.025 envases en total, o sea se deberían controlar 1.015 envases más» (II-9).
+8. **IC**: «se usa el siguiente concepto: P(A' ≤ σ ≤ B') = 1 − α = 0,95 … Se concluye que el desvío estándar de la
+   población estará comprendido entre 12,51 cm³ y 33,23 cm³, afirmándolo con un 95% de confianza, o sea: P(…) = 0,95»
+   (II-9; igual en III-1 con p en %).
+
+**Lo que no escriben**: citas del profesor, «dato informativo», el α* (III-15 lo muestra como alternativa y el profesor
+dijo que no le gusta), «no rechazar H0 no la prueba», la misma conclusión dos veces, alternativas de cálculo en la
+respuesta (el estadístico pivotal en II-9 aparece «a modo ilustrativo, no se debería usar»).
+
+**En la app** (`interprete/hoja.py`): cada inciso de los temas I a III tiene dos capas. **Para la hoja** (lo que se
+copia, en este orden): variable con unidad → H0/H1 en símbolos y en palabras, con una razón → α (y β) en términos
+del problema → distribución en una línea → fórmula, números y resultado → CR y RD → decisión → conclusión.
+**Para controlar (no copiar)**, plegado: por qué ese criterio, de dónde sale r, el α*, los planes alternativos
+(normal, Poisson), el crítico «informado» con 2 decimales y las reglas de la cátedra.
+
 ## 1. Criterios que no se negocian
 
 - **Definir la variable antes de escribir un número**, en palabras, con su **unidad** y su entorno.

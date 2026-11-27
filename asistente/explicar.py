@@ -73,6 +73,7 @@ def resolucion_texto(an: Analisis, resultados: Sequence[Resultado]) -> str:
         b += [f"ERROR: {e}" for e in res.errores]
         b += [f"Aviso: {a}" for a in res.avisos]
         b += [f"- {p}" for p in res.pasos]
+        b += [f"Nota para controlar (no va en la hoja): {n}" for n in getattr(res, "notas", [])]
         if res.tabla:                                  # curvas OC / potencia: sin la tabla el modelo la inventa
             cols = list(res.tabla[0])
             b.append("| " + " | ".join(cols) + " |\n|" + "---|" * len(cols))

@@ -174,7 +174,7 @@ def _opuestas(a: str, b: str, modelo: Optional[str]) -> Optional[str]:
 
 def _complemento(res: Resultado) -> bool:
     """El solver detectó que el inciso pide lo contrario de lo que cuenta el enunciado (paso «Casos»)."""
-    return any(p.startswith("**Casos**") for p in res.pasos)
+    return any(p.startswith("**Casos**") for p in list(res.pasos) + list(getattr(res, "notas", [])))
 
 
 def necesita_nombre(an: Analisis, inc, res: Resultado) -> bool:
@@ -305,7 +305,14 @@ def _pedidos(an: Analisis, inc, res: Resultado) -> Dict[str, str]:
     """hueco -> consigna, según el tipo de inciso."""
     pedidos = {}
     hip = next((p for p in res.pasos if "Planteo de hipótesis" in p or p.startswith("**Hipótesis")), "")
-    if inc.tipo in ENSAYOS and hip and (inc.params.get("tema") or an.tema) not in ("chi_ajuste", "chi_contingencia"):
+    # temas I a III (interprete/hoja.py): la hoja ya trae la razón de H0 en una línea y la conclusión responde la
+    # pregunta; otro párrafo de la IA repetiría lo mismo (la alumna: «no quería sobre-explicar»). Solo se pide la
+    # respuesta en los ensayos, donde la pregunta suele ser por sí o por no («¿se aconseja…?»)
+    hoja = bool(getattr(res, "notas", None))
+    if hoja and inc.tipo != "ensayo":
+        return pedidos
+    if inc.tipo in ENSAYOS and hip and not hoja and \
+            (inc.params.get("tema") or an.tema) not in ("chi_ajuste", "chi_contingencia"):
         pedidos["contexto_h0"] = (f"Explicá por qué las hipótesis quedan así, con el contexto del problema: {hip}. "
                                   "Decí qué representa H1 (lo que se quiere poder asegurar o detectar) y qué pasaría "
                                   "si se la afirmara sin que sea cierta. No repitas las hipótesis con símbolos.")
@@ -455,7 +462,13 @@ def armar(an: Analisis, resultados: Sequence[Resultado], textos: Dict[Tuple[str,
         b = ["### Resolución" if una else f"### {res.titulo}"]
         for e in res.errores:
             b.append(f"⚠️ {e}")
-        for paso in res.pasos:
+        # «En este problema» va después de la justificación de H0; en los temas I a III la justificación está en el
+        # mismo paso de las hipótesis (interprete/hoja.py)
+        ancla = next((k for k, p in enumerate(res.pasos) if p.startswith("**Justificación de H0")), None)
+        if ancla is None:
+            ancla = next((k for k, p in enumerate(res.pasos) if "Planteo de hipótesis" in p or
+                          p.startswith("**Hipótesis")), None)
+        for k, paso in enumerate(res.pasos):
             limpio = para_el_examen(paso)
             if not limpio or limpio.startswith("**Modelos y distribuciones") and limpio.count("\n") == 0:
                 continue
@@ -465,11 +478,13 @@ def armar(an: Analisis, resultados: Sequence[Resultado], textos: Dict[Tuple[str,
             else:
                 b.append(f"- {limpio}")
             letra = inc.letra.lower()
-            if limpio.startswith("**Justificación de H0") and textos.get((letra, "contexto_h0")):
+            if k == ancla and textos.get((letra, "contexto_h0")):
                 b.append(f"- **En este problema**: {textos[(letra, 'contexto_h0')]}")
             if "Nivel de significación" in limpio and textos.get((letra, "alfa")):
                 b.append(f"- **Por qué ese α**: {textos[(letra, 'alfa')]}")
-        if res.conclusion:
+        if res.conclusion and res.conclusion.startswith("**"):      # un diseño: la conclusión es la RD («**RD**: …»)
+            b.append(f"\n{para_el_examen(res.conclusion)}")
+        elif res.conclusion:
             b.append(f"\n**{'7 · Conclusión' if inc.tipo == 'ensayo' else 'Conclusión'}**: {para_el_examen(res.conclusion)}")
         resp = textos.get((inc.letra.lower(), "respuesta"))
         if resp and not _repite(resp, res.conclusion or ""):

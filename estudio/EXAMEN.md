@@ -8,7 +8,7 @@ Un solo archivo para tener abierto en el examen. Junta lo que sirve de `GUIA_CON
 1. Pegar el enunciado, ✂️ Separar incisos, 📋 tabla si hay, 🗳️ Interpretar (o ⚡ Solo reglas).
 2. **Mientras espera, escribir mi planteo a ciegas**: tema, parámetro, p₀ o δ₀, α (y β), H0/H1 y cola.
 3. Comparar con la app. **Si no coinciden, releer el enunciado justo en ese punto.**
-4. Corregir en la app y 🧮 Recalcular. Escribir copiando los números **solo del panel «Resolución»** (nunca del chat).
+4. Corregir en la app y 🧮 Recalcular. Escribir copiando **solo lo de «📝 Para la hoja»** del panel «Resolución» (nunca del chat). En los temas I a III cada inciso trae, plegado, **«🔎 Para controlar (no copiar)»**: por qué ese criterio, de dónde sale r, el α*, los planes alternativos y las reglas. Eso se lee para controlar y **no se copia**.
 
 **Alarmas de la app**: ⚠️ sin consenso · ⚠️ las 2 IA contra las reglas · ☝️ una sola lectura · «faltan datos» o un tema raro ⇒ no confiar en lo que eligió. **✅ consenso tampoco garantiza nada.**
 
@@ -33,7 +33,7 @@ Un solo archivo para tener abierto en el examen. Junta lo que sirve de `GUIA_CON
 **Qué toma**: IC de μ (σ conocido / desconocido), de σ y σ², de p; ensayos de μ, σ², p; diseño (n con α y β, x̄c, CR y RD); β / potencia en un valor; n para reducir el error un %; «cuántos más».
 
 **Controlar de la app (lo que falló en exámenes reales)**
-- **¿Qué cuenta r?** «98 de las unidades **no** tienen fallas» y la especificación habla de las fallas ⇒ r = n − 98 = 7. La app ahora lo escribe («Casos: r = n − 98 = 105 − 98 = 7»); si no aparece ese paso y lo contado es el complemento, corregir r a mano (2° parcial 19/11, 2a y 2b).
+- **¿Qué cuenta r?** «98 de las unidades **no** tienen fallas» y la especificación habla de las fallas ⇒ r = n − 98 = 7. La app lo escribe en «Datos: r = n − 98 = 105 − 98 = 7 unidades con fallas (de las 105, 98 no tienen fallas)»; cómo lo dedujo está en «Para controlar». Si no aparece y lo contado es el complemento, corregir r a mano (2° parcial 19/11, 2a y 2b).
 - **Doble condición (media Y desvío) para tomar una decisión** («si pesa en promedio más de 45 kg y el desvío es menor a 6,5 kg, se usa para primera»): lo que habilita la decisión va en H1 ⇒ **criterio pesimista**, H0(μ): μ ≤ 45 y H0(σ): σ ≥ 6,5. Aunque diga «control del lote». La decisión exige rechazar **las dos**. (1er parcial 29/04/25, 2a: «M», el profesor marcó «P».) Si las dos son **especificaciones** («máximo de 1,5 y desvío máximo de 0,015», II-13), es optimista: H0 = cumple, y basta rechazar una para decir que no cumple.
 - **α de un «cuántos más»**: es la confianza del IC que se quiere achicar (la app la hereda del inciso anterior).
 
@@ -45,7 +45,9 @@ Un solo archivo para tener abierto en el examen. Junta lo que sirve de `GUIA_CON
 5. x̄c = μ₀ + Z(1−α)·σ/√n con ese n (nunca con un n viejo). CR: x̄ > x̄c. RD en lenguaje de planta.
 6. β en otro μ: z = (x̄c − μ)/(σ/√n) con **σ** (no otro número: 1b B− del 29/04/25), β = Φ(z) en cola derecha, 1 − Φ(z) en izquierda.
 
-**Ensayo de p (control de una especificación)**: optimista, H0: p ≤ p₀. r_c con G_b ≤ α (mostrar los dos vecinos). Conclusión si no se rechaza: «no hay evidencia suficiente para afirmar que el porcentaje de fallas supere el 5%; se sigue considerando que el proceso cumple (no queda probado que cumpla)». Si se rechaza: «se puede asegurar que no cumple; se detiene el proceso». Nunca «acepto H0».
+**Ensayo de p (control de una especificación)**: optimista, H0: p ≤ p₀. r_c con G_b ≤ α (mostrar los dos vecinos). Conclusión si no se rechaza, en una o dos oraciones como en la guía (I-27: «no puedo rechazar la H0. Por lo tanto, se considera que el torno no necesita ajuste»): «No se rechaza H0: no hay evidencia suficiente para asegurar que la proporción de unidades con fallas es mayor que 0,05. Por lo tanto, se considera que el proceso cumple con la especificación y no corresponde detenerlo». Si se rechaza: «se puede asegurar que no cumple; se detiene el proceso». Nunca «acepto H0», y no repetir la misma idea dos veces.
+
+**Cómo se ve cada inciso en la hoja (temas I a III, como los resueltos de la guía)**: variable con unidad → H0/H1 en símbolos y en palabras, con **una** razón (criterio) → α (y β) como P(acción | valor) → distribución en una línea → fórmula con los números y el resultado (4 decimales, cada número con su origen) → CR y RD → decisión → conclusión que responde la pregunta. Sin citas del profesor, sin «dato informativo», sin α*. Antes y después de los exámenes del banco: `REVISION_REDACCION.md`.
 
 **IC de p (paso a paso que pidió el profesor en 2b: «¿cómo obtuvo los resultados?»)**
 1. r con su origen (dato o n − contados) y p̂ = r/n = 7/105 = 0,0667.

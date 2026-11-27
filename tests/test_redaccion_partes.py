@@ -76,12 +76,13 @@ def test_t2_los_numeros_son_los_del_solver_y_el_b_cuenta_las_no_falladas(ia):
                                                                              "asegurar que el proceso no cumple."}))
     red = rp.redactar_por_partes(_examen("T2"), hilos=1)
     assert "r = cantidad de unidades con fallas" in red.texto
-    assert "(unidades no falladas) → r = n - 9 = 95 - 9 = 86" in red.texto
+    assert "r = n - 9 = 95 - 9 = 86 unidades no falladas" in red.texto
     assert "porcentaje poblacional de unidades no falladas estará entre 82,77% y 95,58%" in red.texto
     assert "G_b(11) = 0,0683 > α y G_b(12) = 0,0335 ≤ α" in red.texto
     # la respuesta a «¿cumple con la especificación?» ya la da el solver en la conclusión (desde el 27/11): la de la
     # IA repite lo mismo y no se agrega
-    assert "**Respuesta**: no hay evidencia suficiente para afirmar que no cumple" in red.texto
+    assert "se considera que el proceso cumple con la especificación" in red.texto
+    assert "**Respuesta**: No hay evidencia" not in red.texto
     assert "profesor" not in red.texto.lower() and "Aviso" not in red.texto
     assert any("Considera" in p for p in falsa.pedidos)
 
@@ -91,17 +92,21 @@ def test_lo_contrario_que_no_es_opuesto_no_se_usa(ia):
     red = rp.redactar_por_partes(_examen("T2"), hilos=1)
     assert "unidades falladas" not in red.texto        # diría lo opuesto de lo que pide el b)
     # el b) queda con el texto del solver (desde el 27/11 las reglas ya nombran lo que se cuenta: «sin fallas»)
-    assert "estimar (unidades sin fallas) → r = n - 9" in red.texto
+    assert "r = n - 9 = 95 - 9 = 86 unidades sin fallas" in red.texto
     assert any("no es lo contrario" in d for d in red.descartados)
 
 
 def test_un_texto_con_un_numero_inventado_o_que_contradice_la_decision_se_descarta(ia):
-    ia(IAFalsa({"variable": "unidades con fallas"}, que_pide="unidades no falladas", rechaza=True,
-               textos={"Respondé la pregunta del inciso «¿Considera": "Se rechaza: el proceso no cumple.",
-                       "Explicá por qué las hipótesis": "El 33,3337 de las unidades falla."}))
+    ia(IAFalsa({"variable": "unidades con fallas"}, que_pide="unidades no falladas", rechaza=False,
+               textos={"Respondé la pregunta del inciso «¿Considera": "No: el 33,3337 de las unidades falla."}))
     red = rp.redactar_por_partes(_examen("T2"), hilos=1)
     # el número inventado no llega: se pide de nuevo con el motivo y queda el texto corregido
-    assert "33,3337" not in red.texto and "**En este problema**: Texto de contexto del problema." in red.texto
+    assert "33,3337" not in red.texto and "**Respuesta**: Texto de contexto del problema." in red.texto
+    # temas I a III: la hoja ya justifica H0 en una línea; no se agrega otro párrafo de la IA («sobre-explicar»)
+    assert "**En este problema**" not in red.texto
+    ia(IAFalsa({"variable": "unidades con fallas"}, que_pide="unidades no falladas", rechaza=True,
+               textos={"Respondé la pregunta del inciso «¿Considera": "Se rechaza: el proceso no cumple."}))
+    red = rp.redactar_por_partes(_examen("T2"), hilos=1)
     # la consistencia la decide otra pregunta: acá dice que rechaza y el solver no rechazó
     assert any("contradice la decisión" in d for d in red.descartados)
     assert "Se rechaza: el proceso no cumple" not in red.texto

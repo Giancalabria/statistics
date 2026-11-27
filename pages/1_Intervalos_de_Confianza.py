@@ -1,5 +1,6 @@
 import streamlit as st
 
+from hoja_ui import mostrar_paso_a_paso, palabras_del_problema
 from solver import intervals, muestra, wording
 
 
@@ -58,6 +59,9 @@ poblacion_finita = st.checkbox("¿Población finita (N conocido)?", key="ic_pobl
 N = None
 if poblacion_finita:
     N = st.number_input("Tamaño de la población (N)", min_value=2, step=1, value=1000, key="ic_tamano_poblacion_n")
+# el mismo paso a paso de «Interpretar un enunciado», armado con lo que se carga acá
+palabras, _ = palabras_del_problema("ic")
+base = dict(palabras, alpha=alpha, N=N)
 
 
 def mostrar_intervalo(nombre_parametro: str, result: intervals.IntervalResult) -> None:
@@ -140,6 +144,8 @@ if parametro == "Media":
                 else:
                     result = intervals.ic_media_sigma_desconocido(xbar, s, n, alpha, N=N)
                 mostrar_intervalo("\\mu", result)
+                mostrar_paso_a_paso("media", [("ic", {})], dict(base, xbar=xbar, n=n, sigma_conocido=sigma_conocido,
+                                                                 desvio=sigma if sigma_conocido else s))
 
                 if calcular_total:
                     st.subheader("Total Poblacional (T = N·μ)")
@@ -202,6 +208,10 @@ if parametro == "Media":
                     else:
                         n_result = intervals.n_media_sigma_desconocido(s, e, alpha, N=N)
                 mostrar_n(n_result, n_preliminar=int(n_preliminar))
+                mostrar_paso_a_paso("media", [("n", {})],
+                                    dict(base, sigma_conocido=sigma_conocido, desvio=sigma if sigma_conocido else s,
+                                         e=e, reduccion=reduccion, n=int(n_preliminar) or None),
+                                    estado={"e_actual": e_actual} if reduccion is not None else None)
             except ValueError as e:
                 st.error(f"Error: {e}")
 
@@ -283,6 +293,9 @@ elif parametro == "Varianza / Desvío":
                 else:
                     result = intervals.n_varianza_por_relacion(r_objetivo, alpha)
                 mostrar_n_varianza(result, n_preliminar=int(n_preliminar))
+                mostrar_paso_a_paso("varianza", [("n", {})],
+                                    dict(base, relacion=r_objetivo, reduccion=reduccion, n=int(n_preliminar) or None),
+                                    estado={"r_sigma": r_actual} if reduccion is not None else None)
             except ValueError as e:
                 st.error(f"Error: {e}")
     else:
@@ -296,6 +309,7 @@ elif parametro == "Varianza / Desvío":
                 mostrar_intervalo("\\sigma^2", var_result)
                 st.subheader("Desvío (σ)")
                 mostrar_intervalo("\\sigma", desvio_result)
+                mostrar_paso_a_paso("varianza", [("ic", {})], dict(base, desvio=s, n=n))
             except ValueError as e:
                 st.error(f"Error: {e}")
 
@@ -312,6 +326,7 @@ else:  # Proporción
                 exacto = intervals.ic_proporcion_exacto(int(r), int(n), alpha)
                 st.subheader("Método exacto (Clopper-Pearson / transformación F)")
                 mostrar_intervalo("p", exacto)
+                mostrar_paso_a_paso("proporcion", [("ic", {})], dict(base, r=int(r), n=int(n)))
 
                 with st.expander("Aproximación normal — solo para comparar, NO usar en el examen («aberración»)"):
                     normal = intervals.ic_proporcion_normal(p_hat, n, alpha)
@@ -336,5 +351,7 @@ else:  # Proporción
             try:
                 n_result = intervals.n_proporcion(p_hat, e, alpha)
                 mostrar_n(n_result, n_preliminar=int(n_preliminar))
+                mostrar_paso_a_paso("proporcion", [("n", {})],
+                                    dict(base, p_hat=p_hat, e=e, n=int(n_preliminar) or None))
             except ValueError as e:
                 st.error(f"Error: {e}")
