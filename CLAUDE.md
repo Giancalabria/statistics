@@ -12,6 +12,7 @@ App Streamlit que resuelve los ejercicios de la cátedra Dopazo: reglas (`interp
 
 ```sh
 streamlit run app.py                              # la app (o ./levantar.sh)
+./levantar2.sh                                    # dos copias: completa con IA (:8501) y solo calculadoras, sin IA ni interpretar (:8502; APP_MODO=calculadoras)
 python -m pytest -q                               # tests
 python herramientas/evaluar_guia.py               # la guía completa (532/536 al 31/10)
 python herramientas/evaluar_examenes.py [--ia]    # exámenes reales; --ia = consenso (Ollama abierto)

@@ -26,6 +26,10 @@ Todo junto, con un solo comando (desde la carpeta del proyecto):
 Si la IA no está andando, la levanta; si falta el modelo, lo descarga; lo deja cargado en memoria y abre la app en
 el navegador. Mientras corre, la Mac no se suspende. `Ctrl+C` para cerrar. Sin IA: `./levantar.sh --sin-ia`.
 
+Dos copias a la vez: `./levantar2.sh` abre la completa (con IA, <http://localhost:8501>) y otra **solo con las
+calculadoras por tema, la guía y la teoría** (sin IA y sin interpretar enunciados, <http://localhost:8502>). También
+anda en Windows con Git Bash. `Ctrl+C` cierra las dos.
+
 A mano (lo mismo, paso por paso):
 
 ```bash
