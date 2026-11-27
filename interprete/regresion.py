@@ -114,13 +114,24 @@ def _elegir_y(nombres: List[str], texto_norm: str) -> Tuple[int, str]:
             if re.search(raiz + r"[^.;]{0,50}(en funcion de|a partir de|segun|respecto de)", texto_norm):
                 puntos[j] += 2
                 motivo[j] = motivo[j] or "aparece antes de 'en función de'"
-            if re.search(r"(en funcion de|a partir de|sobre la|sobre el|variable explicativa|depende de)[^.;]{0,50}"
-                         + raiz, texto_norm):
+            # 'regresión del fondo sobre la bolsa' (la bolsa es X); NO 'influye sobre el espesor' (el espesor es Y)
+            if re.search(r"(en funcion de|a partir de|(?<!influye )(?<!incide )(?<!repercute )(?<!actua )sobre la|"
+                         r"(?<!influye )(?<!incide )(?<!repercute )(?<!actua )sobre el|variable explicativa|depende de)"
+                         r"[^.;]{0,50}" + raiz, texto_norm):
                 puntos[j] -= 3
             if re.search(r"(requeriria|requerira|tendria|tendra|generaria|generara|produciria|implicaria|provoca|"
-                         r"influye en|afecta)\s*(de |en )?(un |una |el |la )?(mayor|menor|mas|menos)?\s*" + raiz, texto_norm):
+                         r"influye (en|sobre)|incide (en|sobre)|repercute (en|sobre)|afecta( a)?)\s*(de |en )?"
+                         r"(un |una |el |la |los |las )?(mayor|menor|mas|menos)?\s*" + raiz, texto_norm):
                 puntos[j] += 3
-                motivo[j] = motivo[j] or "es la variable que cambia como consecuencia de la otra"
+                motivo[j] = motivo[j] or "es la variable que cambia como consecuencia de la otra («influye sobre…»)"
+            # 'la presencia de partículas de oxidación influye sobre el espesor' (2° parcial 19/11/26): la que influye
+            # es X (antes la app tomaba Y = partículas y respondía «por cada μ de espesor…»)
+            if re.search(raiz + r"[a-z]*[^.;]{0,40}\b(influye|influyen|incide|inciden|repercute|repercuten|afecta|"
+                         r"afectan)\b", texto_norm):
+                puntos[j] -= 3
+            # 'por cada ppm de partículas de óxido, ¿cuál será el máximo espesor…?': lo que sigue a 'por cada' es X
+            if re.search(r"\bpor cada\b[^.;?]{0,25}\b" + raiz, texto_norm):
+                puntos[j] -= 3
             if re.search(r"variable\s*[\"“”]?y[\"“”]?\s*es\s*(el|la|los|las)?\s*" + raiz, texto_norm):
                 puntos[j] += 10
                 motivo[j] = "el enunciado dice que esta es la variable y"
@@ -157,6 +168,7 @@ def completar_planteo(an: Analisis, t):
     xs = [(n, c) for j, (n, c) in enumerate(tabla) if j != jy]
     an.datos["y"] = tabla[jy][1]
     an.datos["nombre_y"] = nombres[jy]
+    an.datos["_motivo_y"] = motivo
     an.datos["escala_y"] = escala_de(nombres[jy], t.norm)
     an.datos["mostrar_escala_y"] = bool(re.search(r"10\s*\^", nombres[jy]))
     an.evidencias.append(Evidencia("y", f"«{nombres[jy]}» ({len(tabla[jy][1])} datos)", "", "variable a explicar: " + motivo))
@@ -540,11 +552,74 @@ def _entorno(d, reg) -> Optional[Tuple[float, float]]:
     return None
 
 
+# Modelo poblacional (puntual, con la perturbación ε) de cada forma: «no puse modelo» (2° parcial 19/11/26, problema 3)
+POBLACIONAL = {
+    "lineal": "y = β0 + β1·x + ε",
+    "loglog": "y = β0·x^β1·e^ε  ⇒  ln y = ln β0 + β1·ln x + ε",
+    "loglin": "y = β0·β1^x·e^ε  ⇒  ln y = ln β0 + (ln β1)·x + ε",
+    "linlog": "e^y = e^β0·x^β1·e^ε  ⇒  y = β0 + β1·ln x + ε",
+    "inversa": "y = β0 + β1·(1/x) + ε",
+}
+NOMBRE_MODELO = {"lineal": "lineal", "loglog": "doble logarítmico", "loglin": "logarítmico lineal",
+                 "linlog": "lineal logarítmico", "inversa": "inverso"}
+QUE_MIDE = {"lineal": "cambio absoluto de Y por cada unidad de X",
+            "loglin": "b1·100 = cambio % de Y por cada unidad de X",
+            "linlog": "b1/100 = cambio absoluto de Y por cada 1 % de X",
+            "loglog": "b1 = elasticidad: cambio % de Y por cada 1 % de X"}
+
+
+def _modelo_txt(reg: rg.RegresionSimple) -> str:
+    """El modelo escrito como en el apunte: poblacional puntual (con ε), promedio y estimador."""
+    est = rg.TRANSFORMACIONES[reg.modelo][2]
+    if reg.origen:
+        return ("**Modelo de regresión** (por el origen, β0 = 0): poblacional puntual y = β1·x + ε (ε = perturbación "
+                "del entorno); promedio E(y | x) = β1·x; estimador ŷ = b1·x.")
+    prom = {"lineal": "E(y | x) = β0 + β1·x", "loglog": "E(ln y | x) = ln β0 + β1·ln x",
+            "loglin": "E(ln y | x) = ln β0 + (ln β1)·x", "linlog": "E(y | x) = β0 + β1·ln x",
+            "inversa": "E(y | x) = β0 + β1·(1/x)"}[reg.modelo]
+    return (f"**Modelo de regresión** ({NOMBRE_MODELO.get(reg.modelo, reg.modelo)}; «lineal» = lineal en los "
+            f"parámetros): poblacional puntual {POBLACIONAL[reg.modelo]} (ε = perturbación del entorno); modelo "
+            f"promedio {prom}. Se estima por mínimos cuadrados con {est.split('  (')[0]}. β1 es el coeficiente de "
+            f"regresión o contribución marginal ({QUE_MIDE.get(reg.modelo, 'cambio de Y por unidad de X')}); β0, el "
+            f"valor de Y cuando X no influye.")
+
+
+def _comparar_modelos(d, lin: rg.RegresionSimple) -> Optional[Tuple[str, Dict[str, rg.RegresionSimple]]]:
+    """Lineal contra los linealizables con logaritmo (REGLAS §10.2), con los mismos datos. El profesor: «nunca uno se
+    tiene que quedar con las variables tal cual las observa» (26/11). Solo con los datos crudos y todos positivos."""
+    xs, ys = d.get("x"), d.get("y")
+    if not xs or not ys or len(xs) != len(ys) or len(xs) < 4 or min(xs) <= 0 or min(ys) <= 0:
+        return None
+    mods = {"lineal": lin}
+    for m in ("loglin", "linlog", "loglog"):
+        try:
+            mods[m] = rg.ajustar_simple(xs, ys, modelo=m)
+        except (ValueError, ZeroDivisionError):
+            continue
+    filas = ["| Modelo | Poblacional | Estimador | r² | b1 mide |", "|---|---|---|---|---|"]
+    for m, r in mods.items():
+        filas.append(f"| {NOMBRE_MODELO[m]} | {POBLACIONAL[m].split('  ⇒  ')[-1]} | {_coma(r.ecuacion())} | "
+                     f"{fmt(r.r2, 4)} | {QUE_MIDE[m]} |")
+    mejor = max(mods, key=lambda m: mods[m].r2)
+    txt = ("**Elección del modelo** (los datos pueden no ser rectos: se compara el lineal con los linealizables por "
+           "logaritmo que enseña la cátedra, con los mismos datos):\n\n" + "\n".join(filas) + "\n\n"
+           f"El de mayor r² es el {NOMBRE_MODELO[mejor]} ({fmt(mods[mejor].r2, 4)}); el lineal da {fmt(lin.r2, 4)}. "
+           "Para elegir y justificar: (1) que se valide (existencia y fuerza según el uso); (2) que ajuste mejor (r² más "
+           "alto; en los modelos con ln y el r² se mide sobre ln y, así que la comparación es orientativa); (3) que "
+           "responda lo que pregunta el enunciado: «por cada unidad de X» es un cambio absoluto de X ⇒ X sin logaritmo "
+           "(lineal o logarítmico lineal); «por cada 1 % de X» ⇒ X con logaritmo (lineal logarítmico o doble "
+           "logarítmico). La resolución sigue con el modelo lineal; si se elige otro, cargarlo en «Modelo» del inciso.")
+    return txt, mods
+
+
 def _pasos_recta(reg: rg.RegresionSimple, res, d):
     yv, xv, desc = rg.TRANSFORMACIONES[reg.modelo]
     ny, uy, nx, ux = _vars(d)
+    motivo = d.get("_motivo_y") or ""
+    por_que = f" (Y es «{ny}» porque {motivo})" if motivo and not motivo.startswith("por defecto") else ""
     res.pasos.append(f"**Variables**: Y = {ny}" + (f" ({uy})" if uy else "") + " → variable explicada (aleatoria); "
-                     f"X = {nx}" + (f" ({ux})" if ux else "") + " → variable explicativa. Y = f(X).")
+                     f"X = {nx}" + (f" ({ux})" if ux else "") + f" → variable explicativa. Y = f(X){por_que}.")
+    res.pasos.append(_modelo_txt(reg))
     if reg.modelo != "lineal":
         res.pasos.append(f"**Modelo**: {desc}. Se trabaja con Y' = {yv} y X' = {xv}.")
     sx, sy = reg.xbar * reg.n, reg.ybar * reg.n
@@ -575,6 +650,11 @@ def _pasos_recta(reg: rg.RegresionSimple, res, d):
                      f"Sb1 = S/√(Σx² - n·x̄²) = {fmt(reg.S, 6)}/√{fmt(reg.Sxx, 4)} = {fmt(reg.Sb1, 6)}; {r_txt}; "
                      f"r² = ({fmt(reg.r, 6)})² = {fmt(reg.r2, 6)}.")
     res.numeros += [reg.b0, reg.b1, reg.S, reg.S2, reg.Sb1]
+    if reg.modelo == "lineal" and not reg.origen and not d.get("modelo"):
+        comp = _comparar_modelos(d, reg)
+        if comp:
+            res.pasos.append(comp[0])
+            res.numeros += [r.r2 for r in comp[1].values()]
     if reg.modelo in ("loglog", "loglin"):
         res.numeros += [exp(reg.b0)] + ([exp(reg.b1)] if reg.modelo == "loglin" else [])
         forma = (f"y = {fmt(exp(reg.b0), 4)}·x^{fmt_sig(reg.b1)}" if reg.modelo == "loglog"
@@ -631,7 +711,9 @@ USOS = (
      r"\b(acero|varillas?|aleacion|metal|materiales?|rotura|traccion|elastic|dureza|resistencia (a la|al|del|de la)|"
      r"mpa|kg/cm|pulg|soldadura|maquinas?|motor|horno|temperatura|presion|voltaje|tension electrica|piezas?|"
      r"hormigon|concreto|proceso (productivo|industrial|de fabricacion)|planta|fabrica|produccion|rendimiento del|"
-     r"desgaste|corrosion|viscosidad|caudal|potencia|combustible|quimic|reactor|catalizador|fosfato|decapado)"),
+     r"desgaste|corrosion|viscosidad|caudal|potencia|combustible|quimic|reactor|catalizador|fosfato|decapado|"
+     # 2° parcial 19/11/26 (galvanizado de cable): antes «no se reconoció el uso»
+     r"galvaniz|recubrimiento|anodiz|espesor|cables?|oxid|alambr|incrustac|ppm)"),
     ("económico", 0.6,
      r"\b(ventas|precios?|ingresos?|demanda|oferta|pbi|gastos?|publicidad|costos?|salarios?|sueldos?|consumo|"
      r"inflacion|economi|mercado|empresa[s]? de|ganancias?|utilidad|inversion|dolares?|pesos|\$)"),
@@ -688,7 +770,11 @@ def _validacion(reg, alpha, res, d=None):
     elegido = (" (el enunciado no lo fija: se elige y se justifica antes de ver los datos, p. ej. «α = 0,05: no hay "
                "una decisión costosa que pida un riesgo más chico»)") if d.get("alpha_elegido") else ""
     res.pasos.append(f"**Validación del modelo (análisis confirmatorio)**, 1° existencia de la relación: H0: ρ = 0 "
-                     f"(β1 = 0, no hay relación lineal)  vs  H1: ρ ≠ 0; α = {fmt(alpha, 4)}{elegido}. "
+                     f"(β1 = 0, no hay relación lineal entre {_el(nx)} y {_el(ny)})  vs  H1: ρ ≠ 0 (existe la "
+                     f"relación). **Justificación**: lo que hay que probar para poder usar el modelo es que la relación "
+                     f"existe, así que va en H1; la igualdad (ρ = 0) va en H0 y el error de tipo I es el grave (usar un "
+                     f"modelo sin relación). Como en el apunte, se compara |t_obs| con t(1 - α; n - 2). "
+                     f"α = {fmt(alpha, 4)}{elegido}. "
                      f"|t_obs| = |r|/√((1 - r²)/(n - 2)) = |b1|/Sb1 = {fmt(abs(reg.b1), 6)}/{fmt(reg.Sb1, 6)} = "
                      f"{fmt(abs(e.t_c), 4)}; ν = n - 2 = {e.nu}; "
                      f"t(1-α; ν) = t({fmt(1 - alpha, 4)}; {e.nu}) = {fmt(e.t_critico, 4)}. CR: si |t_obs| > "
@@ -726,8 +812,13 @@ def _asegurar_validacion(reg, d, alpha, res, estado, medida: bool = False):
     """El profesor: «la validación la vas a tener que hacer aunque no te la pida». Si ningún inciso anterior validó
     esta recta, se valida acá antes de usarla. Si no es válida, la pregunta no tiene sentido."""
     if estado.get("validada") is not reg:
-        res.pasos.append("**Primero se valida el modelo** (aunque el inciso no lo pida: un modelo no validado no sirve "
-                         "para estimar).")
+        res.pasos.append("**Primero se procesan los datos y se valida el modelo** (aunque el inciso no lo pida: un "
+                         "modelo no validado no sirve para estimar).")
+        if estado.get("presentada") is not reg:
+            # el pizarrón empieza por el modelo y el procesamiento aunque el inciso pida solo la cota de β1 (2° parcial
+            # 19/11/26: «no puse modelo»)
+            _pasos_recta(reg, res, d)
+            estado["presentada"] = reg
         e = _validacion(reg, alpha, res, d)
         estado["validada"], estado["valido"] = reg, _valido(e, reg, d)
     if not estado.get("valido", True) and medida:
@@ -741,6 +832,7 @@ def _asegurar_validacion(reg, d, alpha, res, estado, medida: bool = False):
 def recta(d, alpha, res, estado):
     reg = _reg(d)
     _pasos_recta(reg, res, d)
+    estado["presentada"] = reg
     estado["reg"] = reg
     res.resumen = _coma(reg.ecuacion())
     if d.get("alpha") is None:
@@ -761,6 +853,7 @@ def recta(d, alpha, res, estado):
 def validacion(d, alpha, res, estado):
     reg = _reg(d)
     _pasos_recta(reg, res, d)
+    estado["presentada"] = reg
     e = _validacion(reg, alpha, res, d)
     estado["reg"] = reg
     estado["validada"], estado["valido"] = reg, _valido(e, reg, d)
@@ -884,6 +977,45 @@ def _pronostico(d, alpha, res, estado):
                           f" (redondeado hacia {'abajo' if cola == 'inferior' else 'arriba'}; sin redondear {fmt(v, 6)}).")
 
 
+def _alternativa_loglin(lin: rg.RegresionSimple, d, alpha, cola: str, res):
+    """«Por cada unidad de X» con datos curvos: si el logarítmico lineal (X sin logaritmo, también responde «por cada
+    unidad») ajusta mejor que el lineal y se valida, se muestra la misma cota con ese modelo, en % de Y (coeficiente·100,
+    clase 05/11). La elección es del alumno: la app no sabe si el profesor quiere el lineal o el linealizable."""
+    if lin.modelo != "lineal" or lin.origen or d.get("modelo"):
+        return
+    comp = _comparar_modelos(d, lin)
+    if not comp or "loglin" not in comp[1]:
+        return
+    alt = comp[1]["loglin"]
+    e = rg.ensayo_beta1(alt, alpha, 0.0, "existencia")
+    if alt.r2 <= lin.r2 or not _valido(e, alt, d):
+        return
+    ny, uy, nx, ux = _vars(d)
+    ic = rg.ic_beta1(alt, alpha, cola)
+    lim, op = (ic.B, "+") if cola == "superior" else (ic.A, "-")
+    pct = 100 * lim
+    c = redondeo.cota(pct, cola == "superior", 4)
+    signo = "≤" if cola == "superior" else "≥"
+    if pct < 0:
+        palabras = (f"{_el(ny)} {_v(ny, 'disminuye')} " + ("como mínimo" if cola == "superior" else "como máximo")
+                    + f" un {c.lstrip('-')}%")
+    else:
+        palabras = (f"{_el(ny)} {_v(ny, 'aumenta')} " + ("como máximo" if cola == "superior" else "como mínimo")
+                    + f" un {c}%")
+    res.pasos.append(f"**Alternativa con el modelo logarítmico lineal** (ajusta mejor: r² = {fmt(alt.r2, 4)} > "
+                     f"{fmt(lin.r2, 4)} del lineal; se valida: |t_obs| = {fmt(abs(e.t_c), 4)} > {fmt(e.t_critico, 4)}; y "
+                     f"también responde «{_por_cada(nx, ux)}», porque X no lleva logaritmo): {_coma(alt.ecuacion())}; "
+                     f"Sb1 = {fmt_sig(alt.Sb1)}. Límite {cola}: b1 {op} t(1-α; {alt.nu})·Sb1 = {fmt_sig(alt.b1)} {op} "
+                     f"{fmt(ic.critico, 4)}·{fmt_sig(alt.Sb1)} = {fmt(lim, 6)}; ·100 = {fmt(pct, 4)}% "
+                     f"(P(β1 {signo} {fmt(lim, 6)}) = {fmt(1 - alpha, 4)}): {_por_cada(nx, ux)}, {palabras} "
+                     f"(cambio porcentual de Y por unidad de X).")
+    res.numeros += [alt.b1, lim, pct, alt.r2]
+    res.avisos.append(f"Los datos son curvos: el modelo logarítmico lineal ajusta mejor (r² = {fmt(alt.r2, 4)} contra "
+                      f"{fmt(lin.r2, 4)} del lineal) y también responde «por cada unidad de X», pero en % de Y "
+                      f"({_por_cada(nx, ux)}, {palabras}). Elegí con cuál responder y justificalo (tabla «Elección del "
+                      f"modelo»); para resolver todo con ese modelo, cargá «loglin» en «Modelo» del inciso.")
+
+
 def ic_coef(d, alpha, res, estado):
     reg = _reg_estado(d, estado)
     _asegurar_validacion(reg, d, alpha, res, estado)
@@ -902,9 +1034,18 @@ def ic_coef(d, alpha, res, estado):
                          "(sin redondear; el redondeo hacia afuera va en la conclusión).")
         res.numeros += [reg.b1, lim, ic.error, ic.critico]
         res.resumen = f"β1 {signo} {fmt(lim, 4)}"
+        # con β1 negativo, el «máximo» cambio es la disminución MÁS CHICA (−0,4584 ⇒ disminuye por lo menos 0,4584)
+        if lim < 0:
+            palabras = (f"{_el(ny)} {_v(ny, 'disminuye')} " + ("como mínimo " if cola == "superior" else "como máximo ")
+                        + _con(c.lstrip("-"), uy))
+        else:
+            palabras = (f"{_el(ny)} {_v(ny, 'aumenta')} " + ("como máximo " if cola == "superior" else "como mínimo ")
+                        + _con(c, uy))
         res.conclusion = (f"Con un {conf}% de confianza, {_por_cada(nx, ux)} el cambio de {_el(ny)} es como "
                           f"{'máximo' if cola == 'superior' else 'mínimo'} {_con(c, ub1)}: "
-                          f"P(β1 {signo} {c}) = {fmt(1 - alpha, 4)} (sin redondear {fmt(lim, 6)}).")
+                          f"P(β1 {signo} {c}) = {fmt(1 - alpha, 4)} (sin redondear {fmt(lim, 6)}). Es decir, "
+                          f"{_por_cada(nx, ux)}, {palabras}.")
+        _alternativa_loglin(reg, d, alpha, cola, res)
         return
     ic = rg.ic_beta1(reg, alpha)
     res.pasos.append(f"**Recta**: {_coma(reg.ecuacion())}; Sb1 = {fmt_sig(reg.Sb1)}.")
@@ -1024,6 +1165,7 @@ def transformado(d, alpha, res, estado):
     lin = estado.get("reg") if estado.get("reg") and estado["reg"].modelo == "lineal" else _reg(d, modelo="lineal", origen=False)
     reg = _reg(d, modelo=modelo, origen=False)
     _pasos_recta(reg, res, d)
+    estado["presentada"] = reg
     res.pasos.append(f"**Comparación**: r lineal = {fmt(lin.r, 4)} (r² = {fmt(lin.r2, 4)}); r {modelo} = {fmt(reg.r, 4)} "
                      f"(r² = {fmt(reg.r2, 4)}).")
     e = _validacion(reg, alpha, res, d)
@@ -1054,6 +1196,7 @@ def transformado(d, alpha, res, estado):
 def origen(d, alpha, res, estado):
     reg = _reg(d, origen=True)
     _pasos_recta(reg, res, d)
+    estado["presentada"] = reg
     res.resumen = _coma(reg.ecuacion())
     res.conclusion = (f"Con intercepto 0 el modelo es {_coma(reg.ecuacion())}. " + _interpretar(reg, d) +
                       " Solo conviene si el entorno de observación está cerca de x = 0.")

@@ -82,7 +82,10 @@ def con_tablas(planteo: str, tablas=None) -> str:
 
 # Valores que salen de CONTAR o PROMEDIAR la tabla o la lista de datos: los pone siempre el programa
 CALCULADAS = {"n1", "n2", "xbar1", "xbar2", "s1", "s2", "datos", "datos1", "datos2", "observados", "clases",
-              "valores_var", "x", "y", "xs", "tabla"}
+              "valores_var", "x", "y", "xs", "tabla",
+              # los nombres y unidades de X e Y salen de los encabezados de las MISMAS columnas que x e y: si no, con la
+              # IA leyendo X e Y al revés quedaban los nombres de una lectura pegados a los datos de la otra (19/11/26)
+              "nombre_x", "nombre_y", "var_x", "var_y", "unidad_x", "unidad_y"}
 
 
 # '¿se puede afirmar que el llenado se ajusta a un modelo Normal?': la pregunta misma es de bondad de ajuste, aunque

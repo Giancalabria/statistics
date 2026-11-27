@@ -70,7 +70,7 @@ def test_se_valida_aunque_no_lo_pidan():
     _, res = _resolver("VII-13", [("a", "Si la penetración fuese de 10 mm, hallar un intervalo de confianza del 95% "
                                          "para la resistencia al quiebre promedio.")], tema="regresion")
     pasos = " ".join(res[0].pasos)
-    assert "Primero se valida el modelo" in pasos and "|t_obs|" in pasos
+    assert "se valida el modelo" in pasos and "|t_obs|" in pasos and "Procesamiento de los datos" in pasos
 
 
 def test_extrapolar_avisa():

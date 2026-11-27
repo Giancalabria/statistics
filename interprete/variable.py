@@ -80,12 +80,33 @@ def unidad_en_palabras(texto: str) -> Optional[str]:
     return m.group(1) if m else None
 
 
+def variable_de_tabla(tablas) -> Optional[tuple]:
+    """(variable, unidad) del encabezado de la columna de clases: «Incrustaciones (en p.p.m.)» → ('incrustaciones',
+    'p.p.m.'). Solo en tablas de clases (la primera columna son intervalos), donde ese encabezado ES la variable."""
+    from .tablas import es_tabla_de_clases
+    for tb in tablas or []:
+        cols = tb.get("columnas") or []
+        if not cols or not tb.get("filas") or not es_tabla_de_clases(tb):
+            continue
+        m = re.fullmatch(r"\s*([^()]{3,60}?)\s*\(\s*(?:medid[oa]s?\s+)?(?:en\s+)?([^()]{1,30}?)\s*\)\s*", str(cols[0]))
+        if not m:
+            continue
+        var = m.group(1).strip(" :")
+        if len(var) > 1 and not var[:2].isupper():
+            var = var[0].lower() + var[1:]
+        return var, m.group(2).strip()
+    return None
+
+
 TEMAS_CHI = ("chi_contingencia", "chi_ajuste")
 
 
 def paso_variable(tema: str, d: Dict) -> Optional[str]:
     if tema in TEMAS_CHI:
         var = (d.get("variable") or "").strip()
+        u = (d.get("unidad") or "").strip()
+        if var and u and tema == "chi_ajuste":
+            var = f"X = {var}, en {u}"
         return ("**Variable** (paso 1): " + (var if var else "⟨qué se observa en cada unidad, en palabras: p. ej. «número "
                 "que sale en una tirada», «nivel de calidad de una pieza según el turno»⟩") +
                 (" (cada unidad cae en una categoría)." if tema == "chi_contingencia" else ".") +
@@ -128,7 +149,10 @@ def con_unidades(texto: str, tema: str, d: Dict) -> str:
     """Unidades en los límites / cotas / estimadores de la conclusión y el nombre de la variable en el parámetro."""
     u, var = (d.get("unidad") or "").strip(), (d.get("variable") or "").strip()
     if tema == "chi_ajuste" and var and texto:
-        from .regresion import _el   # artículo según el género: «el número que sale…»
+        from .regresion import _el, _pl   # artículo según el género: «el número que sale…»
+        if _pl(var):   # 'las incrustaciones no sigan', no 'no siga'
+            texto = re.sub(r"\bla variable(\s+(?:no\s+)?)(sigue|siga)\b", lambda m: f"la variable{m.group(1)}{m.group(2)}n",
+                           texto)
         return re.sub(r"\bla variable\b", _el(var), texto)
     if tema == "proporcion" and var and texto:
         return re.sub(r"\b([Ee]l porcentaje poblacional|la proporción poblacional)\b(?! de)",
@@ -237,9 +261,14 @@ def _a_float(t: str) -> float:
     return float(t.replace(".", "").replace(",", "."))
 
 
-def _delta_palabras(a: str, b: str, op: str, v: str, u: str) -> str:
-    """'δ = μ(A) - μ(B) > 2' → 'la media de A supera a la de B en más de 2 quintales'."""
+def _delta_palabras(a: str, b: str, op: str, v: str, u: str, var: str = "") -> str:
+    """'δ = μ(A) - μ(B) > 2' → 'la media de A supera a la de B en más de 2 quintales'. Con la variable dicha: 'la media
+    de incrustaciones con Procedimiento B es mayor que con Procedimiento A' (en términos del problema)."""
     con_u = f" {u}" if u else ""
+    if var and not re.match(r"(con|sin|de|del|en|para)", a, re.I):
+        if abs(_a_float(v)) < 1e-12:
+            return f"la media de {var} con {a} es {'mayor' if op == '>' else 'menor'} que con {b}"
+        return f"la media de {var} con {a} supera a la de {b} en {'más' if op == '>' else 'menos'} de {v}{con_u}"
     if abs(_a_float(v)) < 1e-12:
         return f"{_la_media(a)} es {'mayor' if op == '>' else 'menor'} que {_la_media(b)}"
     return f"{_la_media(a)} supera a {_la_media(b)} en {'más' if op == '>' else 'menos'} de {v}{con_u}"
@@ -276,7 +305,8 @@ def h1_en_palabras(texto: str, tema: str, d: Dict) -> str:
     if tema == "dos_medias" and texto:
         u = (d.get("unidad") or "").strip()
         texto = re.sub(r"(?<=asegurar que )δ = μ\(([^)]+)\) - μ\(([^)]+)\) ([<>]) " + _NUM,
-                       lambda m: f"{m.group(0)} ({_delta_palabras(m.group(1), m.group(2), m.group(3), m.group(4), u)})", texto)
+                       lambda m: f"{m.group(0)} ({_delta_palabras(m.group(1), m.group(2), m.group(3), m.group(4), u, (d.get('variable') or '').strip())})",
+                       texto)
         return re.sub(r"(?<=asegurar que )μ\(([^)]+)\) ([<>]) " + _NUM + r"·μ\(([^)]+)\)",
                       lambda m: f"{m.group(0)} ({_h_palabras(m.group(1), m.group(4), m.group(2), m.group(3))})", texto)
     if tema == "dos_varianzas" and texto:

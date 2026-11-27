@@ -335,6 +335,10 @@ def _inciso_de_otro_tema(inc: Inciso, an: Analisis, norm: str) -> Optional[Tuple
                                r"(superior|mayor|inferior|menor|supera)[^.?]{0,60}\b(de la otra|del otro|que la otra|que el otro)\b|"
                                # 'una diferencia de más del 1% en la performance del equipo A respecto del B' (2° parcial 10/11/25)
                                r"\bdiferencias?\b[^.?]{0,80}\b(respecto|entre)\b|"
+                               # '¿existen diferencias en la presencia de incrustaciones en los procedimientos?' (2° parcial
+                               # 19/11/26): dos grupos medidos en clases ⇒ comparación de medias (VI-20a), no χ²
+                               r"\b(existen?|existira|hay|habra)\s+(alguna\s+)?diferencias?\b(?![^.?]{0,60}"
+                               r"(proporci|porcentaje|probabilidad|niveles))|"
                                # '¿cuál es la mínima diferencia porcentual a esperar?' (2° parcial 23/06/25, 2b)
                                r"\b(minim[ao]|maxim[ao]) diferencia|\bdiferencias? (porcentual(es)? )?(minim[ao]|maxim[ao])|"
                                r"\bdiferencias?\b[^.?]{0,40}\b(a esperar|esperad[ao]|garantizad[ao])",
@@ -349,6 +353,15 @@ def _inciso_de_otro_tema(inc: Inciso, an: Analisis, norm: str) -> Optional[Tuple
                                   nombre1=g.nombres[0], n1=r["n"][0], xbar1=r["xbar"][0], s1=r["s"][0],
                                   nombre2=g.nombres[1], n2=r["n"][1], xbar2=r["xbar"][1], s2=r["s"][1],
                               _muestras=_listas_de_clases(g))
+                # 'la diferencia mínima del procedimiento B respecto del A' (2° parcial 19/11/26): va primero el grupo
+                # que el inciso nombra primero, no el orden de las columnas (antes daba la cota de μA - μB)
+                from .dos_muestras import _menciones
+                men = _menciones(norm, an, inc.params)
+                if len(men) == 2:
+                    inc.params["sujeto"] = min(men, key=men.get)
+                    s = inc.params["sujeto"]
+                    inc.razones.append(f"δ = μ({inc.params[f'nombre{s}']}) - μ({inc.params[f'nombre{3 - s}']}): va "
+                                       "primero el grupo que el inciso nombra primero («de B respecto de A»).")
                 if _hay(r"maxim[oa]", norm):
                     inc.params["cota"] = "sup"
                 elif _hay(r"minim[oa]", norm):
@@ -444,7 +457,8 @@ def _escala(conocidos: Dict[str, float], limites) -> Tuple[Dict[str, float], Opt
 def _params_txt(r: aj.AjusteResult) -> str:
     nom = {"mu": "μ", "sigma": "σ", "m": "m", "D": "D", "lambda": "λ", "r": "r", "w": "w (forma)", "beta": "β",
            "u": "θ (modo)", "alpha": "θ (mínimo)", "b": "b", "a": "a", "p": "p", "n": "n"}
-    return ", ".join(f"{nom.get(k, k)} = {fmt(v, 4)}" + (" (estimado)" if k in r.estimados else " (dado)")
+    # un parámetro chico (λ = 0,074382) con 6 decimales: con 0,0744 las probabilidades ya no cierran con la tabla
+    return ", ".join(f"{nom.get(k, k)} = {fmt(v, 6 if abs(v) < 0.1 else 4)}" + (" (estimado)" if k in r.estimados else " (dado)")
                      for k, v in r.parametros.items() if isinstance(v, (int, float)) and k not in ("k",))
 
 
@@ -496,11 +510,33 @@ def _probabilidades_txt(modelo: str, r: aj.AjusteResult, limites) -> str:
     p = r.parametros
     f = {"normal": "Φ((x - μ)/σ)", "lognormal": "Φ((ln x - m)/D)", "exponencial": "1 - e^(-λ·x)",
          "weibull": "1 - e^(-(x/β)^w)", "gumbel_max": "e^(-e^(-(x - θ)/β))", "gumbel_min": "1 - e^(-e^((x - θ)/β))",
-         "pareto": "1 - (θ/x)^b", "uniforme_continua": "(x - a)/(b - a)"}.get(modelo)
+         "pareto": "1 - (θ/x)^b", "uniforme_continua": "(x - a)/(b - a)",
+         # Gamma: no tiene F cerrada; se usa la gamma incompleta (Excel DISTR.GAMMA.N con β = 1/λ, o el aplicativo)
+         "gamma": "(1/Γ(r))·∫₀^(λ·x) t^(r-1)·e^(-t) dt  [Excel: DISTR.GAMMA.N(x; r; 1/λ; VERDADERO)]"}.get(modelo)
     if not f or not limites:
         return ""
     F = aj._cdf(modelo, p)
     x = limites[0][0] if F(limites[0][0]) > 1e-6 else limites[0][1]
+    # dominio del modelo y clases nuevas (profesor, 29/10): gamma, Weibull, exponencial, log-normal y Pareto viven en
+    # x ≥ 0 (o x ≥ θ); normal y Gumbel en toda la recta. Si los datos no empiezan en el borde del dominio, se agrega
+    # una clase nueva al principio con F; siempre una al final con G.
+    lo, hi = limites[0][0], limites[-1][1]
+    if modelo in ("gamma", "weibull", "exponencial", "lognormal"):
+        dominio = (f"El modelo {aj.NOMBRES[modelo]} vive en x ≥ 0: "
+                   + (f"como los datos empiezan en {fmt(lo, 4)} (no en 0), se agrega la clase nueva 0 a {fmt(lo, 4)} con "
+                      f"Fo = 0 y P = F({fmt(lo, 4)}); " if lo > 0 and F(lo) > 0 else "los datos ya empiezan en 0: no se "
+                                                                                     "agrega clase al principio; ")
+                   + f"al final, {fmt(hi, 4)} a ∞ con Fo = 0 y P = G({fmt(hi, 4)}) = 1 - F({fmt(hi, 4)}). ")
+    elif modelo in ("normal", "gumbel_max", "gumbel_min"):
+        dominio = (f"El modelo {aj.NOMBRES[modelo]} vive en toda la recta: se agregan las clases nuevas -∞ a {fmt(lo, 4)} "
+                   f"(P = F({fmt(lo, 4)})) y {fmt(hi, 4)} a ∞ (P = G({fmt(hi, 4)})), con Fo = 0. ")
+    else:
+        dominio = ""
+    if modelo == "gamma":
+        ej = (f"F({fmt(x, 4)}) = DISTR.GAMMA.N({fmt(x, 4)}; {fmt(p.get('r'), 4)}; 1/{fmt(p.get('lambda'), 6)}; "
+              f"VERDADERO) = {_f4(F(x))}")
+        return (f"**Probabilidad de cada clase** (variable continua: siempre por intervalos, la puntual es 0): "
+                f"P(lᵢ < X ≤ lₛ) = F(lₛ) - F(lᵢ), con F(x) = {f}. {dominio}Por ejemplo, {ej}.")
     reemplazo = {"weibull": f"1 - e^(-({fmt(x, 4)}/{fmt(p.get('beta'), 4)})^{fmt(p.get('w'), 4)})",
                  "gumbel_max": f"e^(-e^(-({fmt(x, 4)} - {fmt(p.get('u'), 4)})/{fmt(p.get('beta'), 4)}))",
                  "gumbel_min": f"1 - e^(-e^(({fmt(x, 4)} - {fmt(p.get('u'), 4)})/{fmt(p.get('beta'), 4)}))",
@@ -606,8 +642,12 @@ def chi_ajuste_modelos(d, alpha, res, estado):
         from .resolver import _condiciones_chi
         cond = _condiciones_chi(sum(obs), [c.fe for c in r.tabla_final])
         res.pasos.append(cond.replace(" ⇒", " (después de amalgamar) ⇒", 1) if amalgamado else cond)
-        res.pasos.append(f"**Estadístico**: χ² = Σ (Foᵢ - Feᵢ)²/Feᵢ = {fmt(r.chi2_calc, 4)}; ν = clases efectivas - 1 - p = "
-                         f"{k} - 1 - {len(r.estimados)} = {r.df}; χ²(1-α; ν) = {fmt(r.chi2_critico, 4)}.")
+        est_txt = (f" (p = {len(r.estimados)} parámetros estimados con la muestra: "
+                   f"{', '.join(_NOM_PARAM.get(e, e) for e in r.estimados)})" if r.estimados else " (p = 0: ningún "
+                                                                                                  "parámetro estimado)")
+        res.pasos.append(f"**Estadístico**: χ² = Σ (Foᵢ - Feᵢ)²/Feᵢ = {fmt(r.chi2_calc, 4)} (la suma de la última "
+                         f"columna); ν = clases efectivas - 1 - p = {k} - 1 - {len(r.estimados)} = {r.df}{est_txt}; "
+                         f"χ²(1-α; ν) = χ²({fmt(1 - alpha, 4)}; {r.df}) = {fmt(r.chi2_critico, 4)}.")
         res.pasos.append(f"**Condición de rechazo**: si χ² > {fmt(r.chi2_critico, 4)} ⇒ se rechaza H0.")
         res.pasos.append("**Decisión**: " + (f"χ² = {fmt(r.chi2_calc, 4)} > {fmt(r.chi2_critico, 4)} ⇒ se rechaza H0: "
                                              f"la variable NO sigue el modelo {nombre}." if r.rechaza else
@@ -704,20 +744,30 @@ def _conclusion_discreta(r: aj.AjusteResult, alpha: float, texto: str, unidad: s
             f"candidato. Decidilo con la tabla «¿Sigue el modelo o es un buen candidato?» de la guía de control.")
 
 
+_NOM_PARAM = {"mu": "μ", "sigma": "σ", "lambda": "λ", "w": "w", "u": "θ", "alpha": "θ"}
+
+
+def _f4(x: float) -> str:
+    """4 decimales FIJOS (0,1660, no 0,166; el total de P, 1,0000): así lo pide el profesor en el desarrollo."""
+    return f"{x:,.4f}".replace(",", "_").replace(".", ",").replace("_", ".")
+
+
 def _tabla_md(tabla, aportes: bool = False) -> str:
-    """Tabla del ajuste; con `aportes`, la columna (Fo - Fe)²/Fe y la fila de totales (la que da el χ²)."""
+    """Tabla del ajuste; con `aportes`, la columna (Fo - Fe)²/Fe y la fila de totales (la que da el χ²). P, Fe y los
+    aportes con 4 decimales fijos: el χ² tiene que poder verificarse sumando la última columna (2° parcial 19/11/26,
+    el profesor marcó «?» en el χ² final)."""
     if not aportes:
-        lineas = ["| Clase | Fo | P | Fe |", "|---|---|---|---|"]
+        lineas = ["| Clase | Fo | P | Fe = N·P |", "|---|---|---|---|"]
         for c in tabla:
-            lineas.append(f"| {c.etiqueta} | {fmt(c.fo)} | {fmt(c.prob, 4)} | {fmt(c.fe, 4)} |")
+            lineas.append(f"| {c.etiqueta} | {fmt(c.fo)} | {_f4(c.prob)} | {_f4(c.fe)} |")
         return "\n".join(lineas)
-    lineas = ["| Clase | Fo | P | Fe | (Fo - Fe)²/Fe |", "|---|---|---|---|---|"]
+    lineas = ["| Clase | Fo | P | Fe = N·P | (Fo - Fe)²/Fe |", "|---|---|---|---|---|"]
     for c in tabla:
-        lineas.append(f"| {c.etiqueta} | {fmt(c.fo)} | {fmt(c.prob, 4)} | {fmt(c.fe, 4)} | "
-                      f"{fmt((c.fo - c.fe) ** 2 / c.fe, 4)} |")
-    lineas.append(f"| **Total** | **{fmt(sum(c.fo for c in tabla))}** | **{fmt(sum(c.prob for c in tabla), 4)}** | "
-                  f"**{fmt(sum(c.fe for c in tabla), 4)}** | "
-                  f"**χ² = {fmt(sum((c.fo - c.fe) ** 2 / c.fe for c in tabla), 4)}** |")
+        lineas.append(f"| {c.etiqueta} | {fmt(c.fo)} | {_f4(c.prob)} | {_f4(c.fe)} | "
+                      f"{_f4((c.fo - c.fe) ** 2 / c.fe)} |")
+    lineas.append(f"| **Total** | **{fmt(sum(c.fo for c in tabla))}** | **{_f4(sum(c.prob for c in tabla))}** | "
+                  f"**{_f4(sum(c.fe for c in tabla))}** | "
+                  f"**χ² = {_f4(sum((c.fo - c.fe) ** 2 / c.fe for c in tabla))}** |")
     return "\n".join(lineas)
 
 

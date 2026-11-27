@@ -89,13 +89,39 @@ def justificar_h0(tema: str, tipo: str, d: Dict, criterio: Optional[str], tail: 
     return _lineas_justificacion(tema, tipo, d, criterio, tail, h0, h1, v0, f"{sim} = {v0}", alt, sim)
 
 
+def _orientacion_muestra(tema: str, d: Dict, h0: str, h1: str) -> Optional[str]:
+    """«¿Existen diferencias…?» / «¿difieren?» sin dirección (2° parcial 19/11/26, 1a: el profesor puso «Mal» porque
+    faltaban las hipótesis): en comparaciones no hay bilaterales, la muestra orienta. La justificación lo dice con los
+    números, y las hipótesis van también en palabras."""
+    if tema != "dos_medias" or not d.get("bilateral_pregunta"):
+        return None
+    x1, x2 = d.get("xbar1"), d.get("xbar2")
+    if not isinstance(x1, (int, float)) or not isinstance(x2, (int, float)) or x1 == x2:
+        return None
+    a, b = d.get("nombre1") or "1", d.get("nombre2") or "2"
+    (may, xm), (men, xn) = ((a, x1), (b, x2)) if x1 > x2 else ((b, x2), (a, x1))
+    var = (d.get("variable") or "").strip()
+    u = (d.get("unidad") or "").strip()
+    que = f"la media de {var}" if var else "la media"
+    u_txt = f" {u}" if u else ""
+    return (f"**El enunciado pregunta si hay diferencias, sin dirección.** En comparaciones no se plantean "
+            f"bilaterales («jamás me planteen una hipótesis bilateral en comparación»): la muestra orienta. Como "
+            f"x̄({may}) = {_v(xm)}{u_txt} > x̄({men}) = {_v(xn)}{u_txt}, lo único que se puede intentar probar es que "
+            f"μ({may}) > μ({men}): eso va en H1, y H0 es el complemento con la igualdad (no hay diferencia, o es a favor "
+            f"de {men}). En palabras: **H0**: {que} con {may} no supera a la de {men}; **H1**: {que} con {may} es mayor "
+            f"que con {men}. En símbolos: {h0}  vs  {h1}.")
+
+
 def _lineas_justificacion(tema, tipo, d, criterio, tail, h0, h1, v0, borde, alt=None, sim="") -> str:
     lineas: List[str] = []
     if d.get("control"):
         si, no = d.get("accion_rechazo", "se detiene el proceso"), d.get("accion_no_rechazo", "el proceso sigue")
         lineas.append(f"Es un **sistema de control**: la decisión es entre dos acciones. Rechazar H0 ⇒ {si}; "
                       f"no rechazarla ⇒ {no}.")
-    if d.get("pide_probar"):
+    orienta = _orientacion_muestra(tema, d, h0, h1) if not d.get("pide_probar") else None
+    if orienta:
+        lineas.append(orienta)
+    elif d.get("pide_probar"):
         lineas.append(f"**El enunciado dice qué se quiere probar** («{d['pide_probar']}»): eso va en {h1}. {h0} es el "
                       f"complemento y lleva la igualdad (el valor de referencia {v0}). Así el error grave (afirmarlo "
                       f"sin que sea cierto) queda acotado por α. (Regla del profesor: primero lo que pide el enunciado; "

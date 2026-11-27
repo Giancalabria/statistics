@@ -889,5 +889,159 @@
     ]
    ]
   ]
+ },
+ {
+  "id": "U1",
+  "examen": "2° parcial 19/11/2026 (tema 2, aula 322)",
+  "planteo": "Se utilizan 2 procedimientos para reducir la presencia de incrustaciones en un sistema de anodizado de aluminio. Los resultados después de la experimentación con ambos procedimientos fueron:",
+  "incisos": [
+   [
+    "a",
+    "¿Existen diferencias en la presencia de incrustaciones en los procedimientos?"
+   ],
+   [
+    "b",
+    "Estimar la diferencia mínima esperada en p.p.m del procedimiento \"B\" respecto del \"A\" (tomar un Nivel de Confianza del 90%)"
+   ],
+   [
+    "c",
+    "Con un 5% de riesgo, ¿se puede afirmar que las incrustaciones del procedimiento \"A\" se ajusta a un modelo Gamma?"
+   ]
+  ],
+  "tablas": [
+   {
+    "titulo": "",
+    "columnas": [
+     "Incrustaciones (en p.p.m.)",
+     "Observaciones del Procedimiento \"A\"",
+     "Observaciones del Procedimiento \"B\""
+    ],
+    "filas": [
+     [
+      "100-150",
+      17,
+      15
+     ],
+     [
+      "150-200",
+      51,
+      30
+     ],
+     [
+      "200-250",
+      45,
+      50
+     ],
+     [
+      "250-300",
+      16,
+      38
+     ],
+     [
+      "300-350",
+      9,
+      17
+     ]
+    ]
+   }
+  ],
+  "esperado": [
+   [
+    [
+     "n",
+     10.7231
+    ],
+    [
+     "d",
+     "rechaza"
+    ]
+   ],
+   [
+    [
+     "n",
+     14.1313
+    ]
+   ],
+   [
+    [
+     "n",
+     1.7706
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "U3",
+  "examen": "2° parcial 19/11/2026 (tema 2, aula 322)",
+  "planteo": "En el galvanizado de cable es muy importante la preparación previa del mismo para que la adherencia sea lo más pareja posible. Se cree que la presencia de partículas de oxidación influye sobre el espesor de recubrimiento galvánico del cable, a tal efecto se obtuvieron los siguientes resultados de un experimento:",
+  "incisos": [
+   [
+    "a",
+    "Para un 5% de riesgo, por cada ppm de partículas de óxido, ¿cuál será el máximo espesor de recubrimiento galvanoplástico en el cable que se puede esperar?"
+   ]
+  ],
+  "tablas": [
+   {
+    "titulo": "",
+    "columnas": [
+     "Presencia de partículas de óxido (en ppm)",
+     "Espesor del recubrimiento galvánico (en μ)"
+    ],
+    "filas": [
+     [
+      2.5,
+      10.8
+     ],
+     [
+      5.03,
+      6.95
+     ],
+     [
+      7.6,
+      4.1
+     ],
+     [
+      11.6,
+      1.55
+     ],
+     [
+      13,
+      0.98
+     ],
+     [
+      19.6,
+      0.14
+     ],
+     [
+      16.2,
+      0.6
+     ],
+     [
+      13,
+      1.4
+     ],
+     [
+      14,
+      1.58
+     ],
+     [
+      15,
+      1.01
+     ],
+     [
+      14.5,
+      1.1
+     ]
+    ]
+   }
+  ],
+  "esperado": [
+   [
+    [
+     "n",
+     0.4585
+    ]
+   ]
+  ]
  }
 ]
