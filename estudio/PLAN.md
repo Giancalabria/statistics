@@ -82,7 +82,7 @@ Leyenda: ⬜ pendiente · 🟨 en curso · ✅ terminado
 - 05/11: los números negativos escritos en la pantalla perdían el signo (VII-13 d daba «se rechaza»). Corregido.
 
 **Para confirmar con el profesor o el campus:**
-- ~~Si entra regresión múltiple~~: **no entra en el parcial** (05/11). Para el final da la salida del Excel para interpretar; la app hoy calcula desde los datos, no lee una salida de Excel ni una tabla de candidatos ya calculada (el recuperatorio 2024 tuvo 4 modelos con R², S², PRESS, DET y Cp/p). Pendiente para después del parcial.
+- ~~Si entra regresión múltiple~~: **no entra en el parcial** (05/11). Para el final da la salida del Excel para interpretar; la app hoy calcula desde los datos, no lee una salida de Excel ni una tabla de candidatos ya calculada (el recuperatorio 2024 tuvo 4 modelos con R², S², PRESS, DET y Cp/p). **Hecho el 27/11**: página «Regresión múltiple» con las tres entradas (datos, tabla de candidatos, salida del Excel), con el procedimiento de las clases del 12/11 y 26/11 (`REGLAS_PROFESOR.md` §10.3). Duda para el profesor: en el confirmatorio, ¿t(1 − α) o el p-valor bilateral del Excel?
 - Si en el test F auxiliar acepta un α mayor que 0,10.
 - Fecha del final (17/12 o 21/12).
 
