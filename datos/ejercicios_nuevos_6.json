@@ -1,0 +1,380 @@
+[
+ {
+  "id": "K1",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Para planificar los turnos de un laboratorio se midió el tiempo de secado (en minutos) de una pintura epoxi en 12 paneles elegidos al azar: 14,2 - 15,8 - 13,9 - 16,4 - 15,1 - 14,7 - 17,0 - 15,5 - 14,3 - 16,1 - 15,9 - 14,8. Se supone que el tiempo de secado tiene distribución normal.",
+  "incisos": [
+   [
+    "a",
+    "Estimar el tiempo medio de secado con un nivel de confianza del 95%."
+   ],
+   [
+    "b",
+    "¿Cuántos paneles más habría que medir para reducir en un 20% el error de estimación del inciso anterior?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "n",
+     14.6962
+    ],
+    [
+     "n",
+     15.9204
+    ]
+   ],
+   [
+    [
+     "alguno",
+     [
+      6
+     ]
+    ]
+   ]
+  ],
+  "nota": "x̄ = 15.3083, S = 0.9634, e = 0.6121; b) e' = 0,8·e, n = 18 (t iterado) ⇒ 6 más"
+ },
+ {
+  "id": "K2",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Una empresa de servicios técnicos atiende hoy cada reclamo en un tiempo medio de 18 minutos, con un desvío estándar de 4 minutos. Un consultor propone un nuevo protocolo de atención que, según él, baja el tiempo medio a 15,5 minutos. La gerencia acepta correr un riesgo del 5% de adoptar el protocolo cuando en realidad no reduce el tiempo medio, y quiere tener una probabilidad de 0,90 de adoptarlo si el tiempo medio efectivamente baja a 15,5 minutos. Se supone que el desvío no cambia con el protocolo.",
+  "incisos": [
+   [
+    "a",
+    "Plantear las hipótesis, determinar el tamaño de la muestra, la condición de rechazo y la regla de decisión."
+   ],
+   [
+    "b",
+    "¿Cuál es la probabilidad de adoptar el protocolo si con él el tiempo medio es de 16,5 minutos?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "n",
+     22
+    ],
+    [
+     "n",
+     16.5973
+    ]
+   ],
+   [
+    [
+     "n",
+     0.5454
+    ]
+   ]
+  ],
+  "nota": "pesimista H0: μ ≥ 18, α = 0,05, β = 0,10 en 15,5 → n = 22, x̄c = 16.5973; b) 1 − β(16,5) = 0.5454"
+ },
+ {
+  "id": "K3",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Los paquetes de yerba de una marca se venden rotulados con 500 g. Un organismo de defensa del consumidor multa al fabricante si comprueba que el contenido medio es inferior al rotulado. El organismo compró 36 paquetes en distintos comercios y obtuvo un contenido promedio de 497,8 g con un desvío estándar de 6,1 g.",
+  "incisos": [
+   [
+    "a",
+    "Con un nivel de significación del 5%, ¿corresponde multar al fabricante?"
+   ],
+   [
+    "b",
+    "Estimar el contenido medio de los paquetes con un 95% de confianza."
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "n",
+     498.2823
+    ],
+    [
+     "d",
+     "rechaza"
+    ]
+   ],
+   [
+    [
+     "n",
+     495.7361
+    ],
+    [
+     "n",
+     499.8639
+    ]
+   ]
+  ],
+  "nota": "H0: μ ≥ 500 (multar exige probar), x̄c = 498.2823; IC t(0,975; 35)"
+ },
+ {
+  "id": "K4",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "La especificación de un eje torneado exige que el desvío estándar del diámetro no supere 0,02 mm. En una muestra de 15 ejes de la producción de hoy se obtuvo un desvío estándar de 0,029 mm.",
+  "incisos": [
+   [
+    "a",
+    "Con un riesgo del 5%, ¿cumple la producción de hoy con la especificación?"
+   ],
+   [
+    "b",
+    "Estimar el desvío estándar del diámetro con un nivel de confianza del 90%."
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "d",
+     "rechaza"
+    ]
+   ],
+   [
+    [
+     "n",
+     0.0223
+    ],
+    [
+     "n",
+     0.0423
+    ]
+   ]
+  ],
+  "nota": "optimista H0: σ ≤ 0,02; S²c = 0.000677 (Sc = 0.026)"
+ },
+ {
+  "id": "K5",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Una embotelladora solo cambiará de proveedor de tapas si se demuestra que las tapas del proveedor nuevo tienen menos del 4% de defectuosas. Se probaron 200 tapas del proveedor nuevo, elegidas al azar, y 3 resultaron defectuosas.",
+  "incisos": [
+   [
+    "a",
+    "Con un nivel de significación del 5%, ¿debe la embotelladora cambiar de proveedor?"
+   ],
+   [
+    "b",
+    "Estimar la proporción de tapas defectuosas del proveedor nuevo con un 95% de confianza."
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "n",
+     3
+    ],
+    [
+     "d",
+     "rechaza"
+    ]
+   ],
+   [
+    [
+     "n",
+     0.0031
+    ],
+    [
+     "n",
+     0.0432
+    ]
+   ]
+  ],
+  "nota": "pesimista H0: p ≥ 0,04, CR r ≤ r_c = 3"
+ },
+ {
+  "id": "K6",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Un centro de atención telefónica se compromete por contrato a resolver al menos el 85% de los llamados en el primer contacto. En una auditoría de 160 llamados elegidos al azar, 31 no se resolvieron en el primer contacto.",
+  "incisos": [
+   [
+    "a",
+    "Con un riesgo del 5%, ¿está cumpliendo el centro con lo que dice el contrato?"
+   ],
+   [
+    "b",
+    "Estimar, con un nivel de confianza del 90%, el porcentaje de llamados que se resuelven en el primer contacto."
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "d",
+     "no_rechaza"
+    ]
+   ],
+   [
+    [
+     "n",
+     0.7476
+    ],
+    [
+     "n",
+     0.8562
+    ]
+   ]
+  ],
+  "nota": "optimista: H0 p(no resueltos) ≤ 0,15 (≡ p(resueltos) ≥ 0,85), r_c = 33, r = 31; b) r = 129 resueltos"
+ },
+ {
+  "id": "K7",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Una partida de bobinas de alambre se destina a exportación si su resistencia a la tracción media es mayor a 250 N y su desvío estándar es menor a 12 N; en caso contrario se vende en el mercado interno. Se ensayaron 25 bobinas elegidas al azar y se obtuvo una resistencia media de 256,3 N con un desvío estándar de 8,4 N.",
+  "incisos": [
+   [
+    "a",
+    "Con un riesgo del 5%, ¿se puede destinar la partida a exportación?"
+   ],
+   [
+    "b",
+    "Estimar la resistencia media y el desvío estándar de la partida con un nivel de confianza del 95%."
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    "H0: μ ≤ 250",
+    [
+     "n",
+     252.8743
+    ],
+    [
+     "n",
+     9.1154
+    ]
+   ],
+   [
+    [
+     "n",
+     252.8327
+    ],
+    [
+     "n",
+     259.7673
+    ],
+    [
+     "n",
+     6.559
+    ],
+    [
+     "n",
+     11.6857
+    ]
+   ]
+  ],
+  "nota": "pesimista: H0 μ ≤ 250 (x̄c = 252.8743, rechaza: True) y H0 σ ≥ 12 (Sc = 9.1154, rechaza: True) ⇒ exportar solo si se rechazan las dos"
+ },
+ {
+  "id": "K8",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Una llenadora de botellas de agua trabaja con un desvío estándar conocido de 3,5 ml. Se tomó una muestra de 16 botellas y el contenido promedio fue de 998,2 ml.",
+  "incisos": [
+   [
+    "a",
+    "Estimar el contenido medio de las botellas con un 95% de confianza."
+   ],
+   [
+    "b",
+    "¿Cuántas botellas más habría que medir para que el error de estimación sea de 1 ml, con la misma confianza?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "n",
+     996.485
+    ],
+    [
+     "n",
+     999.915
+    ]
+   ],
+   [
+    [
+     "alguno",
+     [
+      32
+     ]
+    ]
+   ]
+  ],
+  "nota": "Z(0,975); e = 1.715; b) n = 48 ⇒ 32 más"
+ },
+ {
+  "id": "K9",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Un proveedor de cemento asegura que con su producto el hormigón alcanza una resistencia media a la compresión mayor a 32 MPa. Por los registros de la obra se sabe que el desvío estándar es de 2,5 MPa. Se ensayaron 12 probetas hechas con ese cemento y la resistencia promedio fue de 33,4 MPa.",
+  "incisos": [
+   [
+    "a",
+    "Con un nivel de significación del 5%, ¿se puede aceptar lo que asegura el proveedor?"
+   ],
+   [
+    "b",
+    "¿Cuál es la probabilidad de no darle la razón al proveedor si la resistencia media real fuera de 34 MPa?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "n",
+     33.1871
+    ],
+    [
+     "d",
+     "rechaza"
+    ]
+   ],
+   [
+    [
+     "n",
+     0.13
+    ]
+   ]
+  ],
+  "nota": "pesimista H0: μ ≤ 32, x̄c = 33.1871; b) β(34) = Φ(-1.1264)"
+ },
+ {
+  "id": "K10",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Se registró el tiempo de respuesta (en milisegundos) de un servidor en 10 consultas elegidas al azar: 182 - 195 - 176 - 210 - 188 - 201 - 169 - 193 - 205 - 181.",
+  "incisos": [
+   [
+    "a",
+    "Estimar la variabilidad del tiempo de respuesta (desvío estándar) con un 95% de confianza."
+   ],
+   [
+    "b",
+    "¿Cuántas consultas más habría que registrar para disminuir en un 25% la relación de estimación del desvío obtenida en el inciso anterior?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "n",
+     9.0732
+    ],
+    [
+     "n",
+     24.0815
+    ]
+   ],
+   [
+    [
+     "alguno",
+     [
+      9,
+      9
+     ]
+    ]
+   ]
+  ],
+  "nota": "S = 13.1909, R' = 2.6541 → 1.9906; n exacto 19, García 19 ⇒ 9 o 9 más"
+ }
+]

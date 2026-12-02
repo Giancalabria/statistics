@@ -99,9 +99,9 @@ def test_III_11_control_de_proceso():
     """Clase: optimista; rc = 11; «Se revisan 50 piezas; si hay 11 o más defectuosas, se detiene el proceso y se
     revisa»; β = P(no detener | p = 0,14) = 0,9176; c) exacto n = 755, normal 715."""
     an, (a, b, c) = _resolver("III-11", variable="piezas defectuosas")
-    assert an.criterio == "optimista" and an.datos["accion"] == "detenerlo y revisarlo"
-    assert "Si en la muestra de 50 hay 11 o más piezas defectuosas, se rechaza H0 y corresponde detenerlo y revisarlo"         in a.conclusion
-    assert "β = P(no detenerlo y revisarlo | p = 0,14) = 0,9176" in b.conclusion
+    assert an.criterio == "optimista" and an.datos["accion"] == "detener el proceso y revisarlo"
+    assert "Si en la muestra de 50 hay 11 o más piezas defectuosas, se rechaza H0 y corresponde detener el proceso y revisarlo"         in a.conclusion
+    assert "β = P(no detener el proceso y revisarlo | p = 0,14) = 0,9176" in b.conclusion
     # el plan exacto va a la hoja; el de la aproximación normal (también válido) queda para controlar
     assert "n = 755" in c.conclusion and "n = 715" in " ".join(c.notas)
 

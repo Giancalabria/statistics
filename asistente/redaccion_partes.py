@@ -60,8 +60,13 @@ def anclada(frase: str, enunciado: str, minimo: float = 0.6) -> bool:
     propias = _palabras(frase)
     if not propias:
         return False
-    raices = {p[:5] for p in _palabras(enunciado)}
-    return sum(p[:5] in raices for p in propias) >= minimo * len(propias)
+    del_enunciado = _palabras(enunciado)
+    raices = {p[:5] for p in del_enunciado}
+    cortas = {p[:4] for p in del_enunciado}   # 'peso' (4 letras) contra 'pesos' / 'pesa' del enunciado
+
+    def sale(p: str) -> bool:
+        return p[:5] in raices or (len(p) <= 5 and p[:4] in cortas)
+    return sum(sale(p) for p in propias) >= minimo * len(propias)
 
 
 def _frase_ok(frase: str, enunciado: str, max_palabras: int = 12, numeros: bool = False) -> Optional[str]:
@@ -349,6 +354,34 @@ def _consistente(texto: str, decision: Optional[bool], modelo: Optional[str]) ->
     return None
 
 
+_SI_NO = """Te doy el ENUNCIADO de un ejercicio, la PREGUNTA de un inciso y la CONCLUSIÓN correcta de la resolución. Según esa conclusión, ¿la respuesta a la pregunta es «Sí» o «No»? Si la pregunta no se responde por sí o por no, devolvé «otra». Devolvé solo el JSON {"respuesta": "si"} o {"respuesta": "no"} o {"respuesta": "otra"}."""
+
+
+def _coherente(texto: str, enunciado: str, pregunta: str, conclusion: str, modelo: Optional[str]) -> Optional[str]:
+    """Si la respuesta empieza con «Sí,» / «No,», que sea lo que la conclusión del solver significa para ESA pregunta.
+
+    K9 (01/12/26): «No, no se puede aceptar lo que asegura el proveedor, ya que se rechaza H0 y se puede asegurar que la
+    media es mayor que 32» pasaba el control de la decisión (dice que se rechaza H0) con el Sí/No al revés, y la
+    generación lo repetía 4 de 4 veces. Juzgar la respuesta entera también fallaba; clasificar aparte, con el
+    enunciado, qué corresponde («¿Sí o No?») acierta, y el reintento recibe con qué tiene que empezar."""
+    m = re.match(r"\s*(s[ií]|no)\s*[,.:;]", texto, re.I)   # «No hay evidencia…» no es un «No» de respuesta
+    if not conclusion or not m:
+        return None
+    try:
+        js = json.loads(cliente.chat([{"role": "system", "content": _SI_NO},
+                                      {"role": "user", "content": f"ENUNCIADO:\n{enunciado}\n\nPREGUNTA: {pregunta}\n"
+                                                                  f"CONCLUSIÓN: {conclusion}"}],
+                                     modelo=modelo, formato="json", temperatura=0, max_tokens=30))
+        correcta = normalizar(str(js.get("respuesta", "")))
+    except (json.JSONDecodeError, TypeError, AttributeError):
+        return None
+    dice = "si" if normalizar(m.group(1)) == "si" else "no"
+    if correcta in ("si", "no") and correcta != dice:
+        return (f"empieza con «{m.group(1)}», pero según la conclusión de la resolución («{conclusion.strip()}») la "
+                f"respuesta a la pregunta es «{'Sí' if correcta == 'si' else 'No'}»: empezá con eso")
+    return None
+
+
 _MENOS = r"[-−]\s*$"
 
 
@@ -372,7 +405,8 @@ def numeros_literales(texto: str, fuentes: str) -> List[str]:
     return list(dict.fromkeys(malos))
 
 
-def _validar(hueco: str, texto: str, fuentes: str, decision: Optional[bool], modelo) -> Optional[str]:
+def _validar(hueco: str, texto: str, fuentes: str, decision: Optional[bool], modelo,
+             pregunta: str = "", conclusion: str = "", enunciado: str = "") -> Optional[str]:
     if not texto or len(texto) < 15:
         return "vacío"
     if len(texto) > 600:
@@ -389,7 +423,7 @@ def _validar(hueco: str, texto: str, fuentes: str, decision: Optional[bool], mod
         return (f"expresa una probabilidad o un riesgo en %: «{pct.group(0).strip()}» (el profesor los quiere entre "
                 "0 y 1: «α = 0,05»)")
     if hueco == "respuesta":
-        return _consistente(texto, decision, modelo)
+        return _consistente(texto, decision, modelo) or _coherente(texto, enunciado, pregunta, conclusion, modelo)
     return None
 
 
@@ -410,7 +444,8 @@ def texto_de_hueco(an: Analisis, inc, res: Resultado, hueco: str, consigna: str,
     motivo = None
     for _ in range(2):
         texto = _limpio(cliente.chat(msgs, modelo=modelo, temperatura=0.2, max_tokens=250))
-        motivo = _validar(hueco, texto, fuentes, rechaza(res), modelo)
+        motivo = _validar(hueco, texto, fuentes, rechaza(res), modelo, inc.texto.strip(), res.conclusion or "",
+                          enunciado)
         if motivo is None:
             return texto, None
         msgs += [{"role": "assistant", "content": texto},

@@ -237,7 +237,21 @@ Problemas 1 y 3 (el 2, proporción, está aparte). A ciegas, antes de corregir: 
 - **«Cuántos más para reducir el error … calculado anteriormente»** después de un IC de μ y σ: la app decía «falta α». *(Corregido: hereda la confianza del IC.)*
 - **Números sin origen** en I a III: A y B del IC de μ (aparecían solo en la conclusión), iteraciones de n sin los t, z de β dentro de P(…), fractiles sin argumento («t(1-α) = 2,5395»). *(Corregido: 42 → 7 incisos de la guía con números sin origen.)*
 
-**Qué mirar:** ¿r es lo que dice el parámetro (fallas / sin fallas)? ¿H0 de cada condición con su dirección y el criterio que corresponde? ¿Cada fractil con su argumento?
+- **Ejercicios inventados del 01/12/26 (tanda 6, K1 a K10, a ciegas: reglas 15/20, consenso 16/20 con 2 equivocados)**:
+  - *Lo contado al revés con un verbo* (K6): «resolver **al menos el 85%** de los llamados… **31 no se resolvieron**». La app tomó r = 31 contra H0: p ≥ 0,85 ⇒ «rechaza» (al revés), y el IC salió de los no resueltos. Las 3 lecturas coincidieron en el error. *(Corregido: el verbo atado al % del parámetro contra el de lo contado, aunque cambie la raíz: resolv-/resuelv-.)*
+  - *Doble condición con datos resumidos* (K7): «media mayor a 250 N y desvío menor a 12 N… x̄ = 256,3, S = 8,4». La app lo tomó como **comparación de 2 medias** (vio dos medias y dos desvíos). *(Corregido: con la doble condición y sin palabras de dos grupos, es una muestra.)*
+  - *Valor rotulado* (K3): «rotulados con 500 g… inferior al rotulado» ⇒ «faltan datos». *(Corregido: el rótulo es μ₀; «multa / si se comprueba / si se demuestra» ⇒ pesimista.)*
+  - *«El proveedor asegura que…»* (K9): la app lo justificaba como control de rutina (optimista) y presentaba la **potencia** cuando pedían «la probabilidad de **no** darle la razón» (β). *(Corregido.)*
+  - *La IA respondía al revés* (K9, con IA): «**No**, no se puede aceptar lo que asegura el proveedor, ya que se rechaza H0 y se puede asegurar que la media es mayor que 32». *(Corregido: el «Sí/No» se controla aparte, con el enunciado.)*
+  - Después de corregir: reglas 20/20 y consenso 20/20 sin equivocados.
+- **Tanda 7 (01/12/26, M1 a M10, a ciegas: reglas 2/12, consenso 7/12 con 3 equivocados)**. Fallaba lo que en los parciales viene con otra redacción:
+  - *Tema equivocado*: «a lo sumo un 2% fuera de tolerancia… 10 estaban fuera» y «más del 20% de los alumnos desaprueba… 62 lo aprobaron» se tomaban como **media**; «un desvío de 4 ml que **no depende** de la calibración» disparaba **χ² de contingencia**.
+  - *Datos que no encontraba*: «la varianza no debe superar los 4 minutos²», «**en** 20 probetas…», «aumentaría el rendimiento medio **en un 10%**» (μ₁), «**ninguna** presentó fisuras» (r = 0), «bolsas de 50 kg… menor que el **indicado**» (μ₀), «que la relación entre los límites sea de 1,5».
+  - *Cuenta mal*: con r = 0 y una cota («porcentaje máximo»), la app duplicaba α dos veces: daba 0,0376 en lugar de **0,0487**.
+  - *Complemento con «des-»*: «desaprueba» contra «aprobaron» ⇒ r = 80 − 62.
+  - Corregido todo con reglas generales: reglas 12/12, consenso 11/12 y **0 equivocados**. En M2 quedó «⚠️ las 2 IA contra las reglas» y mandaban las reglas.
+
+**Qué mirar:** ¿r es lo que dice el parámetro (fallas / sin fallas, resueltos / no resueltos)? ¿Es una muestra o son dos? ¿H0 de cada condición con su dirección y el criterio que corresponde? ¿Lo pedido es β o la potencia (¿la acción se toma al rechazar H0?)? ¿El «Sí/No» de la respuesta coincide con la conclusión? ¿Cada fractil con su argumento?
 
 ### Checklist del 1er parcial (antes de entregar)
 - [ ] Diseño: las 4 probabilidades leídas bien (cuál es α, cuál 1 − β), Z(1−α) y Z(1−β) con valor, n entero superior, x̄c con ese n, CR y RD.
@@ -255,5 +269,7 @@ Problemas 1 y 3 (el 2, proporción, está aparte). A ciegas, antes de corregir: 
 | 1° parcial 29/04/25 tema 1 + 2° parcial 19/11/26 (p. 2), solo reglas | 4/7 | — |
 | 2° parcial 10/11/25 | 2/5 | 1 |
 | 2° parcial 19/11/26, problemas 1 y 3 (el real) | 1/4 | 0 (pero «una sola lectura» y «sin consenso» mal) |
+| Ejercicios inventados de una población (tanda 6, 01/12/26) | 16/20 | 2 |
+| Ejercicios inventados de una población (tanda 7, 01/12/26) | 7/12 | 3 (uno era de la referencia) |
 
 Después de cada uno se corrigieron las reglas (hoy acierta todos los del banco), pero **cada examen nuevo trajo errores nuevos**: hay que contar con que en el parcial aparezcan uno o dos.

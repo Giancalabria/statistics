@@ -30,6 +30,12 @@ Un solo archivo para tener abierto en el examen. Junta lo que sirve de `GUIA_CON
 
 ## 0. Recuperatorio del 1er parcial: una población (μ, σ², p)
 
+**Sin IA (⚡ Solo reglas)**: completar a mano «Variable X en palabras» y «Acción si se rechaza H0» y recalcular. Si la acción no está en el enunciado, la frase final («se considera que cumple…», «se puede aceptar lo que asegura…») la escribe uno. Cada caso resuelto con su hoja: `PASO_A_PASO_1ER_PARCIAL.md`.
+
+**Trampas nuevas (ejercicios inventados del 01/12)**: «resolver al menos el 85%… 31 **no** se resolvieron» ⇒ r = n − 31; dos medias y dos desvíos con «media mayor a … y desvío menor a …» es **una** muestra con doble condición, no dos grupos; «el proveedor **asegura** que…» va en H1 (pesimista); «probabilidad de **no** darle la razón» es β. Tanda 7: «**ninguna** presentó…» ⇒ r = 0 y la cota va con α entero (60 sin fisuras, 95% ⇒ p ≤ 0,0487); «desaprueba» contra «aprobaron» ⇒ complemento; si la app dice χ² de contingencia o 2 medias sin tabla ni dos grupos, está mal. **Si las 2 IA están contra las reglas, mandan las reglas.**
+
+**Plan de p con dos n (exacto y normal)**: el inciso de β o potencia va con **el plan que se escribió en a)**. III-16: con el exacto (1675; 233), 1 − β = 0,5527; el profesor usó en clase el de la normal (1637; 229), con 1 − β = 0,5159.
+
 **Qué toma**: IC de μ (σ conocido / desconocido), de σ y σ², de p; ensayos de μ, σ², p; diseño (n con α y β, x̄c, CR y RD); β / potencia en un valor; n para reducir el error un %; «cuántos más».
 
 **Controlar de la app (lo que falló en exámenes reales)**

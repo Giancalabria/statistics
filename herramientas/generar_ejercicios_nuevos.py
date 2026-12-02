@@ -92,7 +92,8 @@ def chi_contingencia(tabla):
 
 TANDAS = {1: ("ejercicios_nuevos.json", "15/11/2026", []), 2: ("ejercicios_nuevos_2.json", "16/11/2026", []),
           3: ("ejercicios_nuevos_3.json", "16/11/2026", []), 4: ("ejercicios_nuevos_4.json", "16/11/2026", []),
-          5: ("ejercicios_nuevos_5.json", "16/11/2026", [])}
+          5: ("ejercicios_nuevos_5.json", "16/11/2026", []), 6: ("ejercicios_nuevos_6.json", "01/12/2026", []),
+          7: ("ejercicios_nuevos_7.json", "01/12/2026", [])}
 TANDA = 1
 
 
@@ -986,6 +987,317 @@ ejercicio("Y10",
            [["alguno", [r4(h_min_y(0.05)), round((h_min_y(0.05) - 1) * 100, 2)]]]],
           nota=f"H1 μP > 1,08·μB; d* = {r4(xPy - 1.08 * xBy)} vs {r4(stats.t.ppf(0.95, nu10y) * se10y)}; "
                f"h mín = {r4(h_min_y(0.05))}")
+
+
+# ================================================================ TANDA 6: recuperatorio del 1er parcial (temas I a III)
+# Una población: IC y ensayos de μ (σ conocido y desconocido), de σ / σ², de p; diseño con α y β; β o potencia en un
+# valor; n para un error dado o para reducir el error o la relación un %. Trampas de los parciales reales: el
+# complemento de lo contado, la doble condición (media y desvío) para habilitar una decisión, α y β en palabras,
+# especificación (optimista) vs. afirmación que hay que probar (pesimista), cola izquierda.
+TANDA = 6
+
+
+def z(q):
+    return stats.norm.ppf(q)
+
+
+def t_(q, nu):
+    return stats.t.ppf(q, nu)
+
+
+def chi(q, nu):
+    return stats.chi2.ppf(q, nu)
+
+
+def rc_binomial_izq(n, p0, alpha):
+    """Mayor r con P(R ≤ r | n, p0) ≤ α (caso 2, H0: p ≥ p0); None si ninguno."""
+    cands = [r for r in range(n + 1) if stats.binom.cdf(r, n, p0) <= alpha]
+    return max(cands) if cands else None
+
+
+def ic_desvio(s, n, alpha):
+    return s * sqrt((n - 1) / chi(1 - alpha / 2, n - 1)), s * sqrt((n - 1) / chi(alpha / 2, n - 1))
+
+
+def n_t_error(s, e, alpha):
+    """Punto fijo n = ⌈(t(1−α/2; n−1)·S/e)²⌉ (el menor n que alcanza si oscila)."""
+    for n in range(2, 100000):
+        if ceil((t_(1 - alpha / 2, n - 1) * s / e) ** 2) <= n:
+            return n
+
+
+def n_relacion_desvio(r_obj, alpha):
+    """Exacto: menor n con √(χ²(1−α/2)/χ²(α/2)) ≤ R' objetivo; y la Ecuación de García (Wilson–Hilferty)."""
+    exacto = next(n for n in range(2, 100000)
+                  if sqrt(chi(1 - alpha / 2, n - 1) / chi(alpha / 2, n - 1)) <= r_obj)
+    k = (r_obj ** 2) ** (1 / 3)
+    a = z(1 - alpha / 2) * (k + 1) / (2 * (k - 1))
+    garcia = ceil((2 / 9) * (a + sqrt(a * a + 1)) ** 2 + 1)
+    return exacto, garcia
+
+
+# ---------------------------------------------------------------- K1: IC de μ (σ desconocido, datos crudos) + reducir el error
+datos1 = [14.2, 15.8, 13.9, 16.4, 15.1, 14.7, 17.0, 15.5, 14.3, 16.1, 15.9, 14.8]
+m1, s1, n1 = media_s(datos1)
+e1 = t_(0.975, n1 - 1) * s1 / sqrt(n1)
+n1b = n_t_error(s1, 0.80 * e1, 0.05)
+ejercicio("K1",
+          "Para planificar los turnos de un laboratorio se midió el tiempo de secado (en minutos) de una pintura epoxi "
+          "en 12 paneles elegidos al azar: 14,2 - 15,8 - 13,9 - 16,4 - 15,1 - 14,7 - 17,0 - 15,5 - 14,3 - 16,1 - 15,9 "
+          "- 14,8. Se supone que el tiempo de secado tiene distribución normal.",
+          [["a", "Estimar el tiempo medio de secado con un nivel de confianza del 95%."],
+           ["b", "¿Cuántos paneles más habría que medir para reducir en un 20% el error de estimación del inciso "
+                 "anterior?"]],
+          [[["n", r4(m1 - e1)], ["n", r4(m1 + e1)]], [["alguno", [n1b - n1]]]],
+          nota=f"x̄ = {r4(m1)}, S = {r4(s1)}, e = {r4(e1)}; b) e' = 0,8·e, n = {n1b} (t iterado) ⇒ {n1b - n1} más")
+
+# ---------------------------------------------------------------- K2: diseño con α y β en palabras, cola izquierda
+mu0, mu1, sig2 = 18.0, 15.5, 4.0
+n2 = ceil(((z(0.95) + z(0.90)) * sig2 / (mu0 - mu1)) ** 2)
+xc2 = mu0 - z(0.95) * sig2 / sqrt(n2)
+pot2 = stats.norm.cdf((xc2 - 16.5) / (sig2 / sqrt(n2)))
+ejercicio("K2",
+          "Una empresa de servicios técnicos atiende hoy cada reclamo en un tiempo medio de 18 minutos, con un desvío "
+          "estándar de 4 minutos. Un consultor propone un nuevo protocolo de atención que, según él, baja el tiempo "
+          "medio a 15,5 minutos. La gerencia acepta correr un riesgo del 5% de adoptar el protocolo cuando en realidad "
+          "no reduce el tiempo medio, y quiere tener una probabilidad de 0,90 de adoptarlo si el tiempo medio "
+          "efectivamente baja a 15,5 minutos. Se supone que el desvío no cambia con el protocolo.",
+          [["a", "Plantear las hipótesis, determinar el tamaño de la muestra, la condición de rechazo y la regla de "
+                 "decisión."],
+           ["b", "¿Cuál es la probabilidad de adoptar el protocolo si con él el tiempo medio es de 16,5 minutos?"]],
+          [[["n", n2], ["n", r4(xc2)]], [["n", r4(pot2)]]],
+          nota=f"pesimista H0: μ ≥ 18, α = 0,05, β = 0,10 en 15,5 → n = {n2}, x̄c = {r4(xc2)}; b) 1 − β(16,5) = {r4(pot2)}")
+
+# ---------------------------------------------------------------- K3: ensayo de μ (σ desconocido) por un organismo de control
+x3, s3, n3 = 497.8, 6.1, 36
+xc3 = 500 - t_(0.95, n3 - 1) * s3 / sqrt(n3)
+e3 = t_(0.975, n3 - 1) * s3 / sqrt(n3)
+ejercicio("K3",
+          "Los paquetes de yerba de una marca se venden rotulados con 500 g. Un organismo de defensa del consumidor "
+          "multa al fabricante si comprueba que el contenido medio es inferior al rotulado. El organismo compró 36 "
+          "paquetes en distintos comercios y obtuvo un contenido promedio de 497,8 g con un desvío estándar de 6,1 g.",
+          [["a", "Con un nivel de significación del 5%, ¿corresponde multar al fabricante?"],
+           ["b", "Estimar el contenido medio de los paquetes con un 95% de confianza."]],
+          [[["n", r4(xc3)], ["d", "rechaza" if x3 < xc3 else "no_rechaza"]], [["n", r4(x3 - e3)], ["n", r4(x3 + e3)]]],
+          nota=f"H0: μ ≥ 500 (multar exige probar), x̄c = {r4(xc3)}; IC t(0,975; 35)")
+
+# ---------------------------------------------------------------- K4: especificación sobre el desvío + IC del desvío
+s4, n4, sig04 = 0.029, 15, 0.02
+s2c4 = sig04 ** 2 * chi(0.95, n4 - 1) / (n4 - 1)
+a4, b4 = ic_desvio(s4, n4, 0.10)
+ejercicio("K4",
+          "La especificación de un eje torneado exige que el desvío estándar del diámetro no supere 0,02 mm. En una "
+          "muestra de 15 ejes de la producción de hoy se obtuvo un desvío estándar de 0,029 mm.",
+          [["a", "Con un riesgo del 5%, ¿cumple la producción de hoy con la especificación?"],
+           ["b", "Estimar el desvío estándar del diámetro con un nivel de confianza del 90%."]],
+          [[["d", "rechaza" if s4 ** 2 > s2c4 else "no_rechaza"]], [["n", r4(a4)], ["n", r4(b4)]]],
+          nota=f"optimista H0: σ ≤ 0,02; S²c = {s2c4:.6f} (Sc = {r4(sqrt(s2c4))})")
+
+# ---------------------------------------------------------------- K5: p, decisión que hay que probar, cola izquierda
+n5, r5 = 200, 3
+rc5 = rc_binomial_izq(n5, 0.04, 0.05)
+a5, b5 = ic_exacto(r5, n5, 0.05)
+ejercicio("K5",
+          "Una embotelladora solo cambiará de proveedor de tapas si se demuestra que las tapas del proveedor nuevo "
+          "tienen menos del 4% de defectuosas. Se probaron 200 tapas del proveedor nuevo, elegidas al azar, y 3 "
+          "resultaron defectuosas.",
+          [["a", "Con un nivel de significación del 5%, ¿debe la embotelladora cambiar de proveedor?"],
+           ["b", "Estimar la proporción de tapas defectuosas del proveedor nuevo con un 95% de confianza."]],
+          [[["n", rc5], ["d", "rechaza" if r5 <= rc5 else "no_rechaza"]], [["n", r4(a5)], ["n", r4(b5)]]],
+          nota=f"pesimista H0: p ≥ 0,04, CR r ≤ r_c = {rc5}")
+
+# ---------------------------------------------------------------- K6: p, especificación expresada en lo que se cumple + complemento
+n6, no6 = 160, 31
+rc6 = rc_binomial(n6, 0.15, 0.05)
+a6, b6 = ic_exacto(n6 - no6, n6, 0.10)
+ejercicio("K6",
+          "Un centro de atención telefónica se compromete por contrato a resolver al menos el 85% de los llamados en el "
+          "primer contacto. En una auditoría de 160 llamados elegidos al azar, 31 no se resolvieron en el primer "
+          "contacto.",
+          [["a", "Con un riesgo del 5%, ¿está cumpliendo el centro con lo que dice el contrato?"],
+           ["b", "Estimar, con un nivel de confianza del 90%, el porcentaje de llamados que se resuelven en el primer "
+                 "contacto."]],
+          [[["d", "rechaza" if no6 >= rc6 else "no_rechaza"]], [["n", r4(a6)], ["n", r4(b6)]]],
+          nota=f"optimista: H0 p(no resueltos) ≤ 0,15 (≡ p(resueltos) ≥ 0,85), r_c = {rc6}, r = {no6}; "
+               f"b) r = {n6 - no6} resueltos")
+
+# ---------------------------------------------------------------- K7: doble condición (media y desvío) para habilitar una decisión
+x7, s7, n7 = 256.3, 8.4, 25
+xc7 = 250 + t_(0.95, n7 - 1) * s7 / sqrt(n7)
+s2c7 = 144 * chi(0.05, n7 - 1) / (n7 - 1)
+e7 = t_(0.975, n7 - 1) * s7 / sqrt(n7)
+a7, b7 = ic_desvio(s7, n7, 0.05)
+ejercicio("K7",
+          "Una partida de bobinas de alambre se destina a exportación si su resistencia a la tracción media es mayor a "
+          "250 N y su desvío estándar es menor a 12 N; en caso contrario se vende en el mercado interno. Se ensayaron 25 "
+          "bobinas elegidas al azar y se obtuvo una resistencia media de 256,3 N con un desvío estándar de 8,4 N.",
+          [["a", "Con un riesgo del 5%, ¿se puede destinar la partida a exportación?"],
+           ["b", "Estimar la resistencia media y el desvío estándar de la partida con un nivel de confianza del 95%."]],
+          [["H0: μ ≤ 250", ["n", r4(xc7)], ["n", r4(sqrt(s2c7))]],
+           [["n", r4(x7 - e7)], ["n", r4(x7 + e7)], ["n", r4(a7)], ["n", r4(b7)]]],
+          nota=f"pesimista: H0 μ ≤ 250 (x̄c = {r4(xc7)}, rechaza: {x7 > xc7}) y H0 σ ≥ 12 "
+               f"(Sc = {r4(sqrt(s2c7))}, rechaza: {s7 ** 2 < s2c7}) ⇒ exportar solo si se rechazan las dos")
+
+# ---------------------------------------------------------------- K8: IC de μ con σ conocido + n para un error dado
+x8, sig8, n8 = 998.2, 3.5, 16
+e8 = z(0.975) * sig8 / sqrt(n8)
+n8b = ceil((z(0.975) * sig8 / 1.0) ** 2)
+ejercicio("K8",
+          "Una llenadora de botellas de agua trabaja con un desvío estándar conocido de 3,5 ml. Se tomó una muestra de "
+          "16 botellas y el contenido promedio fue de 998,2 ml.",
+          [["a", "Estimar el contenido medio de las botellas con un 95% de confianza."],
+           ["b", "¿Cuántas botellas más habría que medir para que el error de estimación sea de 1 ml, con la misma "
+                 "confianza?"]],
+          [[["n", r4(x8 - e8)], ["n", r4(x8 + e8)]], [["alguno", [n8b - n8]]]],
+          nota=f"Z(0,975); e = {r4(e8)}; b) n = {n8b} ⇒ {n8b - n8} más")
+
+# ---------------------------------------------------------------- K9: ensayo de μ (σ conocido), afirmación del proveedor + β
+sig9, n9, x9 = 2.5, 12, 33.4
+xc9 = 32 + z(0.95) * sig9 / sqrt(n9)
+beta9 = stats.norm.cdf((xc9 - 34) / (sig9 / sqrt(n9)))
+ejercicio("K9",
+          "Un proveedor de cemento asegura que con su producto el hormigón alcanza una resistencia media a la "
+          "compresión mayor a 32 MPa. Por los registros de la obra se sabe que el desvío estándar es de 2,5 MPa. Se "
+          "ensayaron 12 probetas hechas con ese cemento y la resistencia promedio fue de 33,4 MPa.",
+          [["a", "Con un nivel de significación del 5%, ¿se puede aceptar lo que asegura el proveedor?"],
+           ["b", "¿Cuál es la probabilidad de no darle la razón al proveedor si la resistencia media real fuera de "
+                 "34 MPa?"]],
+          [[["n", r4(xc9)], ["d", "rechaza" if x9 > xc9 else "no_rechaza"]], [["n", r4(beta9)]]],
+          nota=f"pesimista H0: μ ≤ 32, x̄c = {r4(xc9)}; b) β(34) = Φ({r4((xc9 - 34) / (sig9 / sqrt(n9)))})")
+
+# ---------------------------------------------------------------- K10: IC del desvío (datos crudos) + reducir la relación
+datos10 = [182, 195, 176, 210, 188, 201, 169, 193, 205, 181]
+m10, s10, n10 = media_s(datos10)
+a10, b10 = ic_desvio(s10, n10, 0.05)
+nx10, ng10 = n_relacion_desvio(0.75 * b10 / a10, 0.05)
+ejercicio("K10",
+          "Se registró el tiempo de respuesta (en milisegundos) de un servidor en 10 consultas elegidas al azar: "
+          "182 - 195 - 176 - 210 - 188 - 201 - 169 - 193 - 205 - 181.",
+          [["a", "Estimar la variabilidad del tiempo de respuesta (desvío estándar) con un 95% de confianza."],
+           ["b", "¿Cuántas consultas más habría que registrar para disminuir en un 25% la relación de estimación del "
+                 "desvío obtenida en el inciso anterior?"]],
+          [[["n", r4(a10)], ["n", r4(b10)]], [["alguno", [nx10 - n10, ng10 - n10]]]],
+          nota=f"S = {r4(s10)}, R' = {r4(b10 / a10)} → {r4(0.75 * b10 / a10)}; n exacto {nx10}, García {ng10} "
+               f"⇒ {nx10 - n10} o {ng10 - n10} más")
+
+
+# ================================================================ TANDA 7: más temas I a III (01/12/2026)
+# Lo que la tanda 6 no probó: cotas de un solo lado, r = 0, bilateral sobre un valor nominal, la media dada como
+# total, la varianza como dato, n para estimar p, diseño con un aumento porcentual, plan de aceptación con β.
+TANDA = 7
+
+# ---------------------------------------------------------------- M1: cota inferior de μ (garantizar un mínimo)
+x1, s1m, n1m = 1012.4, 8.3, 20
+cota1 = x1 - t_(0.95, n1m - 1) * s1m / sqrt(n1m)
+ejercicio("M1",
+          "Un fabricante de bolsas de harina pesó 20 bolsas elegidas al azar y obtuvo un peso promedio de 1.012,4 "
+          "gramos, con un desvío estándar de 8,3 gramos.",
+          [["a", "¿Cuál es el peso medio mínimo que puede garantizar el fabricante con un 95% de confianza?"]],
+          [[["n", r4(cota1)]]],
+          nota=f"cota inferior, α entero: x̄ − t(0,95; 19)·S/√n = {r4(cota1)}")
+
+# ---------------------------------------------------------------- M2: la varianza como dato y como especificación
+v2, n2m, v02 = 5.9, 20, 4.0
+s2c_m2 = v02 * chi(0.95, n2m - 1) / (n2m - 1)
+ejercicio("M2",
+          "Para que un adhesivo sea aceptado por un cliente, la varianza del tiempo de curado no debe superar los 4 "
+          "minutos². En 20 probetas de un lote se obtuvo una varianza muestral de 5,9 minutos².",
+          [["a", "Con un nivel de significación de 0,05, ¿hay evidencia de que el lote no cumple con lo que exige el "
+                 "cliente?"]],
+          [[["d", "rechaza" if v2 > s2c_m2 else "no_rechaza"], ["alguno", [r4(s2c_m2), r4(sqrt(s2c_m2))]]]],
+          nota=f"optimista H0: σ² ≤ 4; S²c = {r4(s2c_m2)}; S² = 5,9")
+
+# ---------------------------------------------------------------- M3: diseño con un aumento porcentual y la potencia
+mu0_3, sig3 = 80.0, 12.0
+mu1_3 = 1.10 * mu0_3
+n3m = ceil(((z(0.98) + z(0.95)) * sig3 / (mu1_3 - mu0_3)) ** 2)
+xc3m = mu0_3 + z(0.98) * sig3 / sqrt(n3m)
+ejercicio("M3",
+          "Con el fertilizante actual el rendimiento medio es de 80 quintales por hectárea, con un desvío estándar de 12 "
+          "quintales, que no se modifica con el fertilizante. Un fertilizante nuevo aumentaría el rendimiento medio en "
+          "un 10%. Se lo adoptará si un ensayo en parcelas lo justifica, con un nivel de significación de 0,02 y una "
+          "potencia de 0,95 para detectar ese aumento.",
+          [["a", "Determinar la cantidad de parcelas a ensayar, la condición de rechazo y la regla de decisión."]],
+          [[["n", n3m], ["n", r4(xc3m)]]],
+          nota=f"pesimista H0: μ ≤ 80; μ₁ = 88; α = 0,02, β = 0,05 → n = {n3m}, x̄c = {r4(xc3m)}")
+
+# ---------------------------------------------------------------- M4: r = 0, cota superior de p
+n4m = 60
+b4m = stats.beta.ppf(0.95, 1, n4m)
+ejercicio("M4",
+          "Se inspeccionaron 60 soldaduras elegidas al azar de una estructura y ninguna presentó fisuras.",
+          [["a", "Con un 95% de confianza, ¿cuál es el porcentaje máximo de soldaduras con fisuras que puede tener la "
+                 "estructura?"]],
+          [[["n", r4(b4m)]]],
+          nota=f"r = 0: B = Beta(0,95; 1; 60) = {r4(b4m)} (α entero)")
+
+# ---------------------------------------------------------------- M5: la media dada como total y σ histórico
+n5m, tot5, sig5 = 40, 1990.0, 1.2
+x5m = tot5 / n5m
+xc5m = 50 - z(0.95) * sig5 / sqrt(n5m)
+ejercicio("M5",
+          "Una envasadora de alimento balanceado vende bolsas de 50 kg. Por registros históricos, el desvío estándar del "
+          "peso de las bolsas es de 1,2 kg. Una asociación de consumidores pesó 40 bolsas, que pesaron en total 1.990 "
+          "kg, y denunciará a la empresa si se comprueba que el peso medio es menor que el indicado.",
+          [["a", "Con un riesgo del 5%, ¿corresponde hacer la denuncia?"]],
+          [[["n", r4(xc5m)], ["d", "rechaza" if x5m < xc5m else "no_rechaza"]]],
+          nota=f"x̄ = 1990/40 = {x5m}; pesimista H0: μ ≥ 50; x̄c = {r4(xc5m)}")
+
+# ---------------------------------------------------------------- M6: n para estimar p con un error dado
+p6 = 0.40
+n6m = ceil(z(0.975) ** 2 * p6 * (1 - p6) / 0.03 ** 2 + 1)   # + 1: convención de la cátedra (guía III)
+ejercicio("M6",
+          "En una encuesta piloto, el 40% de los vecinos de un barrio se mostró a favor de peatonalizar una calle.",
+          [["a", "¿A cuántos vecinos habría que encuestar para estimar la proporción de vecinos a favor con un error "
+                 "máximo de 0,03 y un nivel de confianza del 95%?"]],
+          [[["alguno", [n6m]]]],
+          nota=f"n = Z²·p̂·q̂/e² + 1 = {n6m}")
+
+# ---------------------------------------------------------------- M7: plan de aceptación con riesgos y β en otro p
+n7m, r7m = 300, 10
+rc7m = rc_binomial(n7m, 0.02, 0.05)
+beta7m = stats.binom.cdf(rc7m - 1, n7m, 0.05)
+ejercicio("M7",
+          "Una empresa recibe lotes grandes de resistencias. El contrato establece que un lote es aceptable si tiene a "
+          "lo sumo un 2% de resistencias fuera de tolerancia. De un lote se revisaron 300 resistencias y 10 estaban "
+          "fuera de tolerancia.",
+          [["a", "Con un riesgo del 5%, ¿debe rechazarse el lote?"],
+           ["b", "¿Cuál es la probabilidad de aceptar un lote que tenga un 5% de resistencias fuera de tolerancia?"]],
+          [[["n", rc7m], ["d", "rechaza" if r7m >= rc7m else "no_rechaza"]], [["n", r4(beta7m)]]],
+          nota=f"optimista H0: p ≤ 0,02; r_c = {rc7m}; b) β = F_b({rc7m - 1} | 300; 0,05) = {r4(beta7m)}")
+
+# ---------------------------------------------------------------- M8: valor nominal, se detiene en cualquier sentido
+sig8m, n8m, x8m = 4.0, 25, 252.1
+e8m = z(0.975) * sig8m / sqrt(n8m)
+ejercicio("M8",
+          "Una llenadora está calibrada para envasar 250 ml de jugo por envase, con un desvío estándar de 4 ml que no "
+          "depende de la calibración. Si se descalibra, tanto por exceso como por defecto, hay que detenerla. En un "
+          "control se midieron 25 envases y el contenido promedio fue de 252,1 ml.",
+          [["a", "Con un nivel de significación del 5%, ¿hay que detener la llenadora?"]],
+          [[["n", r4(250 - e8m)], ["n", r4(250 + e8m)], ["d", "rechaza" if abs(x8m - 250) > e8m else "no_rechaza"]]],
+          nota=f"bilateral H0: μ = 250; x̄c = 250 ∓ {r4(e8m)}")
+
+# ---------------------------------------------------------------- M9: lo que se afirma está en el complemento
+n9m, aprob9 = 80, 62
+rc9m = rc_binomial(n9m, 0.20, 0.05)
+ejercicio("M9",
+          "De 80 alumnos elegidos al azar que rindieron un examen de ingreso, 62 lo aprobaron. El centro de estudiantes "
+          "afirma que más del 20% de los alumnos desaprueba ese examen.",
+          [["a", "Con un nivel de significación de 0,05, ¿se puede afirmar lo que dice el centro de estudiantes?"]],
+          [[["d", "rechaza" if n9m - aprob9 >= rc9m else "no_rechaza"]]],
+          nota=f"H1: p(desaprobados) > 0,20; r = 80 − 62 = 18; r_c = {rc9m}")
+
+# ---------------------------------------------------------------- M10: IC del desvío con la varianza y n para una relación dada
+n10m, v10 = 15, 2.25
+a10m, b10m = ic_desvio(sqrt(v10), n10m, 0.10)
+nx10m, ng10m = n_relacion_desvio(1.5, 0.10)
+ejercicio("M10",
+          "En 15 mediciones del espesor de una chapa se obtuvo una varianza de 2,25 décimas de mm².",
+          [["a", "Estimar el desvío estándar del espesor con un nivel de confianza del 90%."],
+           ["b", "¿Cuántas mediciones habría que hacer, con la misma confianza, para que la relación entre los límites "
+                 "del intervalo del desvío sea de 1,5?"]],
+          [[["n", r4(a10m)], ["n", r4(b10m)]], [["alguno", [nx10m, ng10m, nx10m - n10m, ng10m - n10m]]]],
+          nota=f"S = 1,5; IC σ 90% = [{r4(a10m)}; {r4(b10m)}]; R' = 1,5 → n exacto {nx10m}, García {ng10m}")
 
 
 if __name__ == "__main__":

@@ -24,7 +24,7 @@ from .variable import acciones, con_unidades, h1_en_palabras, paso_variable, rd_
 from .presentacion import agregar_presentacion, que_pide_probar, siete_pasos
 from .hoja import TEMAS as TEMAS_HOJA, separar as separar_hoja
 from . import redondeo
-from .texto import fmt, normalizar
+from .texto import fmt, fmt_sig, normalizar
 
 
 @dataclass
@@ -334,6 +334,23 @@ def _signo(tail):
     return {"derecha": ">", "izquierda": "<", "bilateral": "≠"}[tail]
 
 
+def _comparacion(dato: str, critico: str, crit, tail: str, rechaza: bool) -> str:
+    """El dato contra el valor crítico, como lo dicta el profesor (03/09, I-33): «Como x̄ = 10,362 no es mayor que
+    x̄c = 10,37 minutos, no rechazo la hipótesis nula». `crit` es el número o el par de la zona bilateral."""
+    if tail == "bilateral" and isinstance(crit, tuple):
+        zona = f"[{fmt(crit[0], 4)} ; {fmt(crit[1], 4)}]"
+        return (f"{dato} cae fuera de {zona} ⇒ se rechaza H0." if rechaza else
+                f"{dato} está dentro de {zona} ⇒ no se rechaza H0.")
+    if rechaza:
+        return f"{dato} {_signo(tail)} {critico} = {fmt(crit, 4)} ⇒ se rechaza H0."
+    return f"{dato} no es {'mayor' if tail == 'derecha' else 'menor'} que {critico} = {fmt(crit, 4)} ⇒ no se rechaza H0."
+
+
+def _muestra(d, n) -> str:
+    """«n = 10 corridas» con lo que nombra el enunciado (el profesor: «se realiza una prueba de 10 corridas»)."""
+    return f"n = {n} {d.get('cosa_muestra') or 'unidades'}"
+
+
 def _desvio_efectivo(d, res: Resultado):
     """Con población finita el error estándar lleva √((N-n)/N): se aplica al desvío."""
     s, n, N = d["desvio"], int(d["n"]), d.get("N")
@@ -434,14 +451,14 @@ def _pasos_ensayo_media(d, r, alpha, res: Resultado, decidir=True):
                          f"Informado como la cátedra (hacia afuera de μ₀): x̄c = {redondeo.critico(r.critical_value, tail)}; "
                          f"la decisión se toma con el valor exacto.")
     if decidir and d.get("xbar") is not None:
-        res.pasos.append(f"**Decisión**: x̄ = {fmt(d['xbar'], 4)} → " + ("cae en la zona de rechazo." if r.rejects_h0
-                                                                         else "no cae en la zona de rechazo."))
+        res.pasos.append("**Decisión**: " + _comparacion(f"x̄ = {fmt(d['xbar'], 4)}", "x̄c", r.critical_value, tail,
+                                                           r.rejects_h0))
         res.conclusion = _ensayo_txt(r, alpha, f"x̄ = {fmt(d['xbar'], 4)}", d)
     if tail == "bilateral":
         cond = f"x̄ < {fmt(r.critical_value[0], 4)} o x̄ > {fmt(r.critical_value[1], 4)}"
     else:
         cond = f"x̄ {_signo(tail)} {fmt(r.critical_value, 4)}"
-    res.regla = _regla(d, f"toma una muestra de n = {n} unidades y se calcula su media x̄", cond, r.h1_text)
+    res.regla = _regla(d, f"toma una muestra de {_muestra(d, n)} y se calcula su media x̄", cond, r.h1_text)
     if r.beta is not None:
         res.pasos.append(f"**Con μ₁ = {fmt(d['mu1'], 4)}**: β = {fmt(r.beta, 4)}, potencia 1-β = {fmt(r.power, 4)}.")
 
@@ -691,9 +708,9 @@ def varianza_ic(d, alpha, res: Resultado, estado):
         res.pasos.append(_paso_confianza(alpha, "de la χ²"))
     res.pasos.append(f"**Distribución**: χ² con ν = n-1 = {n - 1}. χ²({fmt(alpha / 2, 4)}; {n - 1}) = {fmt(c_lo, 4)} y "
                      f"χ²({fmt(1 - alpha / 2, 4)}; {n - 1}) = {fmt(c_up, 4)}.")
-    res.pasos.append(f"**Varianza**: A = (n-1)·S²/χ²(1-α/2) = {n - 1}·{fmt(s ** 2, 4)}/{fmt(c_up, 4)} = {fmt(rv.a, 5)} ; "
-                     f"B = (n-1)·S²/χ²(α/2) = {n - 1}·{fmt(s ** 2, 4)}/{fmt(c_lo, 4)} = {fmt(rv.b, 5)}.")
-    res.pasos.append(f"**Desvío**: A' = √A = √{fmt(rv.a, 5)} = {fmt(rs.a, 4)} ; B' = √B = √{fmt(rv.b, 5)} = {fmt(rs.b, 4)}. "
+    res.pasos.append(f"**Varianza**: A = (n-1)·S²/χ²(1-α/2) = {n - 1}·{fmt_sig(s ** 2, 4)}/{fmt(c_up, 4)} = {fmt_sig(rv.a, 5)} ; "
+                     f"B = (n-1)·S²/χ²(α/2) = {n - 1}·{fmt_sig(s ** 2, 4)}/{fmt(c_lo, 4)} = {fmt_sig(rv.b, 5)}.")
+    res.pasos.append(f"**Desvío**: A' = √A = √{fmt_sig(rv.a, 5)} = {fmt(rs.a, 4)} ; B' = √B = √{fmt_sig(rv.b, 5)} = {fmt(rs.b, 4)}. "
                      f"Relación entre límites R' = B'/A' = {fmt(rs.b, 4)}/{fmt(rs.a, 4)} = {fmt(rs.b / rs.a, 4)}.")
     estado["r_sigma"] = rs.b / rs.a
     if d.get("cota"):
@@ -746,7 +763,7 @@ def varianza_ensayo(d, alpha, res: Resultado, estado, beta_modo=False):
     en_desvios = ""
     if tail in ("derecha", "izquierda"):
         op0, op1 = ("≤", ">") if tail == "derecha" else ("≥", "<")
-        en_desvios = f" (en desvíos: H0: σ {op0} {fmt(s0, 4)} vs H1: σ {op1} {fmt(s0, 4)}; σ₀² = {fmt(s0, 4)}² = {fmt(s0 ** 2, 5)})"
+        en_desvios = f" (en desvíos: H0: σ {op0} {fmt(s0, 4)} vs H1: σ {op1} {fmt(s0, 4)}; σ₀² = {fmt(s0, 4)}² = {fmt_sig(s0 ** 2, 5)})"
     res.pasos.append(f"**Hipótesis**: H0: {r.h0_text}  vs  H1: {r.h1_text}  (α = {fmt(alpha, 4)}).{en_desvios}")
     res.pasos.append(f"**Distribución**: χ² con ν = {n - 1}.")
     if isinstance(r.critical_value, tuple):
@@ -758,9 +775,9 @@ def varianza_ensayo(d, alpha, res: Resultado, estado, beta_modo=False):
         chi_c = (n - 1) * r.critical_value / s0 ** 2          # el valor de tabla que usó el solver
         prob = 1 - alpha if tail == "derecha" else alpha
         res.pasos.append(f"**Condición de rechazo**: χ²({fmt(prob, 4)}; {n - 1}) = {fmt(chi_c, 4)}; "
-                         f"S²c = σ₀²·χ²({fmt(prob, 4)}; ν)/ν = {fmt(s0 ** 2, 5)}·"
-                         f"{fmt(chi_c, 4)}/{n - 1} = {fmt(r.critical_value, 5)} "
-                         f"(Sc = √{fmt(r.critical_value, 5)} = {fmt(sqrt(r.critical_value), 4)}). Si S² {_signo(tail)} S²c "
+                         f"S²c = σ₀²·χ²({fmt(prob, 4)}; ν)/ν = {fmt_sig(s0 ** 2, 5)}·"
+                         f"{fmt(chi_c, 4)}/{n - 1} = {fmt_sig(r.critical_value, 5)} "
+                         f"(Sc = √{fmt_sig(r.critical_value, 5)} = {fmt(sqrt(r.critical_value), 4)}). Si S² {_signo(tail)} S²c "
                          f"(o sea S {_signo(tail)} Sc) ⇒ se rechaza H0. Informado (hacia afuera): "
                          f"Sc = {redondeo.critico(sqrt(r.critical_value), tail)}.")
     estado["tail"] = tail
@@ -779,8 +796,9 @@ def varianza_ensayo(d, alpha, res: Resultado, estado, beta_modo=False):
                              f"{fmt(s1 ** 2, 5)} = {fmt(arg, 4)}) = {fmt(r.beta, 4)}.")
         _cierre_beta(d, r.beta, r.power, res)
         return
-    res.pasos.append(f"**Decisión**: S² = {fmt(s, 6)}² = {fmt(s ** 2, 5)} (S = {fmt(s, 4)}) → " +
-                     ("cae en la zona de rechazo." if r.rejects_h0 else "no cae en la zona de rechazo."))
+    sc = tuple(sqrt(c) for c in crit) if isinstance(crit, tuple) else sqrt(crit)
+    res.pasos.append(f"**Decisión**: S² = {fmt(s, 6)}² = {fmt_sig(s ** 2, 5)}; " +
+                     _comparacion(f"S = {fmt(s, 4)}", "Sc", sc, tail, r.rejects_h0))
     # el profesor compara el ESTIMADOR (S o S²) con su valor crítico, no un χ² observado contra el de tabla (08/10);
     # la guía a veces lo informa (II-9), así que queda como dato, sin usarlo para decidir
     chi_calc = (n - 1) * s ** 2 / s0 ** 2
@@ -796,7 +814,7 @@ def varianza_ensayo(d, alpha, res: Resultado, estado, beta_modo=False):
         cond = f"S < {fmt(sqrt(crit[0]), 4)} o S > {fmt(sqrt(crit[1]), 4)}"
     else:
         cond = f"S {_signo(tail)} {fmt(sqrt(crit), 4)}"
-    res.regla = _regla(d, f"toma una muestra de n = {n} unidades y se calcula su desvío S", cond, r.h1_text)
+    res.regla = _regla(d, f"toma una muestra de {_muestra(d, n)} y se calcula su desvío S", cond, r.h1_text)
     res.resumen = f"H0: {r.h0_text}; Sc = {_cv(tuple(sqrt(c) for c in crit) if isinstance(crit, tuple) else sqrt(crit))}; " + \
                   ("RECHAZA H0" if r.rejects_h0 else "NO rechaza H0")
 
@@ -837,6 +855,7 @@ def varianza_diseno(d, alpha, res: Resultado, estado):
         res.pasos.append(_iteracion_varianza(s0, s1, alpha, beta, r.n, r.tail))
         sc = sqrt(r.s2_c)
         si, no = _acciones(d, _coma(r.h1_text))
+        res.pasos.append(f"**Condición de rechazo**: S > Sc = {fmt(sc, 4)}.")
         res.pasos.append(f"**Regla de decisión**: se toma una muestra de n = {r.n} y se calcula su desvío S. Si S > "
                          f"{fmt(sc, 4)}, se rechaza H0 → {si}. En caso contrario → {no}.")
         res.conclusion = f"El tamaño de muestra necesario es n = {r.n} (Sc = {redondeo.critico(sc, 'derecha')})."
@@ -861,8 +880,15 @@ def varianza_diseno(d, alpha, res: Resultado, estado):
 # ---------------------------------------------------------------------------
 
 def prop_ic(d, alpha, res: Resultado, estado):
-    alpha_orig, alpha = alpha, _cota(d, alpha, res)
     r_, n = _req(d, "r", "n")
+    if d.get("cota") and int(r_) in (0, int(n)):
+        # con r = 0 (o r = n) el intervalo exacto ya tiene un solo límite, calculado con α ENTERO: duplicar α para la
+        # cota lo contaría dos veces (60 soldaduras sin fisuras, 95%: B = 0,0487, no 0,0376)
+        alpha_orig = alpha
+        res.pasos.append(f"**Límite unilateral** ({'máximo' if d['cota'] == 'sup' else 'mínimo'}): con r = {int(r_)} "
+                         f"hay un solo límite y va con α entero = {fmt(alpha, 4)}.")
+    else:
+        alpha_orig, alpha = alpha, _cota(d, alpha, res)
     r = ic.ic_proporcion_exacto(int(r_), int(n), alpha)
     _paso_casos(d, res, "estimar")
     res.pasos.append(f"**Datos**: n = {int(n)}, " + (f"{d['_r_origen']}, " if d.get("_r_origen") else f"r = {int(r_)}, ")
@@ -1156,7 +1182,7 @@ def prop_ensayo(d, alpha, res: Resultado, estado, beta_modo=False):
         cond = f"r ≤ {r.critical_value[0]} o r ≥ {r.critical_value[1]}"
     else:
         cond = f"r {'≥' if tail == 'derecha' else '≤'} {r.critical_value}"
-    res.regla = _regla(d, f"toma una muestra de n = {int(n)} unidades y se cuenta la cantidad r de casos", cond,
+    res.regla = _regla(d, f"toma una muestra de {_muestra(d, int(n))} y se cuenta la cantidad r de casos", cond,
                        r.h1_text)
     res.numeros.append(r.p_value)
     res.resumen = f"H0: {r.h0_text}; rc = {r.critical_value}; " + ("RECHAZA H0" if r.rejects_h0 else "NO rechaza H0")
@@ -1230,6 +1256,8 @@ def prop_diseno(d, alpha, res: Resultado, estado):
         res.pasos.append(f"**Plan (binomial exacto, se itera n)**: el menor n con un r_c que cumple las dos condiciones es "
                          f"n = {r.n}, r_c = {r.rc}: α real = {ga} = {fmt(r.alpha_real, 4)} ≤ {fmt(alpha, 4)} y "
                          f"β real = {gb} = {fmt(r.beta_real, 4)} ≤ {fmt(beta, 4)}.")
+        # el profesor escribe la CR antes de la RD (III-11 a: «la condición de rechazo será si r es mayor o igual que 11»)
+        res.pasos.append(f"**Condición de rechazo**: r {'≤' if r.tail == 'izquierda' else '≥'} {r.rc}.")
         res.pasos.append(f"**Regla de decisión**: {r.regla_decision}")
         res.conclusion = r.regla_decision
         res.numeros = [r.n, r.rc]

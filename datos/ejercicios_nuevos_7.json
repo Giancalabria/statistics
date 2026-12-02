@@ -1,0 +1,270 @@
+[
+ {
+  "id": "M1",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Un fabricante de bolsas de harina pesó 20 bolsas elegidas al azar y obtuvo un peso promedio de 1.012,4 gramos, con un desvío estándar de 8,3 gramos.",
+  "incisos": [
+   [
+    "a",
+    "¿Cuál es el peso medio mínimo que puede garantizar el fabricante con un 95% de confianza?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "n",
+     1009.1908
+    ]
+   ]
+  ],
+  "nota": "cota inferior, α entero: x̄ − t(0,95; 19)·S/√n = 1009.1908"
+ },
+ {
+  "id": "M2",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Para que un adhesivo sea aceptado por un cliente, la varianza del tiempo de curado no debe superar los 4 minutos². En 20 probetas de un lote se obtuvo una varianza muestral de 5,9 minutos².",
+  "incisos": [
+   [
+    "a",
+    "Con un nivel de significación de 0,05, ¿hay evidencia de que el lote no cumple con lo que exige el cliente?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "d",
+     "no_rechaza"
+    ],
+    [
+     "alguno",
+     [
+      6.346,
+      2.5191
+     ]
+    ]
+   ]
+  ],
+  "nota": "optimista H0: σ² ≤ 4; S²c = 6.346; S² = 5,9"
+ },
+ {
+  "id": "M3",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Con el fertilizante actual el rendimiento medio es de 80 quintales por hectárea, con un desvío estándar de 12 quintales, que no se modifica con el fertilizante. Un fertilizante nuevo aumentaría el rendimiento medio en un 10%. Se lo adoptará si un ensayo en parcelas lo justifica, con un nivel de significación de 0,02 y una potencia de 0,95 para detectar ese aumento.",
+  "incisos": [
+   [
+    "a",
+    "Determinar la cantidad de parcelas a ensayar, la condición de rechazo y la regla de decisión."
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "n",
+     31
+    ],
+    [
+     "n",
+     84.4264
+    ]
+   ]
+  ],
+  "nota": "pesimista H0: μ ≤ 80; μ₁ = 88; α = 0,02, β = 0,05 → n = 31, x̄c = 84.4264"
+ },
+ {
+  "id": "M4",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Se inspeccionaron 60 soldaduras elegidas al azar de una estructura y ninguna presentó fisuras.",
+  "incisos": [
+   [
+    "a",
+    "Con un 95% de confianza, ¿cuál es el porcentaje máximo de soldaduras con fisuras que puede tener la estructura?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "n",
+     0.0487
+    ]
+   ]
+  ],
+  "nota": "r = 0: B = Beta(0,95; 1; 60) = 0.0487 (α entero)"
+ },
+ {
+  "id": "M5",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Una envasadora de alimento balanceado vende bolsas de 50 kg. Por registros históricos, el desvío estándar del peso de las bolsas es de 1,2 kg. Una asociación de consumidores pesó 40 bolsas, que pesaron en total 1.990 kg, y denunciará a la empresa si se comprueba que el peso medio es menor que el indicado.",
+  "incisos": [
+   [
+    "a",
+    "Con un riesgo del 5%, ¿corresponde hacer la denuncia?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "n",
+     49.6879
+    ],
+    [
+     "d",
+     "no_rechaza"
+    ]
+   ]
+  ],
+  "nota": "x̄ = 1990/40 = 49.75; pesimista H0: μ ≥ 50; x̄c = 49.6879"
+ },
+ {
+  "id": "M6",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "En una encuesta piloto, el 40% de los vecinos de un barrio se mostró a favor de peatonalizar una calle.",
+  "incisos": [
+   [
+    "a",
+    "¿A cuántos vecinos habría que encuestar para estimar la proporción de vecinos a favor con un error máximo de 0,03 y un nivel de confianza del 95%?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "alguno",
+     [
+      1026
+     ]
+    ]
+   ]
+  ],
+  "nota": "n = Z²·p̂·q̂/e² + 1 = 1026"
+ },
+ {
+  "id": "M7",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Una empresa recibe lotes grandes de resistencias. El contrato establece que un lote es aceptable si tiene a lo sumo un 2% de resistencias fuera de tolerancia. De un lote se revisaron 300 resistencias y 10 estaban fuera de tolerancia.",
+  "incisos": [
+   [
+    "a",
+    "Con un riesgo del 5%, ¿debe rechazarse el lote?"
+   ],
+   [
+    "b",
+    "¿Cuál es la probabilidad de aceptar un lote que tenga un 5% de resistencias fuera de tolerancia?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "n",
+     11
+    ],
+    [
+     "d",
+     "no_rechaza"
+    ]
+   ],
+   [
+    [
+     "n",
+     0.1123
+    ]
+   ]
+  ],
+  "nota": "optimista H0: p ≤ 0,02; r_c = 11; b) β = F_b(10 | 300; 0,05) = 0.1123"
+ },
+ {
+  "id": "M8",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "Una llenadora está calibrada para envasar 250 ml de jugo por envase, con un desvío estándar de 4 ml que no depende de la calibración. Si se descalibra, tanto por exceso como por defecto, hay que detenerla. En un control se midieron 25 envases y el contenido promedio fue de 252,1 ml.",
+  "incisos": [
+   [
+    "a",
+    "Con un nivel de significación del 5%, ¿hay que detener la llenadora?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "n",
+     248.432
+    ],
+    [
+     "n",
+     251.568
+    ],
+    [
+     "d",
+     "rechaza"
+    ]
+   ]
+  ],
+  "nota": "bilateral H0: μ = 250; x̄c = 250 ∓ 1.568"
+ },
+ {
+  "id": "M9",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "De 80 alumnos elegidos al azar que rindieron un examen de ingreso, 62 lo aprobaron. El centro de estudiantes afirma que más del 20% de los alumnos desaprueba ese examen.",
+  "incisos": [
+   [
+    "a",
+    "Con un nivel de significación de 0,05, ¿se puede afirmar lo que dice el centro de estudiantes?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "d",
+     "no_rechaza"
+    ]
+   ]
+  ],
+  "nota": "H1: p(desaprobados) > 0,20; r = 80 − 62 = 18; r_c = 23"
+ },
+ {
+  "id": "M10",
+  "examen": "Ejercicio nuevo (Claude, 01/12/2026)",
+  "planteo": "En 15 mediciones del espesor de una chapa se obtuvo una varianza de 2,25 décimas de mm².",
+  "incisos": [
+   [
+    "a",
+    "Estimar el desvío estándar del espesor con un nivel de confianza del 90%."
+   ],
+   [
+    "b",
+    "¿Cuántas mediciones habría que hacer, con la misma confianza, para que la relación entre los límites del intervalo del desvío sea de 1,5?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "n",
+     1.1532
+    ],
+    [
+     "n",
+     2.1895
+    ]
+   ],
+   [
+    [
+     "alguno",
+     [
+      35,
+      35,
+      20,
+      20
+     ]
+    ]
+   ]
+  ],
+  "nota": "S = 1,5; IC σ 90% = [1.1532; 2.1895]; R' = 1,5 → n exacto 35, García 35"
+ }
+]

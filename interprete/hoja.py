@@ -25,7 +25,8 @@ TEMAS = ("media", "varianza", "proporcion")
 
 # pasos que van enteros a las notas
 _NOTA_ENTERA = ("**Justificación de H0**", "**Modelos y distribuciones empleados**", "Dato informativo",
-                "La estimación de p es siempre exacta", "Control por búsqueda exacta")
+                "La estimación de p es siempre exacta", "Control por búsqueda exacta",
+                "**Con μ₁ = ")   # β del ensayo con el μ₁ del diseño anterior: nadie lo pidió en ese inciso (final 2024, F2b)
 # en un diseño (o en β), las alternativas al plan que se copia
 _NOTA_DISENO = ("**Por aproximación normal**", "**Por aproximación de Poisson**", "**Otros planes válidos**",
                 "**Plan «más próximo", "**Con el plan por aproximación normal**", "**β real**",
@@ -228,12 +229,24 @@ def conclusion_ensayo(res, d: Dict, h1: Optional[str], inciso: str) -> Optional[
     cumple = re.search(r"\bcumpl", normalizar(inciso or "")) and re.search(r"especific", normalizar(
         (d.get("_texto") or "") + " " + (inciso or "")))
     suj = _sujeto(d.get("_texto") or "")
+    # «¿Se considera que la denuncia tiene fundamento estadístico?» → el profesor (01/10, III-19): «Puedo asegurar que
+    # la denuncia tiene fundamento estadístico». Lo afirmado en la pregunta es H1; si dice «cumple», es el caso
+    # optimista y tiene su propia frase
+    m = re.search(r"(?:se considera|se puede (?:afirmar|asegurar|concluir|decir)|puede (?:afirmarse|asegurarse)|"
+                  r"(?:hay|existe|existen) (?:alguna |suficiente )?(?:evidencia|razón|razon|pruebas?|motivos?)"
+                  r"[^?]{0,80}?|es cierto|es correcto|es verdad) que (.+?)\s*\?", inciso or "", re.I)
+    pregunta = m.group(1).strip() if m and not si and not cumple and not re.search(r"\bcumpl", normalizar(m.group(1))) \
+        else None
     if rechaza:
         txt = f"Se rechaza H0: se puede asegurar que {h1}"
         if cumple:
             txt += f", es decir, que {suj} no cumple con la especificación"
+        if pregunta:
+            txt += f", es decir, que {pregunta}"
         return txt + (f"; por lo tanto, {si}." if si else ".")
     txt = f"No se rechaza H0: no hay evidencia suficiente para asegurar que {h1}"
+    if pregunta:
+        return txt + f", es decir, que {pregunta}" + (f"; por lo tanto, {no}." if no else ".")
     if cumple:
         return txt + f". Por lo tanto, se considera que {suj} cumple con la especificación" + (
             f" y {no}." if no else ".")

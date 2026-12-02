@@ -163,7 +163,7 @@ P_PROPORCION = [r"porcentaje", r"proporci", r"fraccion", r"defectuos", r"\b(piez
                 r"ausentismo", r"plan de muestreo", r"\baql\b", r"\bltpd\b", r"compradores", r"televidentes",
                 r"inscript", r"penetracion", r"exitos?\b", r"se presento \d+ veces", r"frecuencia excesiva",
                 r"probabilidad de(l)? cero", r"(salio|aparecio|se presento) [a-z ]{0,15}\d+ veces",
-                r"\d\s*%\s*de (los|las) (?!veces)[a-z]+",
+                r"\d\s*%\s*de (los|las) (?!veces)[a-z]+", r"fuera de tolerancia",
                 r"\b\d+ (de ellos |de ellas )?(dijeron|manifestaron|respondieron|declararon|afirmaron|contestaron|opinaron|"
                 r"eligieron|prefirieron|prefieren|votaron)\b"]
 P_VARIANZA = [r"varianza", r"variabilidad", r"volatilidad", r"regularidad", r"dispersion", r"parejos",
@@ -206,7 +206,7 @@ P_CHI_AJUSTE = [r"se ajusta", r"bondad de ajuste", r"\bajuste (a|al|de)\b", r"mo
                 r"(poisson|normal|binomial|exponencial|weibull|gumbel|uniforme|pareto|log-?normal|gamma)",
                 r"\bley (de )?(distribucion(es)? )?(de )?(poisson|normal|binomial|exponencial|weibull|gumbel)"]
 P_CHI_CONT = [r"(?<!muestras )(?<!controles )(?<!ensayos )(?<!pruebas )independ", r"estan asociad", r"\basociadas\b", r"asociacion entre", r"existe asociacion",
-              r"\bdepende de la\b", r"tabla de contingencia", r"homogene", r"difieren entre",
+              r"(?<!no )\bdepende de la\b", r"tabla de contingencia", r"homogene", r"difieren entre",
               r"(proporciones|niveles|porcentajes?)[^.]{0,60}(difieren|diferentes|variado)",
               r"(variado|variacion|difieren|diferentes)[^.]{0,40}(porcentaje|proporci)",
               r"relacion entre el color", r"de una? (semana|mes|turno|dia|planta|zona|local|sucursal|lote) a otr[ao]",
@@ -230,7 +230,8 @@ P_DISTINTO = [r"diferente", r"distint", r"difier", r"modificad", r"\bcambi", r"d
               r"bajo control", r"\balter", r"variado", r"significativ"]
 
 P_PESIMISTA = [r"invers", r"compra", r"cambiar", r"\bnuev[oa]", r"aditivo", r"modificacion", r"lanzar",
-               r"implementar", r"campana", r"justific", r"reacondicion", r"adoptar"]
+               r"implementar", r"campana", r"justific", r"reacondicion", r"adoptar",
+               r"\bmult(a|ar)\b|sancion", r"si (se )?(comprueba|demuestra)\b"]
 P_OPTIMISTA = [r"control de recepcion", r"recepcion", r"partida", r"\blote\b", r"especificacion", r"contrato",
                r"proveedor", r"bajo control", r"control"]
 
@@ -345,6 +346,12 @@ def detectar_tema(norm: str, listas: List[ListaDatos], pregunta: str = "") -> Tu
                        "varios grupos: tabla de contingencia χ².")
         return "chi_contingencia", razones
 
+    if dos and _cuenta(P_DOS, norm) == 0 and RE_DOBLE.search(norm):
+        # 'se exporta si la resistencia media es mayor a 250 N y su desvío es menor a 12 N … se obtuvo una media de
+        # 256,3 N con un desvío de 8,4 N': dos medias y dos desvíos, pero UNA muestra con una doble condición (umbral
+        # y dato de cada parámetro), no dos grupos
+        razones.append("Doble condición sobre una sola muestra (media Y desvío con sus umbrales): se ensayan μ y σ.")
+        return "varianza", razones
     if dos:
         if prop >= 1 and (prop_q >= 1 or med == 0) and med_q == 0 and var == 0:
             razones.append("Compara porcentajes de 2 grupos: la guía lo resuelve como tabla de contingencia χ² "
@@ -364,7 +371,9 @@ def detectar_tema(norm: str, listas: List[ListaDatos], pregunta: str = "") -> Tu
                        "comparación de 2 medias.")
         return "dos_medias", razones
 
-    if prop >= 1 and (prop_q >= 1 or prop >= 2) and not (med_q > prop_q and _hay(r"rendimiento|valor medio", norm)):
+    # sin medias ni desvíos en el texto, un porcentaje de casos ('más del 20% de los alumnos desaprueba … 62 lo
+    # aprobaron') ya es una proporción
+    if prop >= 1 and (prop_q >= 1 or prop >= 2 or (med == 0 and var == 0)) and not (med_q > prop_q and _hay(r"rendimiento|valor medio", norm)):
         if not (med_q > 0 and prop_q == 0 and _hay(r"desvio", norm)):
             razones.append("El parámetro es un porcentaje / proporción / fracción defectuosa: proceso de "
                            "Bernoulli (binomial).")
@@ -625,6 +634,9 @@ def extraer_n(an: Analisis, t: Texto, clave="n"):
             score = 3   # 'se midieron 25 ejes': el verbo de muestreo pegado al número, aunque la unidad no esté en la lista
         elif _hay(r"^\s*de (los |las )?$", a) and _hay(r"^\s*[a-z]{3,}[^.;\d]{0,60},\s*\d", t.norm[n.fin:n.fin + 80]):
             score = 3   # 'De 1.500 envíos con el nuevo embalaje, 9 tuvieron reclamos': el total del que se cuentan casos
+        elif _hay(r"(^|[.;,]\s*|\b)en (los |las )?$", a) and _hay(r"^\s*[a-z]{3,}s\b", d) and \
+                _hay(r"(se obtuv|se registr|arroj|resultar|se observ|\bdio\b|\bdieron\b|se encontr)", ora):
+            score = 3   # 'En 20 probetas de un lote se obtuvo una varianza muestral de 5,9'
         if _hay(r"(poblacion total|poblacion|lote|partida|total) de $|(media|promedio|desvio|error)" + _R + r"{0,40}$", a) \
                 and score < 4:
             score = 0
@@ -754,6 +766,21 @@ RE_ALTERNATIVO = (r"(se piensa|se cree|se supone que (el|la) nuev|aumentaria|dis
                   r"con la modificacion|con el nuevo|con la nueva)")
 
 
+_ENVASE = r"(bolsas?|paquetes?|envases?|botellas?|latas?|cajas?|frascos?|sobres?|bidones?|barras?|rollos?|sacos?|potes?)"
+
+
+def mu0_nominal(an: Analisis, t: Texto):
+    """'vende bolsas de 50 kg … si el peso medio es menor que el INDICADO': el contenido nominal del envase es μ₀."""
+    if "mu0" in an.datos or not _hay(r"\b(que|a|al) (el |lo )?(indicado|rotulado|declarado|nominal|anunciado|etiquetado|"
+                                     r"especificado|envasado|prometido)\b", t.norm):
+        return
+    for i, n in t.libres():
+        if not n.pct and _hay(_ENVASE + r" de\s*$", t.antes(n, 25)) and _hay(r"^\s*[a-z]", t.despues(n, 8)):
+            t.usar(i)
+            _set(an, "mu0", n.valor, t, n, "contenido nominal del envase (μ₀), al que se compara la media")
+            return
+
+
 def extraer_media(an: Analisis, t: Texto, solo_mu0: bool = False):
     """x̄ (dato muestral) y μ₀ (valor de referencia / umbral). En un diseño solo hay μ₀ (y μ₁)."""
     for i, n in t.libres():
@@ -777,7 +804,9 @@ def extraer_media(an: Analisis, t: Texto, solo_mu0: bool = False):
         if _hay(r"^\s*(semanas|anos|meses|dias|horas)\b" + _R + r"{0,12}(de edad )?(es|fue|era)\b", t.despues(n, 30)):
             continue
         es_media = _hay(RE_MEDIA_ANTES, a) or _hay(r"(promedio|media)[^.;?]{0,90}(fue de|resulto de|resulto|dio)\s*$", t.antes(n, 110))
-        umbral = _es_umbral(t, n)
+        # 'paquetes rotulados con 500 g … el contenido medio es inferior al rotulado': el valor del rótulo es μ₀
+        rotulo = _hay(r"\b(rotulad|etiquetad|declarad|envasad)[oa]s? (con|de|en|como|por)( un contenido de)?\s*$", a)
+        umbral = _es_umbral(t, n) or rotulo
         if not es_media and not umbral:
             continue
         if not es_media and (_es_prob(n) and not n.pct):
@@ -786,7 +815,7 @@ def extraer_media(an: Analisis, t: Texto, solo_mu0: bool = False):
                         r"en los primeros|prueba|se trabajo|se realizo|se (pesaron|midieron|ensayaron|controlaron)|"
                         r"se (seleccionaron|eligieron|tomaron) \d)", ora) and not _hay(POBLACION_FUERTE, ora)
         # un umbral explícito pegado al número ('debe ser de', 'mayor de', 'por lo menos') manda sobre el contexto
-        umbral_fuerte = _hay(RE_UMBRAL_ANTES, t.antes(n, 45)) or _hay(r"^" + _R + r"{0,15}(por lo menos|como minimo|como maximo|a lo sumo)", t.despues(n, 40))
+        umbral_fuerte = rotulo or _hay(RE_UMBRAL_ANTES, t.antes(n, 45)) or _hay(r"^" + _R + r"{0,15}(por lo menos|como minimo|como maximo|a lo sumo)", t.despues(n, 40))
         if umbral_fuerte:
             t.usar(i)
             if "mu0" not in an.datos:
@@ -830,7 +859,7 @@ def extraer_desvio(an: Analisis, t: Texto, clave="desvio"):
             continue
         es_var = _hay(r"varianza( muestral| poblacional)?" + _R + r"{0,20}(dio|de|es|fue|=)\s*$", a) or \
             _hay(r"varianza" + _R + r"{0,60}?(\bdio|\bfue|\bresulto|\barrojo|\bvale|\bes)( de| igual a)?\s*(un valor de )?$", a) or \
-            (_hay(r"^\s*[a-z]{1,3}\s*(²|2\b|\^\s*2|cuadrad)", t.despues(n, 12)) and _hay(r"varianza", a))
+            (_hay(r"^\s*[a-z]{1,10}\s*(²|2\b|\^\s*2|cuadrad)", t.despues(n, 20)) and _hay(r"varianza", a))   # '4 minutos²'
         largo = _hay(r"(desvio|desviacion)[^.;?]{0,100}(fue de|resulto de|resulto|dio|ha sido de)\s*$", t.antes(n, 130))
         umbral_sig = _hay(r"(desvio|desviacion)" + _R + r"{0,70}(menor|mayor|superior|inferior)( que| a)( los| las)?\s*$", a)
         if not (_hay(RE_DESVIO_ANTES, a) or es_var or largo or umbral_sig):
@@ -899,7 +928,8 @@ def extraer_mu1(t: Texto, base: Optional[float], pct_valor: bool = False) -> Opt
         if _hay(r"(desvio|desviacion)" + _R + r"{0,30}$", a):
             continue
         if base is not None and n.pct and not pct_valor and _hay(
-                r"(disminucion|reduccion|aumento|incremento|disminuy|aument|increment|baj|sub|superior)[a-z]*( del| de| en| un)*\s*$", a):
+                r"(disminucion|reduccion|aumento|incremento|disminuy|aument|increment|baj|sub|superior)[a-z]*"
+                r"( (el|la|los|las) [a-z]+( [a-z]+){0,2}?)?( del| de| en| un)*\s*$", a):   # 'aumentaría el rendimiento medio en un 10%'
             signo = -1 if _hay(r"(disminu|reduc|baj)", a[-30:]) else 1
             t.usar(i)
             return base * (1 + signo * n.fraccion), n, f"{'+' if signo > 0 else '−'}{fmt(n.valor)}% sobre μ₀"
@@ -982,6 +1012,11 @@ def _n_y_r_por_forma(an: Analisis, t: Texto):
     d = an.datos
     if d.get("n") and d.get("r") is not None:
         return
+    if d.get("r") is None and _hay(r"\bningun[oa]?\b( de (ellos|ellas|los|las) [a-z]+)?[^.;?]{0,25}\b(present|tuv|tenia|"
+                                   r"result|fall|estaba|fue\b|era\b|mostr|se encontr|aparec|registr)|"
+                                   r"\bno se (encontr|detect|observ|registr)[a-z]* (ningun|ninguna)\b", t.norm):
+        # 'se inspeccionaron 60 soldaduras y NINGUNA presentó fisuras': r = 0 (el IC exacto va con un solo límite)
+        _set(an, "r", 0, t, None, "cantidad de casos en la muestra (r = 0: «ninguna»)")
     libres = [(i, n) for i, n in t.libres() if n.es_entero and not n.pct and n.valor >= 1
               and _hay(r"^\s*[a-z]{2,}", t.despues(n, 20)) and not _hay(r"^\s*(anos?|meses|dias|semanas|horas|"
                                                                           r"minutos|veces)\b", t.despues(n, 20))
@@ -1943,6 +1978,12 @@ def detectar_criterio(norm: str) -> Tuple[Optional[str], str]:
     if m:
         return "pesimista", (f"El riesgo que se fija es el de '{m.group(0)}': esa acción es la que se toma al rechazar "
                              "H0, así que H0 supone que NO conviene hacerlo y se exige evidencia (criterio PESIMISTA).")
+    m = re.search(r"\b(asegura|afirma|sostiene|promete)n? que\b", norm)
+    if m and not _hay(r"especificacion|contrato|se compromete", norm):
+        # 'un proveedor ASEGURA que la resistencia media es mayor a 32 MPa … ¿se puede aceptar lo que asegura?':
+        # lo afirmado es lo que hay que probar → H1 (aunque nombre al proveedor, no es un control de rutina)
+        return "pesimista", (f"El enunciado trae una afirmación ('{m.group(1)} que …') que solo se acepta con "
+                             "evidencia: va en H1 y H0 es su complemento (criterio PESIMISTA).")
     pes, opt = _cuenta(P_PESIMISTA, norm), _cuenta(P_OPTIMISTA, norm)
     if pes == 0 and opt == 0:
         return None, ""
@@ -1998,6 +2039,11 @@ def _valor_alternativo(t: Texto, base: Optional[float], tema: str) -> Optional[T
 
 
 def _prob_pedida(norm: str) -> str:
+    # 'la probabilidad de NO darle la razón al proveedor' (no rechazar la H0 que contradice lo que él asegura) es β;
+    # 'de darle la razón' / 'de aceptar lo que asegura' es la potencia
+    m = re.search(r"\b(no )?(dar(le)? la razon|aceptar lo que (asegura|afirma|sostiene|promete)|creer(le)?)\b", norm)
+    if m:
+        return "beta" if m.group(1) else "potencia"
     # (con un pronombre en el medio: 'que el plan no lo detecte')
     if _hay(r"\bno ((lo|la|los|las|le|les|se) )?(detect|efectu|concret|inici|deten|implement|cambi|revis|adopt|compr|realic|realiz|modific|lanz|"
             r"pauta|explot|recomend|aconsej)[a-z]*\b|"
@@ -2023,13 +2069,55 @@ def complemento_r(planteo_norm: str, r: int, inc_norm: str) -> Optional[str]:
     if not m or not q:
         return None
     clausula, verbo = m.group(1), q.group(4)
-    raiz = verbo[:5]
-    w = re.search(r"((?:\b(?:no|nunca|jamas|sin)\s+)?(?:(?:lo|la|los|las|se|le|les)\s+)?)\b(" + re.escape(raiz) + r"[a-z]*)", clausula)
+    w = _verbo_en(clausula, verbo)
     if not w:
         return None
     neg_r = _hay(_NEG + r"|\bsin\b", w.group(1))
     neg_q = bool(q.group(3)) and _hay(_NEG + r"|\bsin\b", q.group(3))
     return w.group(2) if neg_r != neg_q else None
+
+
+def _raiz(verbo: str) -> str:
+    """Raíz para comparar formas del mismo verbo aunque diptongue: resuelven / resolvieron / resolver → «resol»."""
+    return re.sub(r"ie", "e", re.sub(r"ue", "o", verbo))[:5]
+
+
+def _verbo_en(clausula: str, verbo: str):
+    """La primera forma de `verbo` en la cláusula, con su negación y su pronombre (grupo 1) y la palabra (grupo 2)."""
+    for w in re.finditer(r"((?:\b(?:no|nunca|jamas|sin)\s+)?(?:(?:lo|la|los|las|se|le|les)\s+)?)\b([a-z]{4,})", clausula):
+        if _raiz(w.group(2)) == _raiz(verbo):
+            return w
+    return None
+
+
+_VERBO_PCT = re.compile(r"\b((?:no\s+)?)(?:(?:se|lo|la|los|las)\s+)?([a-z]{4,})\s+(?:(?:al menos|por lo menos|como minimo|"
+                        r"como maximo|a lo sumo|mas del?|menos del?|no mas del?|hasta)\s+)?(?:el|un)\s+\d+(?:,\d+)?\s*%|"
+                        r"\d+(?:,\d+)?\s*%\s+de\s+(?:los|las)\s+[a-z]+\s+((?:no\s+)?)(?:(?:se|lo|la)\s+)?([a-z]{4,})")
+
+
+def complemento_parametro(planteo_norm: str, r: int) -> Optional[str]:
+    """«se compromete a RESOLVER al menos el 85% de los llamados … 31 NO se resolvieron»: el porcentaje del parámetro
+    está atado a un verbo y lo contado es ese mismo verbo negado (o al revés) → r = n - 31. Devuelve el verbo."""
+    m = re.search(r"(?<![\d.,])" + str(r) + r"(?![\d,])([^.;?]{0,90})", planteo_norm)
+    v = _VERBO_PCT.search(planteo_norm)
+    if not m or not v:
+        return None
+    neg_p, verbo = (v.group(1), v.group(2)) if v.group(2) else (v.group(3), v.group(4))
+    if re.match(r"(tene|tien|sean|seri|supe|exce|haya|esta|resu[l]t|cump)", verbo):
+        return None   # verbos que no dicen QUÉ se cuenta ('que tenga el 5%', 'supere el 10%')
+    w = _verbo_en(m.group(1), verbo)
+    neg_p = bool(neg_p)
+    if not w and verbo.startswith("des") and len(verbo) > 6:
+        # «más del 20% DESaprueba … 62 lo aprobaron»: des- es la negación del mismo verbo
+        w, neg_p = _verbo_en(m.group(1), verbo[3:]), not neg_p
+    if not w:
+        w = next((x for x in re.finditer(r"()\b(des[a-z]{4,})", m.group(1)) if _raiz(x.group(2)[3:]) == _raiz(verbo)),
+                 None)   # «aprobar al menos el 80% … 15 DESaprobaron»
+        if w:
+            return w.group(2) if not neg_p else None
+    if not w:
+        return None
+    return w.group(2) if _hay(_NEG + r"|\bsin\b", w.group(1)) != neg_p else None
 
 
 # lo contado y lo pedido, como «malo» (fallas, defectos) o «bueno» (sin fallas, aprobadas): «98 de las unidades NO
@@ -2182,6 +2270,14 @@ def extraer_params_inciso(inc: Inciso, an: Analisis, previo: Dict):
             inc.razones.append(f"Los {an.datos['r']} casos contados son los {'buenos' if contada == 'buena' else 'malos'} "
                                f"y el parámetro habla de los {'malos' if contada == 'buena' else 'buenos'}: "
                                f"r = n - {an.datos['r']}.")
+        if not p.get("r_buenas") and an.datos.get("r") is not None and \
+                (inc.tipo != "ic" or not (_QUE_PIDE_PROP.search(norm) or _PIDE_PROP_NEGADA.search(norm))):
+            # «resolver al menos el 85% de los llamados … 31 NO se resolvieron»: el parámetro habla de los resueltos
+            verbo = complemento_parametro(planteo_norm, int(an.datos["r"]))
+            if verbo:
+                p["r_buenas"] = True
+                inc.razones.append(f"Los {an.datos['r']} casos contados son los del caso CONTRARIO al del parámetro "
+                                   f"(uno con 'no {verbo}' y el otro sin la negación): r = n - {an.datos['r']}.")
         var = variable_proporcion(planteo_norm, pedida or contada)
         if var:
             p["_variable_auto"] = var
@@ -2295,7 +2391,13 @@ def extraer_params_inciso(inc: Inciso, an: Analisis, previo: Dict):
                 inc.razones.append(f"El límite superior debe ser el {m.group(1)} del inferior → R' = {fmt(p['relacion'])}.")
             else:
                 m2 = [n for n in t.nums if n.pct and _hay(r"mayor", t.despues(n, 20))]
-                if m2:
+                # 'que la relación entre los límites del intervalo del desvío sea de 1,5': R' dado como número
+                m3 = [n for n in t.nums if not n.pct and 1 < n.valor < 20 and
+                      _hay(r"relacion" + _R + r"{0,60}(sea|de|=|igual a)( de)?\s*$", t.antes(n, 80))]
+                if m3 and not m2:
+                    p["relacion"] = m3[0].valor
+                    inc.razones.append(f"Relación entre límites pedida: R' = {fmt(p['relacion'])}.")
+                elif m2:
                     p["relacion"] = 1 + m2[0].fraccion
                     inc.razones.append(f"Límite superior {fmt(m2[0].valor)}% mayor que el inferior → R' = {fmt(p['relacion'])}.")
         if _hay(r"(probabilidad|valga|potencia)", norm):
@@ -2464,6 +2566,8 @@ def doble_condicion(an: Analisis, t: Texto) -> bool:
     """'si el tiempo promedio es inferior a 1,5 y su desvío es inferior a 0,09 se compra': son DOS ensayos
     (uno sobre μ y otro sobre σ) y la decisión exige rechazar las dos H0."""
     m = RE_DOBLE.search(t.norm)
+    if m and an.tema == "varianza" and not an.datos.get("datos") and "xbar" not in an.datos and "sigma0" in an.datos:
+        extraer_media(an, t)   # datos resumidos ('se obtuvo una media de 256,3 N con un desvío de 8,4 N'): μ₀ y x̄
     if not m or not an.datos.get("datos") and "xbar" not in an.datos:
         return False
     if an.tema == "media" and "sigma0" not in an.datos and "desvio" in an.datos and an.datos.get("datos"):
@@ -3335,8 +3439,8 @@ def analizar(planteo: str, incisos: Optional[IncisosIn] = None, tablas: Optional
         else:
             extraer_desvio(an, t)
             if an.tema == "media" and an.datos.get("sigma_conocido") is False and _hay(
-                    r"(desvio|desviacion)[a-z ]{0,20}(no se modificara|no se modifica|no cambia|no cambiara|se mantendra|"
-                    r"se mantiene|no variara)", t.norm):
+                    r"(desvio|desviacion)[^.;?]{0,30}(no se modificara|no se modifica|no cambia|no cambiara|se mantendra|"
+                    r"se mantiene|no variara|no depende de)", t.norm):   # 'un desvío de 4 ml que no depende de la calibración'
                 an.datos["sigma_conocido"] = True
                 for e in an.evidencias:
                     if e.clave == "desvio":
@@ -3344,6 +3448,7 @@ def analizar(planteo: str, incisos: Optional[IncisosIn] = None, tablas: Optional
             if an.tema == "media":
                 extraer_media(an, t, solo_mu0=diseno)
                 extraer_totales(an, t)
+                mu0_nominal(an, t)
                 extraer_costos(an.datos, an, t)
         if "n" not in an.datos and "N" in an.datos and not diseno:
             an.datos["n"] = int(an.datos.pop("N"))
@@ -3478,6 +3583,14 @@ def analizar(planteo: str, incisos: Optional[IncisosIn] = None, tablas: Optional
     if "alpha" not in an.datos and not any("alpha" in i.params for i in an.incisos) :
         an.datos["alpha"] = 0.05
         an.avisos.append("No se encontró el riesgo α ni la confianza: se asume α = 0,05 (revisalo).")
+    if an.datos.get("n") and "cosa_muestra" not in an.datos:
+        # «10 corridas», «20 ovillos», «36 paquetes»: lo que nombra el enunciado, para la RD (el profesor, 27/08: «se
+        # realiza una prueba de 10 corridas de igual recorrido…»); unidades de medida y plazos no son cosas
+        m = re.search(r"(?<![\d.,])" + str(int(an.datos["n"])) + r"\s+([A-Za-záéíóúñü]{3,}s)\b", an.planteo)
+        if m and not re.fullmatch(r"(minutos|segundos|horas|d[ií]as|semanas|meses|años|gramos|kilos|kilogramos|"
+                                  r"litros|metros|cent[ií]metros|mil[ií]metros|veces|pesos|d[oó]lares|puntos|grados|"
+                                  r"unidades|personas)", m.group(1).lower()):
+            an.datos["cosa_muestra"] = m.group(1).lower()
     if an.tema in TEMAS_VARIABLE and an.criterio in ("pesimista", "optimista") and not an.datos.get("control") \
             and "accion" not in an.datos:
         texto_acc = an.planteo + " " + " ".join(i.texto for i in an.incisos)
@@ -3490,6 +3603,17 @@ def analizar(planteo: str, incisos: Optional[IncisosIn] = None, tablas: Optional
             if que:
                 acc = f"{'rechazar' if que == 'el lote' else 'detener'} {que}"   # «por no cumplir…» sonaba forzado
         if acc:
+            # «detenerlo y revisarlo», «detenerla»: en la hoja el pronombre no tiene a quién referirse; va el sustantivo
+            # del enunciado («detener el proceso y revisarlo», como el profesor en III-11)
+            m = re.match(r"([a-záéíóú]+?[aei]r)(lo|la)\b(.*)$", acc)
+            if m:
+                cosas = (r"proceso|lote|equipo|torno|horno|sistema" if m.group(2) == "lo" else
+                         r"maquina|llenadora|partida|linea|produccion|envasadora|dosificadora")
+                c = re.search(r"\b(?:el|la)\s+(" + cosas + r")\b", norm_acc)
+                if c:
+                    art = "el" if m.group(2) == "lo" else "la"
+                    nombre = {"maquina": "máquina", "linea": "línea", "produccion": "producción"}.get(c.group(1), c.group(1))
+                    acc = f"{m.group(1)} {art} {nombre}{m.group(3)}"
             an.datos["accion"] = acc
             an.evidencias.append(Evidencia("accion", acc, "", f"lo que se hace al rechazar H0 (criterio {an.criterio})"))
     if (an.tema in TEMAS_VARIABLE or an.tema.startswith("chi")) and "variable" not in an.datos:

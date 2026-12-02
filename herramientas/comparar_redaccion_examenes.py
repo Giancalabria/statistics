@@ -1,7 +1,8 @@
 """Redacción completa (la IA reescribe todo) vs. redacción por partes (el solver escribe, la IA llena palabras),
 sobre los exámenes reales (datos/examenes_reales.json), que no se usaron para afinar ninguna de las dos.
 
-    python -X utf8 herramientas/comparar_redaccion_examenes.py            # las dos, todos los exámenes del 2° parcial
+    python -X utf8 herramientas/comparar_redaccion_examenes.py            # las dos, todos los exámenes (1er y 2° parcial)
+    python -X utf8 herramientas/comparar_redaccion_examenes.py --primer   # solo los problemas del 1er parcial (temas I a III)
     python -X utf8 herramientas/comparar_redaccion_examenes.py --solo T1 P2
     python -X utf8 herramientas/comparar_redaccion_examenes.py --solo-partes
 
@@ -23,7 +24,8 @@ from asistente.redactar import controlar, corregir, problemas, redactar  # noqa:
 from interprete.analizador import analizar  # noqa: E402
 from interprete.resolver import resolver  # noqa: E402
 
-PRIMER_PARCIAL = ("E1", "E2")
+# temas I a III (una población): los del 1er parcial y los de una población que tomaron el 2° parcial y el final
+PRIMER_PARCIAL = ("D1", "D2", "E1", "E2", "U2", "T2", "F2", "F3")
 
 
 def completa(an):
@@ -51,7 +53,9 @@ def main():
     solo = [a for a in args[args.index("--solo") + 1:] if not a.startswith("--")] if "--solo" in args else []
     modos = [("partes", por_partes)] if "--solo-partes" in args else [("completa", completa), ("partes", por_partes)]
     examenes = json.loads((RAIZ / "datos" / (sys.argv[sys.argv.index("--archivo") + 1] if "--archivo" in sys.argv else "examenes_reales.json")).read_text(encoding="utf-8"))
-    examenes = [e for e in examenes if (e["id"] in solo if solo else e["id"] not in PRIMER_PARCIAL)]
+    if "--primer" in args:
+        solo = solo or [e["id"] for e in examenes if e["id"] in PRIMER_PARCIAL]
+    examenes = [e for e in examenes if (e["id"] in solo if solo else True)]
     filas, detalle = [], []
     tot = {m: {"fallas": 0, "inventados": 0, "seg": 0.0} for m, _ in modos}
     for ex in examenes:

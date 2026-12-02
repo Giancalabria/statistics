@@ -44,9 +44,36 @@ Cada examen nuevo sirve además como **prueba a ciegas de la app** (se corre `py
 
 > Actualizar al final de cada sesión.
 
-**Última actualización:** 27/11/2026 — **preparación del recuperatorio del 1er parcial.**
+**Última actualización:** 01/12/2026 — **preparación del recuperatorio del 1er parcial (jueves 03/12).**
 
-### Recuperatorio del 1er parcial (desde el 27/11)
+### Recuperatorio del 1er parcial (desde el 27/11) — jueves 03/12/2026
+
+- **01/12: tanda 6 de ejercicios inventados de una población** (`datos/ejercicios_nuevos_6.json`, K1 a K10, 20 incisos: IC y ensayos de μ con Z y con t, diseño con α y β, β y potencia, σ², doble condición, p con complemento y cola izquierda, «cuántos más»).
+  - **A ciegas**: reglas 15/20 · consenso con IA 16/20, con 2 consensos equivocados (K6: «resolver al menos el 85%… 31 **no** se resolvieron»).
+  - **Después de corregir con reglas generales**: reglas 20/20 · consenso 20/20, sin equivocados. Guía 532/536, exámenes reales 43/46 (solo Q1, como siempre), tandas 1 a 5 completas y clase 56/56: sin cambios.
+  - Lo corregido está en `GUIA_CONTROL.md` §3.6: el complemento atado a un verbo; la doble condición con datos resumidos (la app la tomaba como 2 medias); el valor rotulado como μ₀; «asegura que» ⇒ pesimista; «no darle la razón» ⇒ β; la acción en futuro o en «¿corresponde / se puede…?»; las unidades N y ms; S² chico con sus cifras (0,000841 y no 0,0008).
+- **Redacción con IA en los temas I a III** (antes se medía solo el 2° parcial): `comparar_redaccion_examenes.py --primer`. D1, D2, E1, E2, U2, T2, F2, F3 y K1 a K10: 0 números inventados. Errores encontrados y corregidos:
+  - K9: la IA respondía «**No**, no se puede aceptar lo que asegura el proveedor, ya que se rechaza H0…» (4 de 4 veces). Ahora el «Sí/No» se controla aparte, con el enunciado, y se reintenta.
+  - E1 y D2: se descartaba la variable «peso de un cerdo» porque el enunciado dice «pesos», «cerdos».
+  - F2b: un β que nadie pidió aparecía en la hoja sin su cuenta (pasó a las notas).
+- **Sin IA**: `PASO_A_PASO_1ER_PARCIAL.md` (también en la sección Teoría de la app). Explica qué completar a mano en la app («Variable X en palabras» y «Acción si se rechaza H0»), tiene la plantilla del ensayo y del IC, y 10 casos con su hoja.
+- **Límite del evaluador**: el resumen de un inciso β muestra «β = … ; 1-β = …» y no dice cuál se pidió. Eso se controla en la conclusión.
+- **01/12: tanda 7** (`ejercicios_nuevos_7.json`, M1 a M10: cotas, r = 0, bilateral sobre un valor nominal, la media como total, la varianza como dato, n para p, diseño con +10%, plan de aceptación).
+  - A ciegas: reglas 2/12 · consenso 7/12 con 3 equivocados. Uno era de mi referencia: n = Z²·p̂·q̂/e² **+ 1** es convención de la cátedra y la app tenía razón.
+  - Después de corregir: reglas 12/12 · consenso 11/12 con 0 equivocados · redacción con IA: 0 fallas y 0 números inventados. Detalle en `GUIA_CONTROL.md` §3.6.
+- **01/12: ejercicios de I a III resueltos por el profesor en clase** (I-1, I-7, I-8, I-10, I-26, I-33, II-6, II-8, II-12, III-3, III-11, III-16, III-19).
+  - Rehice cada cuenta con scipy desde el enunciado de la guía: coinciden con los informes, salvo el e de I-7 (el informe decía 8,8135 y es **8,8146**; corregido en el informe y en el banco).
+  - III-16c, que no se resolvió en clase: con la exacta, n = 3660 y r_c = 486; con la normal, n = 3604.
+  - El planteo de la app (H0/H1, criterio, α y β en palabras, crítico, RD) coincide con el del profesor en los 13.
+  - Diferencias de redacción: I-8 decía «rechazar **una** partida» (corregido a «la partida»); en III-19 la conclusión sin IA no dice «la denuncia tiene fundamento estadístico»; en III-16b la app usa el plan exacto y el profesor usó el de la normal.
+  - **Contra las grabaciones** (transcripciones del 27/08 al 01/10, NotebookLM). Lo que se cambió en la hoja para que se parezca a lo que dicta el profesor:
+    - **Decisión con la comparación**, como él la dicta: «Como x̄ = 10,362 **no es mayor** que x̄c = 10,37 minutos, no rechazo la hipótesis nula» (03/09). Antes la app escribía «→ no cae en la zona de rechazo».
+    - **RD con lo que se mide**: «se realiza una prueba de 10 **corridas**…» (27/08). La app decía «n = 10 unidades».
+    - **La conclusión repite lo que se preguntó**: «Puedo asegurar que **la denuncia tiene fundamento estadístico**» (01/10, III-19). Se aplica cuando el inciso pregunta «¿se considera / se puede afirmar / existe alguna razón para creer que X?».
+    - **La acción sin pronombres**: «detener **el proceso** y revisarlo», «detener **la llenadora**», «rechazar **la** partida».
+    - **CR antes de la RD en los diseños**: «r ≥ 106», «S > Sc = 6,1147».
+  - Sobre III-16 el profesor dijo (24/09): «si ustedes lo calcularon en forma exacta, se usan los valores exactos». El plan exacto de la app vale, siempre que b) use el mismo plan que a).
+  - Redacción con IA contra el pizarrón (`comparar_redaccion_clase.py --partes --solo …`): 96 de 111 números del pizarrón y 51 de 53 pasos. Los números que faltan son de las alternativas (normal o Poisson) que la app deja en «Para controlar».
 
 - **Qué pasó en el 2° parcial, problema 2 (proporción, una población).** La app tomó r = 98 (las unidades **sin** fallas) como si fueran las defectuosas: con r_c = 9 «rechazaba» y la conclusión salió al revés (2a Bien −, «mal la conclusión»), y el IC estimó el porcentaje de **no** defectuosas (2b R). Corregido: la app ve que lo contado (sin fallas) es lo contrario de lo que habla el parámetro (porcentaje de fallas) y usa r = 105 − 98 = 7, con el paso escrito. Resolución correcta:
   - **2a**: criterio optimista (control de una especificación), H0: p ≤ 0,05 vs H1: p > 0,05, α = 0,10. G_b(8 | 105; 0,05) = 0,1555 > 0,10 y G_b(9) = 0,0803 ≤ 0,10 ⇒ r_c = 9. RD: si en 105 unidades hay 9 o más con fallas, se detiene el proceso. r = 7 < 9 ⇒ **no se rechaza H0**: no hay evidencia suficiente para afirmar que el porcentaje de fallas supere el 5%; se sigue considerando que el proceso cumple (no queda probado que cumpla).

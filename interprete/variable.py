@@ -26,7 +26,7 @@ UNIDADES = (r"kg|kilos?|kilogramos?|g|gr|grs|gramos?|mg|miligramos?|toneladas?|t
             r"\$|pesos|d[oó]lares|u\$s|us\$|euros?|"
             r"kwh|kw|watts?|w|voltios?|volts?|v|amperes?|ohms?|mpa|kpa|psi|bar|"
             r"°c|grados|calor[ií]as|kcal|ppm|mg/l|km/h|m/s|rpm|"
-            r"puntos?|unidades|piezas|libras?|onzas?|pulgadas?")
+            r"puntos?|unidades|piezas|libras?|onzas?|pulgadas?|milisegundos?|ms|newtons?|n")
 _RE_UNIDAD = re.compile(r"^\s*((?:" + UNIDADES + r")(?:\s*(?:por|/)\s*(?:hora|h|d[ií]a|mes|semana|minuto|min|kg|litro|unidad|año|km|m2|m²|hect[aá]rea|ha)s?)?)(?![a-záéíóúñ])", re.I)
 CLAVES_NUM = ("xbar", "mu0", "desvio", "sigma0", "mu1", "e", "xbar1", "xbar2", "s1", "s2")
 
@@ -59,7 +59,7 @@ def detectar_unidad(texto: str, datos: Dict) -> Optional[str]:
                 u = _RE_UNIDAD.match(texto[m.end():m.end() + 30])
                 if u:
                     unidad = u.group(1)
-                    if unidad.lower() in ("s", "l", "v", "w", "m", "g") and not re.match(r"^\s*" + re.escape(unidad) +
+                    if unidad.lower() in ("s", "l", "v", "w", "m", "g", "n") and not re.match(r"^\s*" + re.escape(unidad) +
                                                                                        r"\s*[\s.,;:)]", texto[m.end():m.end() + 6]):
                         continue   # una letra suelta solo si está aislada ('25 m.' sí; '25 muestras' no)
                     return unidad
@@ -187,7 +187,7 @@ VERBOS = (r"modificar|cambiar|comprar|adquirir|lanzar|implementar|incorporar|ree
           r"adoptar|instalar|introducir|iniciar|efectuar|realizar|hacer|utilizar|usar|aplicar|habilitar|autorizar|"
           r"construir|abrir|fabricar|comercializar|ampliar|agregar|incluir|sustituir|renovar|ejecutar|emprender|"
           r"aumentar|cambiarse|pasarse|mudarse|otorgar|recomendar|certificar|homologar|denunciar|sancionar|multar|"
-          r"reacondicionar|readecuar|remodelar|actualizar|tercerizar|automatizar|capacitar|exportar|importar")
+          r"reacondicionar|readecuar|remodelar|actualizar|tercerizar|automatizar|capacitar|exportar|importar|destinar")
 # criterio optimista (control): rechazar H0 = detener / rechazar el lote / intervenir
 VERBOS_CONTROL = (r"detener(?:lo|la)?|parar(?:lo|la)?|revisar(?:lo|la)?|rechazar(?:lo|la)?|devolver(?:lo|la)?|"
                   r"ajustar(?:lo|la)?|intervenir(?:lo|la)?|calibrar(?:lo|la)?|reparar(?:lo|la)?|suspender(?:lo|la)?|"
@@ -195,7 +195,7 @@ VERBOS_CONTROL = (r"detener(?:lo|la)?|parar(?:lo|la)?|revisar(?:lo|la)?|rechazar
 
 
 def _re_para(verbos: str):
-    return re.compile(r"\b(?:de|para|si conviene|conviene|decidir|decide|deber[ií]a)\s+(" + verbos + r")\b"
+    return re.compile(r"\b(?:de|para|si conviene|conviene|decidir|decide|deber[ií]a|corresponde|corresponder[ií]a|debe|deben|se puede|puede|pueden|hay que|habr[ií]a que|habr[aá] que|se debe)\s+(" + verbos + r")\b"
                       r"((?:\s+[\wáéíóúñü%]+){0,6})", re.I)
 
 
@@ -229,8 +229,20 @@ def detectar_accion(texto: str, criterio: Optional[str] = "pesimista") -> Option
         while len(palabras) > 1 and palabras[-1].lower() in _COLGANTES:
             palabras.pop()
         frase = " ".join(palabras)
+        # 'la probabilidad de rechazar UNA partida que cumple' → la acción es sobre ESTA partida: «rechazar la partida»
+        frase = re.sub(r"^(\S+) una\b", r"\1 la", re.sub(r"^(\S+) un\b", r"\1 el", frase))
         if len(palabras) >= 2 or (criterio == "optimista" and frase):
             return frase.lower() if not frase[:2].isupper() else frase
+    # «solo cambiará de proveedor si se demuestra…», «únicamente lanzará la línea si…»: el futuro pasa a infinitivo
+    m = re.search(r"\b(?:s[oó]lo|solamente|[uú]nicamente)\s+(?:se\s+)?([a-záéíóúñ]+?)(ar|er|ir)[aá]n?\b"
+                  r"((?:\s+[\wáéíóúñü%]+){0,6})", texto, re.I)
+    if m and re.fullmatch(f"(?:{VERBOS_CONTROL if criterio == 'optimista' else VERBOS})", m.group(1) + m.group(2)):
+        frase = _CORTE.sub("", m.group(1) + m.group(2) + m.group(3)).strip(" ,.;:")
+        palabras = frase.split()
+        while len(palabras) > 1 and palabras[-1].lower() in _COLGANTES:
+            palabras.pop()
+        if len(palabras) >= 2:
+            return " ".join(palabras).lower()
     return None
 
 
@@ -265,7 +277,7 @@ def _delta_palabras(a: str, b: str, op: str, v: str, u: str, var: str = "") -> s
     """'δ = μ(A) - μ(B) > 2' → 'la media de A supera a la de B en más de 2 quintales'. Con la variable dicha: 'la media
     de incrustaciones con Procedimiento B es mayor que con Procedimiento A' (en términos del problema)."""
     con_u = f" {u}" if u else ""
-    if var and not re.match(r"(con|sin|de|del|en|para)", a, re.I):
+    if var and not re.match(r"(con|sin|de|del|en|para)\b", a, re.I):
         if abs(_a_float(v)) < 1e-12:
             return f"la media de {var} con {a} es {'mayor' if op == '>' else 'menor'} que con {b}"
         return f"la media de {var} con {a} supera a la de {b} en {'más' if op == '>' else 'menos'} de {v}{con_u}"
