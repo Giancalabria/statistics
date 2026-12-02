@@ -57,12 +57,12 @@ fi
 # --- Las dos copias ---
 STREAMLIT=("$PY" -m streamlit run app.py --server.headless "${SIN_NAVEGADOR:-false}")
 
-# En la Mac, que no se suspenda mientras corren (caffeinate); en Windows no existe y se omite.
-ANTES=()
-command -v caffeinate > /dev/null && ANTES=(caffeinate -dims)
+# En la Mac, que no se suspenda mientras corre este script (caffeinate se corta solo cuando el script termina);
+# en Windows no existe y se omite. Va aparte y no envolviendo a streamlit, así Ctrl+C cierra de verdad las dos copias.
+command -v caffeinate > /dev/null && caffeinate -dims -w $$ &
 
 echo "🚀 Copia completa (con IA):         http://localhost:$PUERTO_IA"
-"${ANTES[@]}" "${STREAMLIT[@]}" --server.port "$PUERTO_IA" &
+"${STREAMLIT[@]}" --server.port "$PUERTO_IA" &
 PID_IA=$!
 
 echo "🧮 Copia solo calculadoras (sin IA): http://localhost:$PUERTO_CALC"
