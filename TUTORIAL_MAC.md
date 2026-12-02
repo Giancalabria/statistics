@@ -30,6 +30,9 @@ Dos copias a la vez: `./levantar2.sh` abre la completa (con IA, <http://localhos
 calculadoras por tema, la guía y la teoría** (sin IA y sin interpretar enunciados, <http://localhost:8502>). También
 anda en Windows con Git Bash. `Ctrl+C` cierra las dos.
 
+Solo la de calculadoras: `./levantar3.sh` (sin IA y sin interpretar enunciados, no toca Ollama, <http://localhost:8501>;
+otro puerto: `PUERTO=8502 ./levantar3.sh`).
+
 A mano (lo mismo, paso por paso):
 
 ```bash

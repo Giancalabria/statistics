@@ -22,7 +22,10 @@ export PYTHONUTF8=1
 
 ia_responde() { curl -s -m 2 http://localhost:11434/api/tags > /dev/null; }
 
-if [[ "$1" != "--sin-ia" ]]; then
+SIN_IA=false
+if [[ "$1" == "--sin-ia" ]]; then SIN_IA=true; shift; fi   # lo que sigue va a streamlit (p. ej. --server.port 8502)
+
+if [[ "$SIN_IA" != true ]]; then
   if ! command -v ollama > /dev/null; then
     echo "⚠️  Ollama no está instalado: la app anda igual, pero sin IA (en la Mac: brew install ollama)."
   else
@@ -54,7 +57,7 @@ fi
 echo "🚀 Abriendo la app en el navegador (Ctrl+C para cerrarla)…"
 # En la Mac, que no se suspenda mientras corre la app; en Windows caffeinate no existe y se omite.
 if command -v caffeinate > /dev/null; then
-  exec caffeinate -dims "$PY" -m streamlit run app.py
+  exec caffeinate -dims "$PY" -m streamlit run app.py "$@"
 else
-  exec "$PY" -m streamlit run app.py
+  exec "$PY" -m streamlit run app.py "$@"
 fi
