@@ -10,6 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
+import modo
 from interprete.buscador import _tokens, _vector
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -69,7 +70,7 @@ def _indice():
         ruta = RAIZ / archivo
         if not ruta.exists():
             continue
-        for titulo, cuerpo in _partir(ruta.read_text(encoding="utf-8"), nivel):
+        for titulo, cuerpo in _partir(modo.filtrar(ruta.read_text(encoding="utf-8")), nivel):
             frags.append(Fragmento(nombre, titulo, cuerpo))
             pesos.append(peso)
     docs = [Counter(_tokens(f.titulo + " " + f.titulo + " " + f.texto)) for f in frags]
@@ -122,7 +123,7 @@ def reglas_profesor(tema: str = "") -> str:
     ruta = RAIZ / FUENTES["profesor"][0]
     if not ruta.exists():
         return ""
-    texto = ruta.read_text(encoding="utf-8")
+    texto = modo.filtrar(ruta.read_text(encoding="utf-8"))
     if not tema:
         return texto
     secciones = re.split(r"(?m)^(?=## )", texto)
@@ -135,7 +136,7 @@ def reglas_profesor(tema: str = "") -> str:
 def convenciones() -> str:
     """Las convenciones de la cátedra completas (son cortas y siempre aplican)."""
     ruta = RAIZ / FUENTES["convenciones"][0]
-    return ruta.read_text(encoding="utf-8") if ruta.exists() else ""
+    return modo.filtrar(ruta.read_text(encoding="utf-8")) if ruta.exists() else ""
 
 
 def resumen_fuentes() -> Dict[str, int]:

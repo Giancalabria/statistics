@@ -12,6 +12,7 @@ from typing import List, Optional, Tuple
 
 import streamlit as st
 
+import modo
 from interprete.texto import normalizar
 
 RAIZ = Path(__file__).resolve().parent
@@ -24,15 +25,18 @@ class Documento:
     icono: str
     descripcion: str
     desde: Optional[str] = None    # título desde el que empieza lo útil (se saltea el encabezado)
+    solo_completa: bool = False    # trata de la IA o del intérprete: no va en la copia de calculadoras (modo.py)
 
 
 DOCUMENTOS = (
     Documento("estudio/EXAMEN.md", "Todo para el examen", "🎯",
               "Un solo archivo para el examen: tarjeta rápida, control de la app, redacción, cada tema, Excel y letras."),
     Documento("estudio/PASO_A_PASO_1ER_PARCIAL.md", "Paso a paso 1er parcial (sin IA)", "🪜",
-              "Temas I a III: cómo reconocer cada caso, qué completar en la app sin IA y la hoja de cada uno."),
+              "Temas I a III: cómo reconocer cada caso, qué completar en la app sin IA y la hoja de cada uno.",
+              solo_completa=True),
     Documento("estudio/GUIA_CONTROL.md", "Control del planteo", "✅",
-              "Qué controlar de la app en cada inciso, cómo se reconoce cada tema y las fallas reales de la app."),
+              "Qué controlar de la app en cada inciso, cómo se reconoce cada tema y las fallas reales de la app.",
+              solo_completa=True),
     Documento("estudio/REGLAS_PROFESOR.md", "Reglas del profesor", "📏",
               "Lo que Dopazo exige y penaliza, por tema (sale de las grabaciones de clase)."),
     Documento("estudio/TEORIA.md", "Teoría del 2° parcial", "💡",
@@ -48,7 +52,8 @@ DOCUMENTOS = (
               "Criterios de redacción y los ejercicios que el profesor resolvió en clase, escritos como él los pide.",
               desde="## 1."),
     Documento("CONVENCIONES_CATEDRA.md", "Convenciones de la cátedra", "📌",
-              "Redondeos y convenciones que aplica la app, y las diferencias conocidas con la guía."),
+              "Redondeos y convenciones que aplica la app, y las diferencias conocidas con la guía.",
+              solo_completa=True),
     Documento("Resolucion Problemas - Sistema Productivo y Faena de Conejos.md", "Problemas de examen resueltos",
               "📝", "Dos problemas de examen resueltos completos con todos los pasos (temas I y II)."),
 )
@@ -114,7 +119,7 @@ def mostrar(doc: Documento) -> None:
     if not ruta.exists():
         st.error(f"Falta `{doc.archivo}`.")
         return
-    texto = _limpiar(ruta.read_text(encoding="utf-8"))
+    texto = modo.filtrar(_limpiar(ruta.read_text(encoding="utf-8")))
     if doc.desde and doc.desde in texto:
         texto = texto[texto.index(doc.desde):]
     intro, partes = secciones(texto)
@@ -142,6 +147,8 @@ def paginas() -> dict:
     """{url: st.Page} de la sección Teoría, para app.py."""
     salida = {}
     for doc in DOCUMENTOS:
+        if doc.solo_completa and modo.SOLO_CALCULADORAS:
+            continue
         url = "teoria_" + re.sub(r"\W+", "_", normalizar(doc.titulo)).strip("_")
         salida[url] = st.Page(lambda d=doc: mostrar(d), title=doc.titulo, icon=doc.icono, url_path=url)
     return salida

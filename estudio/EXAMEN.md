@@ -1,9 +1,12 @@
 # Todo para el examen (recuperatorio del 1er parcial; sirve también para el final)
 
+<!-- ia -->
 Un solo archivo para tener abierto en el examen. Junta lo que sirve de `GUIA_CONTROL.md` (control de la app), `REGLAS_PROFESOR.md` y `ESTILO_CATEDRA.md` (cómo se escribe), `TEORIA.md` (letras) y `EJERCICIOS_EXPLICADOS.md` (Excel). Esos archivos siguen como estaban.
+<!-- /ia -->
 
 **Tarjeta rápida**: lo de esta caja se mira en cada problema. El detalle está en las secciones de abajo.
 
+<!-- ia -->
 **Por cada problema**
 1. Pegar el enunciado, ✂️ Separar incisos, 📋 tabla si hay, 🗳️ Interpretar (o ⚡ Solo reglas).
 2. **Mientras espera, escribir mi planteo a ciegas**: tema, parámetro, p₀ o δ₀, α (y β), H0/H1 y cola.
@@ -11,6 +14,7 @@ Un solo archivo para tener abierto en el examen. Junta lo que sirve de `GUIA_CON
 4. Corregir en la app y 🧮 Recalcular. Escribir copiando **solo lo de «📝 Para la hoja»** del panel «Resolución» (nunca del chat). En los temas I a III cada inciso trae, plegado, **«🔎 Para controlar (no copiar)»**: por qué ese criterio, de dónde sale r, el α*, los planes alternativos y las reglas. Eso se lee para controlar y **no se copia**.
 
 **Alarmas de la app**: ⚠️ sin consenso · ⚠️ las 2 IA contra las reglas · ☝️ una sola lectura · «faltan datos» o un tema raro ⇒ no confiar en lo que eligió. **✅ consenso tampoco garantiza nada.**
+<!-- /ia -->
 
 **Los 5 controles**
 1. **Tema** de **cada** inciso (un inciso puede ser de otro tema).
@@ -30,18 +34,20 @@ Un solo archivo para tener abierto en el examen. Junta lo que sirve de `GUIA_CON
 
 ## 0. Recuperatorio del 1er parcial: una población (μ, σ², p)
 
+<!-- ia -->
 **Sin IA (⚡ Solo reglas)**: completar a mano «Variable X en palabras» y «Acción si se rechaza H0» y recalcular. Si la acción no está en el enunciado, la frase final («se considera que cumple…», «se puede aceptar lo que asegura…») la escribe uno. Cada caso resuelto con su hoja: `PASO_A_PASO_1ER_PARCIAL.md`.
+<!-- /ia -->
 
-**Trampas nuevas (ejercicios inventados del 01/12)**: «resolver al menos el 85%… 31 **no** se resolvieron» ⇒ r = n − 31; dos medias y dos desvíos con «media mayor a … y desvío menor a …» es **una** muestra con doble condición, no dos grupos; «el proveedor **asegura** que…» va en H1 (pesimista); «probabilidad de **no** darle la razón» es β. Tanda 7: «**ninguna** presentó…» ⇒ r = 0 y la cota va con α entero (60 sin fisuras, 95% ⇒ p ≤ 0,0487); «desaprueba» contra «aprobaron» ⇒ complemento; si la app dice χ² de contingencia o 2 medias sin tabla ni dos grupos, está mal. **Si las 2 IA están contra las reglas, mandan las reglas.**
+**Trampas nuevas (ejercicios inventados del 01/12)**: «resolver al menos el 85%… 31 **no** se resolvieron» ⇒ r = n − 31; dos medias y dos desvíos con «media mayor a … y desvío menor a …» es **una** muestra con doble condición, no dos grupos; «el proveedor **asegura** que…» va en H1 (pesimista); «probabilidad de **no** darle la razón» es β. Tanda 7: «**ninguna** presentó…» ⇒ r = 0 y la cota va con α entero (60 sin fisuras, 95% ⇒ p ≤ 0,0487); «desaprueba» contra «aprobaron» ⇒ complemento<!-- ia -->; si la app dice χ² de contingencia o 2 medias sin tabla ni dos grupos, está mal<!-- /ia -->.<!-- ia --> **Si las 2 IA están contra las reglas, mandan las reglas.**<!-- /ia -->
 
 **Plan de p con dos n (exacto y normal)**: el inciso de β o potencia va con **el plan que se escribió en a)**. III-16: con el exacto (1675; 233), 1 − β = 0,5527; el profesor usó en clase el de la normal (1637; 229), con 1 − β = 0,5159.
 
 **Qué toma**: IC de μ (σ conocido / desconocido), de σ y σ², de p; ensayos de μ, σ², p; diseño (n con α y β, x̄c, CR y RD); β / potencia en un valor; n para reducir el error un %; «cuántos más».
 
 **Controlar de la app (lo que falló en exámenes reales)**
-- **¿Qué cuenta r?** «98 de las unidades **no** tienen fallas» y la especificación habla de las fallas ⇒ r = n − 98 = 7. La app lo escribe en «Datos: r = n − 98 = 105 − 98 = 7 unidades con fallas (de las 105, 98 no tienen fallas)»; cómo lo dedujo está en «Para controlar». Si no aparece y lo contado es el complemento, corregir r a mano (2° parcial 19/11, 2a y 2b).
+- **¿Qué cuenta r?** «98 de las unidades **no** tienen fallas» y la especificación habla de las fallas ⇒ r = n − 98 = 7.<!-- ia --> La app lo escribe en «Datos: r = n − 98 = 105 − 98 = 7 unidades con fallas (de las 105, 98 no tienen fallas)»; cómo lo dedujo está en «Para controlar». Si no aparece y lo contado es el complemento, corregir r a mano<!-- /ia --> (2° parcial 19/11, 2a y 2b).
 - **Doble condición (media Y desvío) para tomar una decisión** («si pesa en promedio más de 45 kg y el desvío es menor a 6,5 kg, se usa para primera»): lo que habilita la decisión va en H1 ⇒ **criterio pesimista**, H0(μ): μ ≤ 45 y H0(σ): σ ≥ 6,5. Aunque diga «control del lote». La decisión exige rechazar **las dos**. (1er parcial 29/04/25, 2a: «M», el profesor marcó «P».) Si las dos son **especificaciones** («máximo de 1,5 y desvío máximo de 0,015», II-13), es optimista: H0 = cumple, y basta rechazar una para decir que no cumple.
-- **α de un «cuántos más»**: es la confianza del IC que se quiere achicar (la app la hereda del inciso anterior).
+- **α de un «cuántos más»**: es la confianza del IC que se quiere achicar <!-- ia --> (la app la hereda del inciso anterior)<!-- /ia -->.
 
 **Diseño con α y β (μ con σ conocido)**
 1. Variable en palabras con unidad. Criterio y H0 justificada («nuevo dispositivo ⇒ pesimista: H0: μ ≤ 4,2»).
@@ -69,6 +75,7 @@ Un solo archivo para tener abierto en el examen. Junta lo que sirve de `GUIA_CON
 
 ---
 
+<!-- ia -->
 ## 1. Control del planteo de la app
 
 Las **cuentas** del solver son confiables. Lo que falla es cómo **lee** el enunciado: eso es lo que se controla.
@@ -109,6 +116,8 @@ Al elegir otra lectura, la resolución se recalcula sola.
 - **La justificación de H0** que escribe la app puede ser genérica: reescribirla siempre con el enunciado.
 
 ---
+
+<!-- /ia -->
 
 ## 2. Cómo se escribe la resolución
 

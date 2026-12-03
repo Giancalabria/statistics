@@ -6,6 +6,8 @@ from pathlib import Path
 
 import streamlit as st
 
+import modo
+
 GUIA = Path(__file__).resolve().parent.parent / "tutorial_guia_app_estadistica.md"
 
 # Etiquetas cortas para las pestañas (se busca por prefijo del título de nivel 1).
@@ -57,14 +59,14 @@ def render_seccion(cuerpo: str):
             st.markdown(texto.strip(), unsafe_allow_html=True)
 
 
-st.title("Solver de Estadística Aplicada")
+st.title("Calculadoras de Estadística Aplicada" if modo.SOLO_CALCULADORAS else "Solver de Estadística Aplicada")
 st.write(
     "Elegí un módulo en la barra lateral izquierda. Cada módulo pregunta lo que sabés "
     "del problema (no la fórmula a usar) y arma el camino correcto siguiendo el árbol "
     "de decisión de `esquema_teorico_examen_estadistica.md`."
 )
 
-st.markdown(
+st.markdown(modo.filtrar(
     """
 - **Intervalos de Confianza**: media, varianza/desvío, proporción — IC y tamaño de muestra.
 - **Ensayo de Hipótesis (1 población)**: media (Z y t), varianza (χ²), proporción (binomial exacto) — decisión, β/potencia y n para potencia fijada.
@@ -74,13 +76,15 @@ st.markdown(
 - **Regresión**: recta, validación, intervalos (β1, ρ, pronóstico promedio / individual), modelos linealizables,
   modelo lineal general y selección de modelos (DET, Cp, R² ajustado, PRESS).
 - **Guía resuelta**: los 142 ejercicios de la guía resueltos paso a paso, con la respuesta de la guía al lado.
+<!-- ia -->
 - **Interpretar un enunciado** (la página principal): pegás el problema tal cual; las reglas y dos lecturas de la
   IA local lo interpretan, se vota cada inciso y el solver calcula. Controlás el planteo, corregís lo que haga falta
   y recalculás.
 - **Asistente IA (opcional, sin internet)**: un chat. Si pegás un enunciado lo resuelve igual que *Interpretar*; si
   preguntás algo, responde con los apuntes. Los números los calcula siempre el solver (ver `ASISTENTE_IA.md`).
+<!-- /ia -->
 """
-)
+))
 
 st.divider()
 st.header("📚 Manual y tutorial de resolución paso a paso")
@@ -88,7 +92,7 @@ st.header("📚 Manual y tutorial de resolución paso a paso")
 if not GUIA.exists():
     st.error(f"No se encontró la guía en `{GUIA.name}`.")
 else:
-    secciones = cargar_secciones(GUIA.read_text(encoding="utf-8"))
+    secciones = cargar_secciones(modo.filtrar(GUIA.read_text(encoding="utf-8")))
     tabs = st.tabs([etiqueta(titulo) for titulo, _ in secciones])
     for tab, (titulo, cuerpo) in zip(tabs, secciones):
         with tab:

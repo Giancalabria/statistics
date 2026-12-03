@@ -245,7 +245,7 @@ probabilidad (entre 0 y 1), con una frase que la interprete. β no es 1 − α.
 1. **Variable**: X: peso de un ovillo, en gramos (g). Datos: n = 20 ⇒ ν = 19; S = 15 g.
 2. **Intervalo del 95 %**: χ²(0,975; 19) = 32,8523 y χ²(0,025; 19) = 8,9065;
    A' = √(19·15²/32,8523) = **11,40 g**; B' = √(19·15²/8,9065) = **21,91 g**. P(11,40 g ≤ σ ≤ 21,91 g) = 0,95.
-3. **Tamaño de muestra** (García, estimación): R' = 1,5 ⇒ R = R'² = 2,25 (no R'); a y ν con los pasos del solver ⇒
+3. **Tamaño de muestra** (García, estimación): R' = 1,5 ⇒ R = R'² = 2,25 (no R'); a y ν<!-- ia --> con los pasos del solver<!-- /ia --> ⇒
    **n = 49 ovillos** (ν = 48).
 
 ## 6. Tema III · Ensayos sobre p

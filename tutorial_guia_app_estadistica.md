@@ -58,8 +58,10 @@ Traducí el enunciado a un modelo matemático **único** antes de tocar la calcu
 cátedra es la **consistencia**: al aumentar n, el estimador converge (estocásticamente) al parámetro — Ley de
 los Grandes Números. Confundir parámetro con estimador lleva a elegir mal el modelo.
 
+<!-- ia -->
 💡 **En la app**: la página *Interpretar un enunciado* hace este diagnóstico por vos (tema, datos, σ conocido o
 no, N) y te muestra de qué frase salió cada dato. Revisalo siempre antes de calcular.
+<!-- /ia -->
 
 ---
 
@@ -94,8 +96,10 @@ invierte todo el planteo (en un diseño se intercambian μ₀↔μ₁ y α↔β)
 6. **Cálculos**: se obtiene el valor observado del estadístico y se ve si cae en la zona de rechazo.
 7. **Conclusión formal**: la decisión, dicha con firmeza y en el contexto del problema.
 
+<!-- ia -->
 💡 **En la app**: al calcular un ensayo en *Interpretar un enunciado*, la resolución sale numerada con estos
 7 pasos, incluida la RD en lenguaje llano y la conclusión formal.
+<!-- /ia -->
 
 ---
 

@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterator, List, Optional, Sequence, Tuple
 
+import modo
 from interprete.buscador import TEMA_A_GUIA
 from interprete.modelo import TEMAS, TIPOS, Analisis
 from interprete.resolver import Resultado
@@ -72,7 +73,7 @@ _RE_TIPOS = re.compile(r"<!--\s*tipos:\s*([\w ]+?)\s*-->")
 
 def estilo() -> str:
     try:
-        return ESTILO.read_text(encoding="utf-8")
+        return modo.filtrar(ESTILO.read_text(encoding="utf-8"))
     except OSError:
         return ""
 

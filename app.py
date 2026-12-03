@@ -3,19 +3,17 @@
 Corre en cada interacción, sea cual sea la página, así que acá se activa que los widgets conserven lo cargado al
 cambiar de página y el aviso de las consultas a la IA que siguen corriendo en otra.
 
-Con `APP_MODO=calculadoras` (lo usa `levantar2.sh` para la segunda copia) la app queda sin IA y sin el solver que
-interpreta enunciados: solo las calculadoras por tema, la guía resuelta y la teoría.
+Con `APP_MODO=calculadoras` (lo usan `levantar2.sh` para la segunda copia y `levantar3.sh`) la app queda sin IA y sin el
+solver que interpreta enunciados: solo las calculadoras por tema, la guía resuelta y la teoría, sin nada que hable de
+la IA ni del intérprete (ver `modo.py`).
 """
-
-import os
 
 import streamlit as st
 
 import persistencia
 import teoria
 from asistente.ui import aviso_tareas
-
-SOLO_CALCULADORAS = os.environ.get("APP_MODO", "").strip().lower() == "calculadoras"
+from modo import SOLO_CALCULADORAS
 
 st.set_page_config(page_title="Calculadoras de Estadística Aplicada" if SOLO_CALCULADORAS
                    else "Solver de Estadística Aplicada", layout="wide")
@@ -51,8 +49,6 @@ navegacion = {nombre: [paginas[r] for r in seccion] for nombre, seccion in SECCI
 navegacion["Teoría"] = list(teoria.paginas().values())
 paginas.update({p.url_path: p for p in navegacion["Teoría"]})
 actual = st.navigation(navegacion)
-if SOLO_CALCULADORAS:
-    st.sidebar.caption("🧮 Versión sin IA y sin interpretar enunciados (solo calculadoras).")
-else:
+if not SOLO_CALCULADORAS:
     aviso_tareas(next(ruta for ruta, p in paginas.items() if p.url_path == actual.url_path))
 actual.run()
