@@ -43,6 +43,8 @@ DOCUMENTOS = (
               "Qué representa cada letra, la lógica del ensayo y los temas III a VII, con preguntas de control."),
     Documento("estudio/EJERCICIOS_EXPLICADOS.md", "Ejercicios explicados", "🧭",
               "Un ejercicio por tema (III a VII) paso a paso: qué se hace, por qué y de dónde sale cada número."),
+    Documento("estudio/REGRESION_EXPLICADA.md", "Regresión explicada", "📈",
+              "Simple y múltiple paso a paso, qué significa cada cosa, con VII-13 y VIII-6 como los resolvió el profesor."),
     Documento("esquema_teorico_examen_estadistica.md", "Fórmulas y esquema teórico", "📐",
               "Fórmulas, distribuciones y casos de cada tema (intervalos, ensayos, dos poblaciones, χ², regresión)."),
     Documento("Guía Definitiva de Planteo y Redacción para Exámenes de Estadística Aplicada.md",

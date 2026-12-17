@@ -76,7 +76,7 @@ Un solo archivo para tener abierto en el examen. Junta lo que sirve de `GUIA_CON
 
 **IC de μ y n**: A = x̄ − e y B = x̄ + e escritos con la cuenta; t(1 − α/2; ν) con su valor. «Reducir el error un 15%» ⇒ e' = 0,85·e; con t se itera mostrando cada vuelta (n = 40 → ν = 39 → t(0,995; 39) = … → n = …) hasta que el n que sale es el que entra; «cuántos más» = n − n actual.
 
-**IC de σ**: χ²(α/2; ν) y χ²(1 − α/2; ν) con su valor; A = ν·S²/χ²(1−α/2), B = ν·S²/χ²(α/2); A' = √A, B' = √B; relación R' = B'/A' (para n, R = R'², Ecuación de García).
+**IC de σ**: χ²(α/2; ν) y χ²(1 − α/2; ν) con su valor; A = ν·S²/χ²(1−α/2), B = ν·S²/χ²(α/2); A' = √A, B' = √B; relación R' = B'/A' (para n: R' buscada = (1 − reducción)·R' actual, R = R'², Ecuación de García con Z(1 − α/2), ∛R, a y ν escritos con 4 decimales; ν al entero superior, n = ν + 1, «cuántas más» con lo que nombra el inciso).
 
 ---
 

@@ -46,9 +46,23 @@ Cada examen nuevo sirve además como **prueba a ciegas de la app** (se corre `py
 
 > Actualizar al final de cada sesión.
 
-**Última actualización:** 15/12/2026 — **preparación del final.**
+**Última actualización:** 17/12/2026 — **preparación del final.**
 
 ### Final (desde el 08/12)
+
+- **17/12: práctica con el final 15/12/25 (P) y cuentas como ecuaciones.**
+  - **P3** (IC de μ y σ, «cuántas más» con García): bien. Los números coinciden. A la hoja le faltaba:
+    - el supuesto «X normal» en la t;
+    - Z, ∛R y a con 4 decimales;
+    - «32 piezas prototipo más» (no «unidades»).
+
+    Las tres cosas ya están en la app, y en las calculadoras hay un campo nuevo, «Qué se toma en la muestra».
+  - **P1** (regresión): bien. X = fosfato e Y = óxido («influye sobre», «por cada ppm»). El b) dio −0,3747, que es correcto con el redondeo hacia afuera. En la hoja hay que agregar dos cosas:
+    - decir el α elegido para el IC de ρ²;
+    - justificar el lineal: r² lineal 0,9093 > log-lineal 0,9073; el lineal-log da 0,9802, pero no responde «por cada ppm».
+  - **App**: las cuentas se ven como ecuaciones en todo el paso a paso, la redacción con IA y las calculadoras. Hay un interruptor en la barra lateral; el texto para copiar no cambia. 686 tests y guía 532/536 sin cambios.
+  - **Nuevo**: `REGRESION_EXPLICADA.md`, la simple y la múltiple paso a paso con VII-13 y VIII-6, con las frases del profesor de las clases del 29/10, 05/11, 12/11 y 26/11. También está en «Teoría» de la app.
+  - **Pendiente**: P2 del 15/12/25 (dos medias con clases, ajuste Exponencial, IC de p) y el final 15/07/25.
 
 - **15/12: la hoja contra el pizarrón del profesor** (`GUIA_CONTROL.md` §3.10). Comparé la app, sin IA y con IA, con los 24 ejercicios resueltos en clase y revisé las conclusiones de exámenes y tandas. Corregido:
   - un «Sí» al revés en χ² (U7: la pregunta afirmaba el modelo y se rechazaba H0);
