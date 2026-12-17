@@ -50,6 +50,10 @@ navegacion = {nombre: [paginas[r] for r in seccion] for nombre, seccion in SECCI
 navegacion["Teoría"] = list(teoria.paginas().values())
 paginas.update({p.url_path: p for p in navegacion["Teoría"]})
 actual = st.navigation(navegacion)
+from hoja_ui import ECUACIONES_POR_DEFECTO
+st.sidebar.toggle("🧮 Cuentas como ecuaciones", value=ECUACIONES_POR_DEFECTO, key="ver_ecuaciones",
+                  help="El paso a paso muestra las cuentas como se escriben a mano (fracciones, raíces, x̄, "
+                       "fractiles). Apagado: como texto. El «Texto para copiar» es siempre texto plano.")
 if not SOLO_CALCULADORAS:
     aviso_tareas(next(ruta for ruta, p in paginas.items() if p.url_path == actual.url_path))
 actual.run()

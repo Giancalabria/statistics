@@ -13,6 +13,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from hoja_ui import en_pantalla
 from interprete import regresion_multiple as irm
 from interprete.tablas import a_texto, columnas_numericas, desde_texto_editado
 from interprete.texto import normalizar
@@ -41,9 +42,9 @@ def mostrar(inf: irm.Informe):
     for a in inf.avisos:
         st.warning(a)
     for p in inf.pasos:
-        st.markdown(p)
+        st.markdown(en_pantalla(p))
     if inf.conclusion:
-        st.success("**Conclusión**: " + inf.conclusion)
+        st.success("**Conclusión**: " + en_pantalla(inf.conclusion))
 
 
 def _guia():

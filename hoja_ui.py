@@ -5,15 +5,54 @@ interpretar, así la versión sin IA (`APP_MODO=calculadoras`) también muestra 
 lo que va a la hoja arriba y lo que es para controlar plegado (ver `interprete/hoja.py`).
 """
 
+import os
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import streamlit as st
 
+from interprete.ecuaciones import ecuaciones, para_pantalla
 from interprete.hoja import texto_plano
 from interprete.texto import fmt, fmt_sig
 from interprete.modelo import Analisis, Inciso
 from interprete.resolver import FaltaDato, Resultado, resolver_inciso
 from solver import muestra
+
+
+# APP_ECUACIONES=0: como texto (los tests de pantalla, que buscan los números en texto plano)
+ECUACIONES_POR_DEFECTO = os.environ.get("APP_ECUACIONES", "1") != "0"
+
+
+def ver_ecuaciones() -> bool:
+    """El interruptor de la barra lateral (app.py): cuentas como ecuaciones o como texto."""
+    return st.session_state.get("ver_ecuaciones", ECUACIONES_POR_DEFECTO)
+
+
+def en_pantalla(texto: str) -> str:
+    """Cualquier texto con cuentas (redacción de la IA, resultados) para st.markdown, según el interruptor."""
+    return para_pantalla(texto) if ver_ecuaciones() else texto
+
+
+def escribir(x) -> None:
+    """st.write con las cuentas como ecuaciones (calculadoras de los temas IV a VIII, que no arman la hoja)."""
+    if isinstance(x, str):
+        st.markdown(en_pantalla(x))
+    else:
+        st.write(x)
+
+
+def con_formulas(paso: str, formulas: Sequence[Tuple[str, str]] = ()) -> str:
+    """El paso con cada cuenta escrita como ecuación (LaTeX, como en la hoja a mano). El texto para copiar no cambia.
+
+    Primero las que escribió el resolver (`Resultado.formulas`, temas I a III); el resto lo lee `ecuaciones` del
+    texto. Un tramo que no se puede leer bien queda en texto, como antes."""
+    if not ver_ecuaciones():
+        return paso
+    paso = paso.replace("$", r"\$")            # un «$ 500» del enunciado no tiene que abrir una fórmula
+    for texto, tex in sorted(set(formulas), key=lambda f: -len(f[0])):
+        t = texto.replace("$", r"\$")
+        if t in paso:
+            paso = paso.replace(t, f"$\\displaystyle {tex}$")
+    return ecuaciones(paso)
 
 
 def mostrar_hoja(res: Resultado, tipo: str, titulo: bool = True) -> None:
@@ -31,23 +70,24 @@ def mostrar_hoja(res: Resultado, tipo: str, titulo: bool = True) -> None:
     for p in res.pasos:
         if "\n|" in p:  # paso con una tabla: la tabla va fuera de la viñeta
             texto, _, tabla_md = p.partition("\n\n")
-            st.markdown("- " + texto)
+            st.markdown("- " + con_formulas(texto, res.formulas))
             st.markdown(tabla_md)
         else:
-            st.markdown("- " + p)
+            st.markdown("- " + con_formulas(p, res.formulas))
     if res.conclusion and res.conclusion.startswith("**"):      # un diseño: la conclusión es la RD
-        st.success(res.conclusion)
+        st.success(con_formulas(res.conclusion))
     elif res.conclusion:
-        st.success(("**7 · Conclusión:** " if tipo == "ensayo" else "**Conclusión:** ") + res.conclusion)
-    if dos_capas:
+        st.success(("**7 · Conclusión:** " if tipo == "ensayo" else "**Conclusión:** ") + con_formulas(res.conclusion))
+    if dos_capas or ver_ecuaciones():
         with st.expander("📋 Texto para copiar"):
             st.code(texto_plano(res, tipo == "ensayo"), language=None)
+    if dos_capas:
         avisos = f" · ⚠️ {len(res.avisos)} aviso(s)" if res.avisos else ""
         with st.expander(f"🔎 Para controlar (no copiar){avisos}", expanded=False):
             for a in res.avisos:
                 st.warning(a)
             for n in res.notas:
-                st.markdown("- " + n)
+                st.markdown("- " + con_formulas(n))
 
 
 def palabras_del_problema(prefijo: str, con_criterio: bool = False) -> Tuple[Dict[str, str], Optional[str]]:
@@ -57,6 +97,8 @@ def palabras_del_problema(prefijo: str, con_criterio: bool = False) -> Tuple[Dic
         var = st.text_input("Variable en palabras («peso de un paquete»; en proporción, lo que se cuenta: «piezas "
                             "defectuosas»)", key=f"{prefijo}_hoja_var")
         u = st.text_input("Unidad (kg, litros, minutos…)", key=f"{prefijo}_hoja_unidad")
+        cosa = st.text_input("Qué se toma en la muestra, en plural («piezas prototipo», «lotes de piezas»): para "
+                             "«cuántas más» y la regla de decisión", key=f"{prefijo}_hoja_cosa")
         crit, acc = None, ""
         if con_criterio:
             elegido = st.radio("Criterio para plantear H0 (la cola ya la elegiste arriba)",
@@ -68,7 +110,7 @@ def palabras_del_problema(prefijo: str, con_criterio: bool = False) -> Tuple[Dic
                 else None
             acc = st.text_input("Acción si se rechaza H0, en infinitivo («instalar el dispositivo», «detener el "
                                 "proceso»)", key=f"{prefijo}_hoja_accion")
-    return {"variable": var.strip(), "unidad": u.strip(), "accion": acc.strip()}, crit
+    return {"variable": var.strip(), "unidad": u.strip(), "accion": acc.strip(), "cosa_muestra": cosa.strip()}, crit
 
 
 def paso_a_paso(tema: str, incisos: Sequence[Tuple[str, Dict]], datos: Dict, criterio: Optional[str] = None,

@@ -1,5 +1,7 @@
 import streamlit as st
 
+from hoja_ui import escribir
+
 from solver import two_samples as ts
 from solver import wording
 from solver.muestra import leer_datos
@@ -32,11 +34,11 @@ def mostrar_ensayo(result) -> None:
     if isinstance(result.critical_value, tuple):
         c1, c2 = result.critical_value
         if result.distribution == "F":
-            st.write(f"**Valores críticos**: {c1:.5f} ≤ j² ≤ {c2:.5f}")
+            escribir(f"**Valores críticos**: {c1:.5f} ≤ j² ≤ {c2:.5f}")
         else:
-            st.write(f"**Valores críticos**: {c1:.5f} ≤ parámetro ≤ {c2:.5f}")
+            escribir(f"**Valores críticos**: {c1:.5f} ≤ parámetro ≤ {c2:.5f}")
     else:
-        st.write(f"**Valor crítico**: {result.critical_value:.5f}")
+        escribir(f"**Valor crítico**: {result.critical_value:.5f}")
 
     # Decisión
     if result.rejects_h0:
@@ -45,13 +47,13 @@ def mostrar_ensayo(result) -> None:
         st.warning("✗ NO se rechaza H0")
 
     # Redacción formal
-    st.write("**Conclusión:** " + wording.texto_ensayo(result, alpha))
+    escribir("**Conclusión:** " + wording.texto_ensayo(result, alpha))
 
     # Detalles
     with st.expander("Detalle del cálculo"):
-        st.write(f"Distribución utilizada: {result.distribution}")
+        escribir(f"Distribución utilizada: {result.distribution}")
         if result.df is not None:
-            st.write(f"Grados de libertad: {result.df}")
+            escribir(f"Grados de libertad: {result.df}")
 
 
 def mostrar_intervalo(parametro: str, result) -> None:
@@ -60,15 +62,15 @@ def mostrar_intervalo(parametro: str, result) -> None:
         st.warning(w)
     st.latex(f"{result.a:.5f} \\le {parametro} \\le {result.b:.5f}")
     confianza = 1 - alpha
-    st.write(wording.texto_intervalo(parametro, result, confianza))
+    escribir(wording.texto_intervalo(parametro, result, confianza))
     with st.expander("Detalle del cálculo"):
-        st.write(f"Distribución utilizada: {result.distribution}")
+        escribir(f"Distribución utilizada: {result.distribution}")
         if result.df is not None:
-            st.write(f"Grados de libertad: {result.df}")
+            escribir(f"Grados de libertad: {result.df}")
         if result.critical_value is not None:
-            st.write(f"Valor crítico: {wording.fmt_num(result.critical_value)}")
+            escribir(f"Valor crítico: {wording.fmt_num(result.critical_value)}")
         if result.error is not None:
-            st.write(f"Error muestral (e): {result.error:.5f}")
+            escribir(f"Error muestral (e): {result.error:.5f}")
 
 
 # ---------------------------------------------------------------------------
@@ -126,12 +128,12 @@ if opcion == "Varianzas (Test F)":
         try:
             if objetivo_f.startswith("Ensayo"):
                 result = ts.ensayo_relacion_desvios(s1, int(n1), s2, int(n2), alpha, phi0=phi0, tail=tail, phi1=phi1)
-                st.write(f"**Hipótesis**: H0: {result.h0_text}  vs  H1: {result.h1_text}")
-                st.write(f"**Estadístico**: j² = S₁²/S₂² = {result.observed_value:.5f} (j = {result.observed_value ** 0.5:.4f}); "
+                escribir(f"**Hipótesis**: H0: {result.h0_text}  vs  H1: {result.h1_text}")
+                escribir(f"**Estadístico**: j² = S₁²/S₂² = {result.observed_value:.5f} (j = {result.observed_value ** 0.5:.4f}); "
                          f"bajo H0, j²/φ₀² ~ F({int(n1) - 1}; {int(n2) - 1}).")
                 mostrar_ensayo(result)
                 if result.power is not None:
-                    st.write(f"**Con φ = {phi1:g}**: β = {result.beta:.4f} ; potencia 1-β = {result.power:.4f}")
+                    escribir(f"**Con φ = {phi1:g}**: β = {result.beta:.4f} ; potencia 1-β = {result.power:.4f}")
             elif objetivo_f.startswith("Intervalo"):
                 result_dir, result_inv = ts.ic_ratio_varianzas(s1, int(n1), s2, int(n2), alpha)
                 st.subheader("IC para σ₁²/σ₂² y para σ₁/σ₂")
@@ -139,18 +141,18 @@ if opcion == "Varianzas (Test F)":
                 st.latex(f"{result_dir.a ** 0.5:.5f} \\le \\phi \\le {result_dir.b ** 0.5:.5f}")
                 st.subheader("Razón inversa σ₂²/σ₁²")
                 mostrar_intervalo("1/\\phi^2", result_inv)
-                st.write(f"Relación entre límites B/A: {result_dir.b / result_dir.a:.4f} (varianzas) ; "
+                escribir(f"Relación entre límites B/A: {result_dir.b / result_dir.a:.4f} (varianzas) ; "
                          f"{(result_dir.b / result_dir.a) ** 0.5:.4f} (desvíos).")
             elif objetivo_f.startswith("Tamaño de muestra para una potencia"):
                 r = ts.n_relacion_desvios_para_potencia(phi0, phi1, alpha, beta)
                 st.success(f"n = {r.n} en cada muestra")
-                st.write(f"H0: {r.h0_text}  vs  H1: {r.h1_text}")
-                st.write(f"Condición de rechazo: j²c = {r.j2_c:.5f} (jc = {r.j2_c ** 0.5:.4f}). "
+                escribir(f"H0: {r.h0_text}  vs  H1: {r.h1_text}")
+                escribir(f"Condición de rechazo: j²c = {r.j2_c:.5f} (jc = {r.j2_c ** 0.5:.4f}). "
                          f"β real = {r.beta_real:.4f}, potencia real = {r.potencia_real:.4f}.")
             else:
                 r = ts.n_relacion_por_limites(r_obj, alpha, sobre="desvios" if sobre.startswith("desv") else "varianzas")
                 st.success(f"n = {r.n} en cada muestra")
-                st.write(f"Relación lograda B/A = {r.r_logrado:.4f} ≤ {r_obj:.4f}.")
+                escribir(f"Relación lograda B/A = {r.r_logrado:.4f} ≤ {r_obj:.4f}.")
         except (ValueError, RuntimeError) as e:
             st.error(f"Error: {e}")
 
@@ -168,13 +170,13 @@ elif opcion == "Medias - Muestras Independientes":
     # Recolectar datos de ambas muestras
     col1, col2 = st.columns(2)
     with col1:
-        st.write("**Muestra 1:**")
+        escribir("**Muestra 1:**")
         xbar1 = st.number_input("Media muestral (x̄₁)", value=0.0, key="xbar1", format="%.5f")
         s1 = st.number_input("Desvío muestral (S₁)", min_value=1e-9, value=1.0, key="s1_ind", format="%.5f")
         n1 = st.number_input("Tamaño muestra (n₁)", min_value=2, step=1, value=30, key="n1_ind")
 
     with col2:
-        st.write("**Muestra 2:**")
+        escribir("**Muestra 2:**")
         xbar2 = st.number_input("Media muestral (x̄₂)", value=0.0, key="xbar2", format="%.5f")
         s2 = st.number_input("Desvío muestral (S₂)", min_value=1e-9, value=1.0, key="s2_ind", format="%.5f")
         n2 = st.number_input("Tamaño muestra (n₂)", min_value=2, step=1, value=30, key="n2_ind")
@@ -262,7 +264,7 @@ elif opcion == "Medias - Muestras Apareadas":
     st.subheader("Comparación de Medias - Muestras Apareadas")
     st.info("Se trabaja sobre las diferencias d_i = X₁ᵢ - X₂ᵢ. Se aplica el ensayo t de una muestra a las diferencias.")
 
-    st.write("Ingresa las diferencias (d₁, d₂, ..., dₙ) separadas por comas o espacios:")
+    escribir("Ingresa las diferencias (d₁, d₂, ..., dₙ) separadas por comas o espacios:")
     diff_input = st.text_area("Diferencias", value="0, 0", height=100, key="c2_diferencias")
 
     # Parsear las diferencias

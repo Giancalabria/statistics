@@ -18,7 +18,7 @@ from interprete.editor import a_texto, de_texto
 from interprete.tablas import buscar_tablas, desde_texto_editado, a_texto as tabla_a_texto
 from interprete.modelo import (CAMPOS_INCISO, CAMPOS_PLANTEO, COLAS, TEMAS, TIPOS, TIPOS_POR_TEMA, Analisis,
                                Inciso)
-from hoja_ui import mostrar_hoja
+from hoja_ui import en_pantalla, mostrar_hoja
 from interprete.resolver import resolver
 
 PAGINA = "pages/5_Interpretar_Enunciado.py"
@@ -496,7 +496,9 @@ if ss.get("resultados") and ia_ok:
         seguir("redaccion")
     elif ss.get("ia_explicacion"):
         texto, dudosos = ss["ia_explicacion"]
-        st.markdown(texto)
+        st.markdown(en_pantalla(texto))
+        with st.expander("📋 Texto para copiar"):
+            st.code(texto, language=None)
         if dudosos and isinstance(dudosos[0], Control):
             fallas = [c for c in dudosos if not c.ok]
             with st.expander(f"📋 Checklist de la cátedra: {len(dudosos) - len(fallas)}/{len(dudosos)} ✔",
