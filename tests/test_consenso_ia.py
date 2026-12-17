@@ -142,3 +142,15 @@ def test_las_dos_ia_contra_las_reglas_no_es_consenso():
     v = votar(lecturas)[0]
     assert v.estado == "ia_vs_reglas" and v.elegido.fuente == "ia"      # se elige lo de las IA, pero con ⚠️
     assert not Consenso(lecturas, [v]).todos_de_acuerdo
+
+
+def test_si_las_reglas_contienen_lo_de_las_ia_y_algo_mas_se_eligen_las_reglas():
+    """Final 15/07/25, 3b: «estimar el espesor promedio y el desvío estándar». Las dos IA estimaron solo μ; las reglas,
+    μ y σ: lo de las IA está incompleto."""
+    planteo = "Se midió la rigidez de 12 piezas: 55,1 - 55,8 - 56,0 - 54,9 - 55,0 - 56,9 - 55,2 - 55,2 - 55,9 - 56,1 - 56,2 - 55,7"
+    reglas = analizar(planteo, ["Estimar la rigidez promedio y el desvío estándar con un 99% de confianza."])
+    ia = analizar(planteo, ["Estimar la rigidez promedio con un 99% de confianza."])
+    lecturas = [Lectura(f, an, resolver(an)) for f, an in (("reglas", reglas), ("ia", ia), ("ia_tema", ia))]
+    v = votar(lecturas)[0]
+    assert "IC σ" in lecturas[0].resultados[0].resumen
+    assert v.estado == "ia_vs_reglas" and v.elegido.fuente == "reglas"

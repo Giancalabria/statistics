@@ -1174,5 +1174,296 @@
     ]
    ]
   ]
+ },
+ {
+  "id": "V1",
+  "examen": "Recuperatorio 1er parcial 03/12/2026: con la app fallaron todos los incisos (datos separados con «|»; la alumna copió 13 de los 15 datos)",
+  "planteo": "Un establecimiento textil desea controlar la cantidad de metros promedio de desperdicio de tela usada. Los registros históricos de producción determinan que en promedio el desperdicio debe ser como máximo de 0,405 metros de tela por pieza confeccionada, con un desvío estándar máximo de 0,0056 metros de tela por pieza confeccionada. A tal efecto se tomaron 15 piezas de confección elegidas al azar obteniendose los siguientes resultados, medidos en desperdicio de metros de tela por pieza confeccionada:\n\n0,418|0,399|0,398|0,411|0,415|0,402|0,399|0,406|0,398|0,407|0,412|0,414|0,407|0,398|0,406",
+  "incisos": [
+   [
+    "a",
+    "Considera que los datos arrojan una concluyente evidencia de que no se cumplen los registros históricos de producción (promedio y desvío estándar), asumiendo un riesgo del 10%?"
+   ],
+   [
+    "b",
+    "Cuál es la probabilidad de no detectar que el desvío es de 0,0066 metros de tela por pieza confeccionada?"
+   ],
+   [
+    "c",
+    "Cuántas piezas más de confección se deberán tomar para disminuir la probabilidad anterior a 0,20?"
+   ],
+   [
+    "d",
+    "Estimar el desperdicio promedio de tela y su desvío estándar. (Tomar un riesgo del 1%)"
+   ],
+   [
+    "e",
+    "Cuántas piezas más de confección se deberían tomar para disminuir un 40% el error de estimación anterior?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    "x̄c = 0,4074; NO rechaza H0",
+    "Sc = 0,006869; NO rechaza H0"
+   ],
+   [
+    "β = 0,633"
+   ],
+   [
+    "n = 84",
+    "Δn = 69"
+   ],
+   [
+    [
+     "n",
+     0.4007
+    ],
+    [
+     "n",
+     0.4113
+    ],
+    "0,004584",
+    [
+     "n",
+     0.0127
+    ]
+   ],
+   [
+    "n = 36",
+    "Δn = 21"
+   ]
+  ]
+ },
+ {
+  "id": "G1",
+  "examen": "Final 15/07/2025 (tema 1, aula SUM)",
+  "planteo": "Una empresa realiza una determinada operación, correspondiente al proceso productivo, en dos equipos que utilizan tecnología similar. Se quiere comparar el rendimiento de ambos equipos, por lo cual se controla el tiempo de operación en minutos por cada unidad. El resultado de un muestreo realizado a cada equipo fue:",
+  "incisos": [
+   [
+    "a",
+    "Asumiendo un 5% de riesgo, ¿se puede afirmar que un equipo requiere más de un 4% del tiempo respecto del otro equipo?"
+   ],
+   [
+    "b",
+    "Si el tiempo de operación especificado es de un máximo de 11 minutos por cada unidad, estimar el porcentaje total de operaciones que cumplen con lo especificado en el \"Equipo B\" con un 99% de confianza."
+   ],
+   [
+    "c",
+    "¿Se puede afirmar, para el \"Equipo A\", que el tiempo de operación se ajusta a la ley Normal? Tomar un riesgo del 5%"
+   ]
+  ],
+  "tablas": [
+   {
+    "titulo": "",
+    "columnas": [
+     "Tiempo (en minutos por unidad)",
+     "Observaciones en \"Equipo A\"",
+     "Observaciones en \"Equipo B\""
+    ],
+    "filas": [
+     [
+      "10-11",
+      5,
+      8
+     ],
+     [
+      "11-12",
+      30,
+      10
+     ],
+     [
+      "12-13",
+      59,
+      36
+     ],
+     [
+      "13-14",
+      33,
+      68
+     ],
+     [
+      "14-15",
+      15,
+      52
+     ],
+     [
+      "15-16",
+      9,
+      27
+     ],
+     [
+      "16-17",
+      5,
+      12
+     ]
+    ]
+   }
+  ],
+  "esperado": [
+   [
+    "1,04·μ",
+    [
+     "d",
+     "rechaza"
+    ]
+   ],
+   [
+    [
+     "n",
+     0.0122
+    ],
+    [
+     "n",
+     0.0851
+    ]
+   ],
+   [
+    [
+     "n",
+     16.979
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "G2",
+  "examen": "Final 15/07/2025 (tema 1, aula SUM)",
+  "planteo": "En una empresa metalúrgica se quiere determinar si la cantidad de horas que se destinan al entrenamiento del personal influye sobre el porcentaje de unidades defectuosas encontradas en la fabricación. Se tomó una muestra de 12 operarios, elegidos al azar, realizando observaciones sobre el rendimiento de los mismos después del entrenamiento:",
+  "incisos": [
+   [
+    "a",
+    "Investigar la relación lineal entre ambas variables e interpretar los estimadores en términos del problema. Determinar y estimar la influencia porcentual que tiene el entrenamiento de los operarios en el porcentaje de defectuosos fabricados."
+   ]
+  ],
+  "tablas": [
+   {
+    "titulo": "",
+    "columnas": [
+     "Entrenamiento (en horas semanales)",
+     "Porcentaje de defectuosos observado"
+    ],
+    "filas": [
+     [
+      15.5,
+      1.45
+     ],
+     [
+      14.5,
+      1.55
+     ],
+     [
+      11.5,
+      3.9
+     ],
+     [
+      13.5,
+      2.5
+     ],
+     [
+      11.5,
+      3.9
+     ],
+     [
+      14.7,
+      1.6
+     ],
+     [
+      15.5,
+      1.2
+     ],
+     [
+      14.9,
+      1.55
+     ],
+     [
+      13.8,
+      2.15
+     ],
+     [
+      14.2,
+      2.0
+     ],
+     [
+      11.8,
+      4.5
+     ],
+     [
+      12,
+      3.8
+     ]
+    ],
+    "variable_y": "Porcentaje de defectuosos observado"
+   }
+  ],
+  "esperado": [
+   [
+    [
+     "n",
+     12.7256
+    ],
+    [
+     "n",
+     0.7504
+    ],
+    [
+     "n",
+     0.9497
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "G3",
+  "examen": "Final 15/07/2025 (tema 1, aula SUM)",
+  "planteo": "Un fabricante de postes para telefonía desea efectuar una importante operación con una empresa dedicada al galvanizado en caliente si puede asegurar que el espesor de deposición promedio de zinc es mayor a 620μ. Se ha establecido en un 5% el riesgo de efectuar equivocadamente la operación. Se examinó una muestra de 12 lotes de piezas elegidos al azar, obteniéndose los siguientes resultados (en μ de espesor):\n640 - 660 - 640 - 630 - 690 - 630 - 640 - 650 - 620 - 680 - 630 - 600",
+  "incisos": [
+   [
+    "a",
+    "¿Aconsejaría Ud efectuar la operación con la empresa?"
+   ],
+   [
+    "b",
+    "Estimar el espesor promedio y el desvío estándar del espesor de deposición de zinc por kg. (Tomar un N.C.= 99%)"
+   ],
+   [
+    "c",
+    "¿Cuántos lotes de piezas más habría que examinar si se pretende disminuir en un 60% la relación entre los límites de estimación del desvío calculado anteriormente?"
+   ]
+  ],
+  "tablas": null,
+  "esperado": [
+   [
+    [
+     "n",
+     632.9135
+    ],
+    [
+     "d",
+     "rechaza"
+    ]
+   ],
+   [
+    [
+     "n",
+     620.1674
+    ],
+    [
+     "n",
+     664.8326
+    ],
+    [
+     "n",
+     15.9711
+    ],
+    [
+     "n",
+     51.203
+    ]
+   ],
+   [
+    "n = 217"
+   ]
+  ]
  }
 ]

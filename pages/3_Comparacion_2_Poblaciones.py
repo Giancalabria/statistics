@@ -2,6 +2,7 @@ import streamlit as st
 
 from solver import two_samples as ts
 from solver import wording
+from solver.muestra import leer_datos
 
 st.title("Comparación de 2 Poblaciones")
 
@@ -266,8 +267,7 @@ elif opcion == "Medias - Muestras Apareadas":
 
     # Parsear las diferencias
     try:
-        diff_str = diff_input.replace(",", " ").split()
-        differences = [float(d) for d in diff_str if d]
+        differences = leer_datos(diff_input)     # | ; espacios o «, »; coma o punto decimal
         if len(differences) < 2:
             st.error("Se necesitan al menos 2 diferencias (2 pares).")
             differences = None

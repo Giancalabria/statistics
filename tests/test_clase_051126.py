@@ -93,4 +93,4 @@ def test_paso_variable_y_unidad_en_la_conclusion():
     assert not res[1].pasos[0].startswith("**Variable**")        # una sola vez por problema
     # con la variable escrita, la conclusión la nombra
     an.datos["variable"] = "peso de un paquete"
-    assert "la media poblacional de peso de un paquete" in resolver(an)[0].conclusion
+    assert "la media poblacional del peso de un paquete" in resolver(an)[0].conclusion

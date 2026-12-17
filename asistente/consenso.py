@@ -133,6 +133,14 @@ def _leer(fuente: str, planteo: str, incisos, tablas, modelo, excluir: Sequence[
     return lec
 
 
+def _contiene(a: Resultado, b: Resultado) -> bool:
+    """El resumen de `a` tiene todos los números del de `b` y más (y la misma decisión, si es un ensayo)."""
+    na, nb = _numeros(a), _numeros(b)
+    if not nb or len(na) <= len(nb) or _decision(a) != _decision(b):
+        return False
+    return all(any(_cerca(x, y) for x in na) for y in nb)
+
+
 def _ia_contra_reglas(grupos: List[List[Voto]]) -> bool:
     """Las dos IA coinciden y las reglas resolvieron otra cosa. Se elige lo de las IA (en exámenes nuevos las reglas
     fallan más), pero NO se muestra como consenso: las dos IA son el mismo modelo y se equivocan juntas. Medido el
@@ -165,9 +173,18 @@ def votar(lecturas: List[Lectura]) -> List[IncisoConsenso]:
             g = next((g for g in grupos if igual(g[0].resultado, v.resultado)), None)
             g.append(v) if g is not None else grupos.append([v])
         grupos.sort(key=lambda g: (-len(g), min(ORDEN.index(v.fuente) for v in g)))
+        reglas_completas = False
+        if grupos and len(grupos[0]) >= 2 and _ia_contra_reglas(grupos):
+            g_r = next(g for g in grupos[1:] if any(v.fuente == "reglas" for v in g))
+            if _contiene(g_r[0].resultado, grupos[0][0].resultado):
+                # las IA respondieron una parte de lo pedido («estimar el promedio y el desvío»: solo el IC de μ) y las
+                # reglas lo mismo y algo más (final 15/07/25, 3b): se eligen las reglas
+                grupos.remove(g_r)
+                grupos.insert(0, g_r)
+                reglas_completas = True
         if not grupos:
             estado = "ninguna"
-        elif len(grupos[0]) >= 2 and _ia_contra_reglas(grupos):
+        elif reglas_completas or (len(grupos[0]) >= 2 and _ia_contra_reglas(grupos)):
             estado = "ia_vs_reglas"
         elif len(grupos[0]) >= 2:
             estado = "consenso"

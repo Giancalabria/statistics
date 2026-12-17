@@ -5,9 +5,8 @@ from solver import intervals, muestra, wording
 
 
 def parse_numbers(texto: str):
-    import re
-    nums = re.split(r"[,\s]+", texto.strip())
-    return [float(n) for n in nums if n]
+    """Separados por | ; espacios, guiones o saltos de línea, con coma o punto decimal (ver `muestra.leer_datos`)."""
+    return muestra.leer_datos(texto)
 
 
 def input_resumen_muestra(key_prefix: str, pedir_s: bool = True):
@@ -24,10 +23,14 @@ def input_resumen_muestra(key_prefix: str, pedir_s: bool = True):
     )
     if modo == "Datos crudos (lista)":
         texto = st.text_area(
-            "Datos de la muestra (separados por comas o espacios)",
+            "Datos de la muestra (separados por | ; espacios o saltos de línea; con coma o punto decimal)",
             value="", key=f"{key_prefix}_datos",
         )
-        datos = parse_numbers(texto) if texto.strip() else []
+        try:
+            datos = parse_numbers(texto) if texto.strip() else []
+        except ValueError as e:
+            st.error(str(e))
+            return None, None, None
         if len(datos) < 2:
             st.info("Ingresá al menos 2 datos para calcular n, x̄ y S.")
             return None, None, None
@@ -43,6 +46,9 @@ def input_resumen_muestra(key_prefix: str, pedir_s: bool = True):
         return int(n), xbar, s
 
 st.title("Intervalos de Confianza")
+st.page_link("pages/10_Una_Muestra.py", icon="🧪",
+             label="¿Varios incisos sobre la misma muestra (ensayo, β, n para β, IC, «cuántas más»)? Cargá los datos "
+                   "una vez en «Una muestra: todos los incisos»")
 
 parametro = st.selectbox(
     "¿Qué parámetro querés estimar?", ["Media", "Varianza / Desvío", "Proporción"], key="ic_parametro_estimar"

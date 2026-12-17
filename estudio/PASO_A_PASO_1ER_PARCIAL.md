@@ -1,6 +1,6 @@
 # Paso a paso del recuperatorio del 1er parcial (temas I a III), sin IA
 
-Para resolver **sin la IA** (con ⚡ *Solo reglas* o con las calculadoras) y escribir la hoja igual que con ella. Cada caso tiene: cómo se reconoce, qué se hace, la trampa y **📝 En la hoja**, que es lo que se copia. Los ejemplos son los ejercicios inventados del 01/12/2026 (`datos/ejercicios_nuevos_6.json`, K1 a K10). Sus números están verificados dos veces: con scipy por separado y con la app.
+Para resolver **sin la IA** (<!-- ia -->con ⚡ *Solo reglas* o <!-- /ia -->con las calculadoras) y escribir la hoja igual que con ella. Cada caso tiene: cómo se reconoce, qué se hace, la trampa y **📝 En la hoja**, que es lo que se copia. Los ejemplos son los ejercicios inventados del 01/12/2026 (`datos/ejercicios_nuevos_6.json`, K1 a K10). Sus números están verificados dos veces: con scipy por separado y con la app.
 
 La proporción (tema III: ensayo binomial, IC exacto y diseño del plan) también está en `EJERCICIOS_EXPLICADOS.md`. Acá están solo sus trampas del 1er parcial: el complemento y la cola izquierda.
 
@@ -8,13 +8,37 @@ La proporción (tema III: ensayo binomial, IC exacto y diseño del plan) tambié
 
 ## 0. Cómo se usa la app sin IA
 
+### Con las calculadoras: «🧪 Una muestra: todos los incisos»
+
+Es la primera calculadora (en la copia de calculadoras, la página que abre la app). Sirve para cualquier problema de **una** muestra con varios incisos: los datos se cargan **una vez** y cada pestaña responde una pregunta del examen, con su «📝 Para la hoja» y su «🔎 Para controlar».
+
+| El examen pregunta… | Dónde | Qué se carga |
+|---|---|---|
+| los datos (sueltos o resumidos) | **1 · La muestra** | pegar la lista **como venga** (`0,418\|0,399`, `14,2 - 15,8`, `0,418; 0,399`, coma o punto decimal) o n, x̄, S. Tildar «σ conocido» solo si es histórico/«se sabe» |
+| la variable, la unidad, el criterio, la acción | **📝 Para el paso a paso** (debajo) | «desperdicio por pieza», «m», optimista/pesimista, «detener el proceso» |
+| «¿hay evidencia…?», «¿se puede afirmar…?», «¿cumple?» | **2 · Decidir** → pestaña **¿Hay evidencia? (ensayo)** | α; sobre la media, el desvío o **los dos** (doble condición); μ₀, σ₀ y la cola (H1) |
+| «probabilidad de **no detectar** que…» / «de detectar» | pestaña **Probabilidad de no detectar (β) / de detectar (1 − β)** | el valor alternativo (μ₁ o σ₁) y cuál de las dos pide |
+| «¿cuántas más para que esa probabilidad baje a 0,20?» | pestaña **¿Cuántas más para bajar β? (n − n actual)** | β (o la potencia) pedida; el valor alternativo vacío = el de la pestaña β |
+| «estimar…» | **3 · Estimar** → pestaña **Estimar (IC de la media y/o del desvío)** | el riesgo α del intervalo y qué se estima (media, desvío o los dos) |
+| «¿cuántas más para disminuir un X% el error?» | pestaña **¿Cuántas más para disminuir el error un X%?** | qué error (el de la media, e; o la relación del desvío, R') y el X% |
+
+- «Cuántas más» **ya resta** la muestra: la conclusión dice «Δn = n − n actual».
+- n es **la cantidad de datos leídos** (la app la muestra: «Se leyeron n = 13 datos»). Si el enunciado dice otro n, manda la cantidad de datos.
+- β y n para β de la **media** solo con σ conocido (con t la cátedra no los calcula).
+- Las calculadoras de cada tema (Intervalos de confianza, Ensayo de hipótesis) siguen estando para un inciso suelto.
+
+<!-- ia -->
+### Con el intérprete (⚡ Solo reglas)
+
 1. Pegar el enunciado → ✂️ Separar incisos → **⚡ Solo reglas** (no espera a Ollama).
 2. Escribir mi planteo a ciegas: tema, parámetro, valor de H0, α (y β), H0/H1 y cola.
 3. Comparar con la app. Si no coinciden, releer el enunciado justo en ese punto.
 4. **Completar a mano los dos campos que la IA llenaría** y 🧮 Recalcular:
    - **«Variable X en palabras»**: «X: tiempo de secado de un panel, en minutos». Sin esto, la hoja dice «⟨qué se mide, en palabras⟩».
    - **«Acción si se rechaza H0»**: «multar al fabricante», «adoptar el protocolo», «detener el proceso». Con esto, α, β, la RD y la conclusión quedan en términos del problema. La app la detecta sola cuando el enunciado dice «corresponde multar…», «solo cambiará de proveedor si…» o «se puede destinar la partida a…». Si no la detecta, la conclusión queda genérica («se puede asegurar que μ < 500») y **no responde la pregunta**.
-5. Copiar **solo lo de «📝 Para la hoja»**. Lo de «🔎 Para controlar (no copiar)» se lee y no se copia.
+<!-- /ia -->
+
+En las dos formas: copiar **solo lo de «📝 Para la hoja»**; lo de «🔎 Para controlar (no copiar)» se lee y no se copia.
 
 **Sin IA, la app NO hace esto (lo hace uno):**
 - Escribir la conclusión con las palabras del problema cuando la acción no está en el enunciado. Ejemplo (K6): «por lo tanto, se considera que el centro cumple con lo que dice el contrato».
@@ -35,6 +59,8 @@ La proporción (tema III: ensayo binomial, IC exacto y diseño del plan) tambié
 | condición sobre la **media Y el desvío** para tomar una decisión | Doble condición: dos ensayos | t y χ² |
 | cuenta casos (defectuosas, sí/no) | Proporción | Binomial exacta |
 | «¿cuántos más…?» | n − n actual | la del inciso anterior |
+| «probabilidad de **no detectar** que el desvío es …» | β del ensayo de σ² en σ₁ | χ² (ν = n − 1) |
+| «¿cuántas más para bajar esa probabilidad a 0,20?» | n con α y β fijos (σ₀, σ₁), menos n actual | χ², iterando n |
 
 ---
 
@@ -264,6 +290,60 @@ b) μ: t(0,975; 24) = 2,0639 ; e = 2,0639·8,4/√25 = 3,4673 ⇒ P(252,8327 ≤
    σ: χ²(0,025; 24) = 12,4012 ; χ²(0,975; 24) = 39,3641
       A = 24·70,56/39,3641 = 43,0199 ⇒ A' = 6,5590 ; B = 24·70,56/12,4012 = 136,5551 ⇒ B' = 11,6857
       P(6,5590 ≤ σ ≤ 11,6857) = 0,95
+```
+
+### H bis · Registro de media y desvío con datos sueltos: β, n para β, IC y «cuántas más» (recuperatorio 03/12/2026)
+
+> Establecimiento textil: desperdicio promedio como máximo 0,405 m por pieza, desvío estándar máximo 0,0056. Se tomaron 15 piezas: 0,418|0,399|0,398|0,411|0,415|0,402|0,399|0,406|0,398|0,407|0,412|0,414|0,407|0,398|0,406. a) ¿Hay evidencia de que no se cumplen los registros (promedio y desvío), riesgo 10%? b) Probabilidad de no detectar que el desvío es 0,0066. c) ¿Cuántas piezas más para bajar esa probabilidad a 0,20? d) Estimar el desperdicio promedio y el desvío, riesgo 1%. e) ¿Cuántas piezas más para disminuir un 40% el error de estimación anterior?
+
+🔎 Son **registros** (especificaciones) de media y desvío ⇒ criterio optimista, H0 = cumple: H0(μ): μ ≤ 0,405 y H0(σ): σ ≤ 0,0056; basta rechazar **una** para asegurar que no se cumplen. b) y c) son del ensayo **del desvío** (con el α = 0,10 del a). e) es el error de la **media** del d) (con el riesgo 1% del d).
+
+⚠️ **Trampas**
+- Contar los datos: tienen que ser 15 (la app muestra «Se leyeron n = 15 datos»). En «cuántas más» se resta 15.
+- «No detectar» = **β**, no la potencia.
+- Valores chicos: S = 0,006856 y Sc = 0,006869 están muy cerca; escribirlos con sus cifras (S² = 0,000047, S²c = 0,00004718). La calculadora los muestra en «Valores con todas las cifras».
+- «Disminuir un 40% el error» ⇒ e' = 0,60·e.
+- En e) la iteración con t **oscila** (35 → 36 → 35 → 36): se corta y se toma el menor n que alcanza, n = 36 (con n = 35 la fórmula da 35,0019 > 35). Escribir las vueltas.
+
+**En la calculadora** (🧪 Una muestra: todos los incisos)
+1. **La muestra**: «Datos sueltos», pegar la lista tal cual (con las `|`). Controlar «Se leyeron n = 15 datos → x̄ = 0,406 ; S = 0,006856». En 📝 *Para el paso a paso*: variable «desperdicio por pieza», unidad «m», criterio **Optimista**.
+2. **Decidir**: α = 0,10; «La media y el desvío»; μ₀ = 0,405 con «H1: μ > μ₀»; σ₀ = 0,0056 con «H1: σ > σ₀»; «Registro o especificación».
+   - a) pestaña **¿Hay evidencia?**
+   - b) pestaña **Probabilidad de no detectar (β)**: «Del desvío», σ₁ = 0,0066, «No detectar: β».
+   - c) pestaña **¿Cuántas más para bajar β?**: «Del desvío», σ₁ vacío (usa 0,0066), «β como máximo», 0,20.
+3. **Estimar**: α = 0,01.
+   - d) pestaña **Estimar**: «La media y el desvío».
+   - e) pestaña **¿Cuántas más para disminuir el error un X%?**: «El error de estimación de la media», «Disminuir un X%», 40.
+
+📝 **En la hoja** (resumen de los números; la app da cada paso)
+
+```
+X: desperdicio de tela por pieza, en m.   n = 15; x̄ = 6,09/15 = 0,406; S = √(0,000658/14) = 0,006856 (S² = 0,000047)
+
+a) Registros ⇒ criterio optimista (H0 = cumple); α = 0,10 en cada ensayo.
+Media: H0) μ ≤ 0,405 vs H1) μ > 0,405. t con ν = 14: t(0,90; 14) = 1,3450
+  x̄c = 0,405 + 1,3450·0,006856/√15 = 0,4074.  x̄ = 0,406 < 0,4074 ⇒ no se rechaza H0.
+Desvío: H0) σ ≤ 0,0056 (σ² ≤ 0,00003136) vs H1) σ > 0,0056. χ²(0,90; 14) = 21,0641
+  S²c = 0,00003136·21,0641/14 = 0,00004718 ⇒ Sc = 0,006869.  S = 0,006856 < 0,006869 ⇒ no se rechaza H0.
+No hay evidencia suficiente para asegurar que no se cumplan los registros: se considera que el proceso los cumple.
+
+b) β = P(no rechazar H0 | σ = 0,0066) = P(χ²₁₄ ≤ 14·0,00004718/0,00004356 = 15,1646) = 0,6330
+
+c) Menor n con β ≤ 0,20 en σ = 0,0066 (α = 0,10), iterando:
+   n = 83: β = 0,2010 > 0,20 ; n = 84: β = 0,1976 ≤ 0,20 ⇒ n = 84 ⇒ 84 − 15 = 69 piezas más.
+
+d) 1 − α = 0,99. t(0,995; 14) = 2,9768 ; e = 2,9768·0,006856/√15 = 0,005269
+   A = 0,406 − 0,005269 = 0,4007 ; B = 0,406 + 0,005269 = 0,4113 ⇒ P(0,4007 ≤ μ ≤ 0,4113) = 0,99
+   χ²(0,005; 14) = 4,0747 ; χ²(0,995; 14) = 31,3193
+   A' = √(14·0,000047/31,3193) = 0,004584 ; B' = √(14·0,000047/4,0747) = 0,012708
+   P(0,0045 ≤ σ ≤ 0,0128) = 0,99
+
+e) e' = 0,60·0,005269 = 0,003162 ; n = (t(0,995; n − 1)·S/e')², iterando:
+   n = 100 → t(0,995; 99) = 2,6264 → 32,43 → 33
+   n = 33  → t(0,995; 32) = 2,7385 → 35,26 → 36
+   n = 36  → t(0,995; 35) = 2,7238 → 34,88 → 35
+   n = 35  → t(0,995; 34) = 2,7284 → 35,0019 → 36   (oscila: con 35 no alcanza, con 36 sí)
+   n = 36 ⇒ 36 − 15 = 21 piezas más.
 ```
 
 ### I · Proporción: lo contado es el contrario del parámetro (K6)

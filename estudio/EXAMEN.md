@@ -47,7 +47,12 @@ Un solo archivo para tener abierto en el examen. Junta lo que sirve de `GUIA_CON
 **Controlar de la app (lo que falló en exámenes reales)**
 - **¿Qué cuenta r?** «98 de las unidades **no** tienen fallas» y la especificación habla de las fallas ⇒ r = n − 98 = 7.<!-- ia --> La app lo escribe en «Datos: r = n − 98 = 105 − 98 = 7 unidades con fallas (de las 105, 98 no tienen fallas)»; cómo lo dedujo está en «Para controlar». Si no aparece y lo contado es el complemento, corregir r a mano<!-- /ia --> (2° parcial 19/11, 2a y 2b).
 - **Doble condición (media Y desvío) para tomar una decisión** («si pesa en promedio más de 45 kg y el desvío es menor a 6,5 kg, se usa para primera»): lo que habilita la decisión va en H1 ⇒ **criterio pesimista**, H0(μ): μ ≤ 45 y H0(σ): σ ≥ 6,5. Aunque diga «control del lote». La decisión exige rechazar **las dos**. (1er parcial 29/04/25, 2a: «M», el profesor marcó «P».) Si las dos son **especificaciones** («máximo de 1,5 y desvío máximo de 0,015», II-13), es optimista: H0 = cumple, y basta rechazar una para decir que no cumple.
+- **Recuperatorio 03/12/26 (desperdicio de tela)**: «debe ser **como máximo** 0,405 m con un desvío **máximo** de 0,0056 m… ¿evidencia de que **no se cumplen** (promedio y desvío)?» ⇒ especificaciones, **optimista**, dos ensayos a la derecha: H0: μ ≤ 0,405 y H0: σ ≤ 0,0056 (χ² con ν = n − 1). β en σ₁ = 0,0066 con χ²; «cuántas más para bajar β a 0,20» ⇒ n de varianza (84) − n actual. «Disminuir un 40% el **error de estimación** anterior» después de estimar μ y σ ⇒ es el error de **la media** (e' = 0,6·e, con t), no la relación de σ. **Contar los datos**: si el enunciado dice 15 y hay 13, se usan los 13 y se aclara. Con números chicos, escribir **4 cifras significativas** (S = 0,006856 contra Sc = 0,006869), no «0,0069 contra 0,0069».<!-- ia --> La app no leía datos separados con `|` y fallaron todos los incisos (corregido).<!-- /ia -->
+- **«Porcentaje que cumplen» con una especificación sobre una tabla de clases** («máximo de 11 minutos»): se cuentan las que **cumplen** (≤ 11), no las que no cumplen (final 15/07/25, 1b: r = 8 de 213, no 205).
+- **«Porcentaje de defectuosos» como columna de una tabla de dos variables** con «relación lineal», «estimadores» o «influencia porcentual»: es **regresión** (Y = el porcentaje), no un IC de p (final 15/07/25, problema 2).
 - **α de un «cuántos más»**: es la confianza del IC que se quiere achicar <!-- ia --> (la app la hereda del inciso anterior)<!-- /ia -->.
+- **Sin intérprete (calculadoras)**: un problema de una muestra con varios incisos va en **🧪 Una muestra: todos los incisos**: los datos se pegan una vez (con `|`, `;`, coma decimal) y cada pestaña es una pregunta: «¿hay evidencia?» (media, desvío o los dos), «probabilidad de no detectar» (β), «¿cuántas más para bajar β?», «estimar», «¿cuántas más para disminuir el error un X%?». «Cuántas más» ya resta la muestra. Ejemplo completo en `PASO_A_PASO_1ER_PARCIAL.md` (H bis).
+- **Iteración de n con t que oscila** (35 → 36 → 35 → 36): se corta y se toma el menor n que alcanza ((t·S/e')² ≤ n); escribir las vueltas.
 
 **Diseño con α y β (μ con σ conocido)**
 1. Variable en palabras con unidad. Criterio y H0 justificada («nuevo dispositivo ⇒ pesimista: H0: μ ≤ 4,2»).
@@ -93,13 +98,13 @@ Al elegir otra lectura, la resolución se recalcula sola.
 
 ### Control de cada inciso (en este orden)
 
-1. **Tema**: ¿es el test que pide **este** inciso? Una palabra de un inciso («Modelo Gamma») puede arrastrar a todos.
+1. **Tema**: ¿es el test que pide **este** inciso? Una palabra de un inciso («Modelo Gamma») puede arrastrar a todos. En el final se mezclan temas en un mismo problema (final 15/07/25: dos medias + IC de p + ajuste Normal sobre la misma tabla; ensayo de μ + IC de μ y σ + «cuántos más»): mirar el tema **de cada inciso**.
 2. **Parámetro**: μ o σ; p de los que cumplen o de los que **no** cumplen; la diferencia en qué sentido; fija (δ₀) o porcentual (μA − 1,10·μB).
 3. **H0 y cola**: ¿quedó en H1 lo que se quiere probar? ¿Criterio bien elegido? ¿La igualdad en H0?
 4. **α (y β)**: ¿de dónde salió? Si el inciso no lo dice, la app puede haberlo **heredado** de otro inciso (por ejemplo, el 90% de confianza de una estimación). Un solo límite ⇒ α entero.
 5. **Datos**: n, x̄, S, r, la columna correcta, la tabla completa. Un número que no está en el enunciado ni sale de una cuenta está inventado.
-6. **Variable, unidad y acción** (sección 3 de la app): la variable en palabras, la unidad y la **acción si se rechaza H0** en infinitivo («lanzar el aditivo»). Con eso la app escribe α, β, la RD y la conclusión en términos del problema.
-7. **Conclusión**: ¿responde la pregunta, en términos del problema?
+6. **Variable, unidad y acción** (sección 3 de la app): la variable en palabras, la unidad y la **acción si se rechaza H0** en infinitivo («lanzar el aditivo»). Con eso la app escribe α, β, la RD y la conclusión en términos del problema. Sin IA, la variable la sacan las reglas del enunciado («el espesor de deposición promedio de zinc»): controlar que sea **lo que se mide** y que la unidad esté entera («Tn/mm2», no «Tn»).
+7. **Conclusión**: ¿responde la pregunta, en términos del problema? Si la pregunta es de sí o no, ¿el «Sí/No» coincide con la decisión? Ojo en χ²: si la pregunta **afirma el modelo o la igualdad** («¿se puede sostener / admitir que… la misma frecuencia?», «¿son los mismos…?», «¿es independiente…?») y se rechaza H0, la respuesta es **No**.
 
 ### Dónde se corrige
 
@@ -390,7 +395,7 @@ Si no se valida, «la pregunta no tiene sentido»: no se lo usa para estimar.
 
 ## 7 bis. Tema VIII · Regresión múltiple (solo para el final)
 
-En la app: **Regresión múltiple** (pestañas: datos crudos, tabla de candidatos ya hecha, salida del Excel). Detalle y ejemplos de clase en `REGLAS_PROFESOR.md` §10.3.
+En la app: **Regresión múltiple** (pestañas: datos crudos, tabla de candidatos ya hecha, salida del Excel). Detalle y ejemplos de clase en `REGLAS_PROFESOR.md` §10.3. Si el enunciado trae la tabla de candidatos o la salida del Excel, también se puede pegar entero en **Interpretar un enunciado**: lo lee y hace el exploratorio y el confirmatorio con esas tablas.
 
 1. **Modelo** y = β0 + β1x1 + … + βkxk + ε; p = k + 1. El F global «no sirve»: solo como dato.
 2. **Exploratorio** (tabla de todos los candidatos): eliminar **DET < 0,1** y **Cp/p > 5**; entre los que quedan, **R² ajustado alto, S² bajo, PRESS bajo** (si se quiere predecir) y **VIF < 10**; si son parecidos, **el más sencillo**.

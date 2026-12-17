@@ -94,6 +94,10 @@ def nombre_corto(nombre: str) -> str:
     nombre = re.sub(r"\s+", " ", str(nombre or "")).strip(" :;,.")
     m = re.search(r"([A-Za-zÁÉÍÓÚáéíóúñ]+\s+)?[“\"]([^”\"]{1,30})[”\"]", nombre)
     if m and len(nombre) > 25:
+        # 'Observaciones en "Equipo A"' → 'Equipo A' (no 'en “Equipo A”': la preposición o el artículo no son el nombre)
+        if m.group(1) and normalizar(m.group(1).strip()) in ("en", "de", "del", "la", "el", "los", "las", "al", "por",
+                                                              "con", "para"):
+            return m.group(2).strip()
         return (m.group(1) or "") + "“" + m.group(2) + "”"
     if re.fullmatch(r"[“\"][^”\"]+[”\"]", nombre):
         return nombre[1:-1]

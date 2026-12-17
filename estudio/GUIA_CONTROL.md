@@ -251,7 +251,59 @@ Problemas 1 y 3 (el 2, proporción, está aparte). A ciegas, antes de corregir: 
   - *Complemento con «des-»*: «desaprueba» contra «aprobaron» ⇒ r = 80 − 62.
   - Corregido todo con reglas generales: reglas 12/12, consenso 11/12 y **0 equivocados**. En M2 quedó «⚠️ las 2 IA contra las reglas» y mandaban las reglas.
 
+- **El recuperatorio real (03/12/26, desperdicio de tela; en el banco como V1)**: con la app **fallaron los cinco incisos**. Doble especificación («como máximo 0,405 m… desvío máximo de 0,0056 m»), 15 datos separados con `|`, α = 0,10; b) β con σ₁ = 0,0066; c) cuántas más para β = 0,20; d) IC 99% de μ y σ; e) cuántas más para bajar un 40% el error. Causas:
+  - *Los datos no se leían*: la lista venía como `0,418|0,399|…` y la app solo separaba con guiones, `;`, «y» o espacios ⇒ «faltan datos» en a), d) y e); b) y c) salían sin la muestra.
+  - *n del enunciado contra los datos*: la alumna copió 13 de los 15 datos; la app mezclaba x̄ y S de 13 datos con n = 15 (ν = 14, IC con √15). Ahora usa los datos que hay y avisa «el enunciado dice n = 15, pero hay 13 datos».
+  - *«como máximo» no era especificación*: daba cola izquierda para μ y criterio pesimista. Es optimista: H0: μ ≤ 0,405 y H0: σ ≤ 0,0056, las dos a la derecha, y basta rechazar una para asegurar que no se cumple.
+  - *Un solo ensayo*: el a) dice «(promedio y desvío estándar)» y la app ensayaba solo σ.
+  - *Números chicos con 4 decimales*: «S = 0,007 > Sc = 0,007», «σ² ≤ 3.136e-05». Ahora con 4 cifras significativas (S = 0,006856, Sc = 0,006869, σ₀² = 0,00003136).
+  - *El error del e) se tomaba como la relación de σ* (ecuación de García, n = 54). Después de un IC de μ y σ, «el error de estimación» es el de la media: e' = 0,6·0,005269 = 0,003162, con t; la iteración oscila 35 ↔ 36 y se toma n = 36 (con 35, (t·S/e')² = 35,0019 > 35) ⇒ **21 más**.
+  - Resultado correcto: a) x̄ = 0,406 < x̄c = 0,4074 y S = 0,006856 < Sc = 0,006869 ⇒ no se rechaza ninguna: no hay evidencia de que no se cumplan; b) β = 0,6330; c) n = 84 ⇒ 69 más; d) 0,4007 ≤ μ ≤ 0,4113 m y 0,0045 ≤ σ ≤ 0,0128 m; e) n = 36 ⇒ 21 más. *(Corregido el 03/12.)* Ojo: S y Sc difieren en el 5° decimal; con los 13 datos mal copiados el σ **sí** se rechazaba.
+
 **Qué mirar:** ¿r es lo que dice el parámetro (fallas / sin fallas, resueltos / no resueltos)? ¿Es una muestra o son dos? ¿H0 de cada condición con su dirección y el criterio que corresponde? ¿Lo pedido es β o la potencia (¿la acción se toma al rechazar H0?)? ¿El «Sí/No» de la respuesta coincide con la conclusión? ¿Cada fractil con su argumento?
+
+### 3.7 El final 15/07/25 (tema 1; en el banco como G1 a G3)
+
+A ciegas, solo reglas: **3/7**. Un error de tema en cada problema:
+- *G1a, «¿se puede afirmar que **un equipo requiere más de un 4%** del tiempo respecto del otro equipo?»*: como el c) dice «se ajusta a la ley Normal», todo el problema quedaba como ajuste χ² y el a) no se resolvía. Es una **comparación de dos medias con datos agrupados** (H0: μB ≤ 1,04·μA, el de mayor media primero). Ahora «un equipo … más … respecto del otro» se reconoce como comparación, igual que «superior al de la otra» (final 15/12/25) o «diferencia … respecto» (2° parcial 10/11/25).
+- *G1b, «el tiempo especificado es un **máximo** de 11 minutos … estimar el porcentaje de operaciones que **cumplen**»*: la app contaba siempre las que **no** cumplen (r = 205 de 213). Lo pedido son las que cumplen: r = 8 (la clase 10 a 11). Ahora mira si el inciso dice «cumplen» o «no cumplen», y la conclusión nombra lo que se cuenta («operaciones del Equipo B que cumplen la especificación (tiempo ≤ 11 minutos por unidad)»).
+- *G2, «investigar la relación lineal … interpretar los estimadores … la influencia porcentual»*: la app lo tomaba como **proporción** por «porcentaje de defectuosos» (que es el nombre de Y). Es regresión simple: recta, validación, r² e IC de ρ². Ahora «influencia porcentual» y «estimadores» cuentan como regresión. Además, b1 de un Y en porcentaje se expresa en **puntos porcentuales** («disminuye en promedio 0,7504 puntos porcentuales por cada hora semanal adicional»).
+- *G3a, «si puede asegurar que el espesor promedio es mayor a **620μ**»*: el b) pide «el espesor promedio **y el desvío**», así que el tema salía «varianza» y el a) ensayaba σ² («faltan datos»). Además, «620μ» (la unidad pegada) no se leía como número. Ahora, si el planteo pregunta por la media, los incisos que no nombran el desvío son de μ (H0: μ ≤ 620, pesimista).
+- **Consenso con IA (después de corregir)**: en G3b las dos IA estimaron solo μ y las reglas μ y σ. Ahora, si lo de las reglas contiene lo de las IA y algo más, se eligen las reglas (sigue con ⚠️).
+- Resultados correctos: 1a) d* = 0,3244 > d*c = 0,2404 ⇒ se rechaza H0: el equipo B requiere más de un 4% del tiempo del A (F previo: no se rechaza, Sa amalgamado). 1b) P(0,0121 ≤ p ≤ 0,0851) = 0,99 (8 de 213). 1c) Normal: χ² = 16,979 > 7,8147 (ν = 3, con la última clase agrupada) ⇒ no sigue una Normal. 2) ŷ = 12,7256 − 0,7504·x; r = −0,9745; |t| = 13,734 > 1,8125; r² = 0,9497 ≥ 0,8 (uso técnico) ⇒ válido; P(0,8261 ≤ ρ² ≤ 0,9862) = 0,95. 3a) x̄ = 642,5 > x̄c = 632,9135 ⇒ se rechaza H0: se aconseja la operación. 3b) 620,1674 ≤ μ ≤ 664,8326 μ y 15,9711 ≤ σ ≤ 51,203 μ. 3c) n = 217 ⇒ **205 lotes más** (relación entre límites del desvío: B/A = 3,206 ⇒ 0,4·3,206).
+
+### 3.8 Regresión múltiple con las tablas en el enunciado (para el final)
+
+El profesor anticipó que en el final da **las tablas ya hechas** (candidatos y salida del Excel). Si el enunciado trae la tabla de candidatos (DET, Cp/p, R², S², PRESS) o la salida de «Regresión» del Excel, «Interpretar un enunciado» ahora la lee (antes daba «error» y había que ir a la página «Regresión múltiple»): el inciso «¿cuál es el mejor modelo?» hace el exploratorio con esa tabla y el de «verificar / interpretar» hace el confirmatorio con la salida del Excel. Controlar:
+- que la tabla tenga **todos** los renglones que trae el enunciado (la app dice «la tabla trae 5» de los 2^k − 1);
+- con qué criterio decide cada variable: **t(1 − α; n − p)** (pizarrón) o **p-valor** del Excel (bilateral). Si discrepan, la app lo marca: es la **duda abierta**; escribir cuál se usó;
+- que los nombres de x1, x2… sean los del enunciado («la temperatura media (x1)»).
+
+### 3.9 La redacción de la hoja en los temas IV a VIII (11 y 12/12)
+
+Revisé las conclusiones de los 3 finales reales, la guía entera y las tandas 1 a 7. Lo que la app escribía mal y ya corrige (sin IA):
+- **IV a VIII mezclaban lo de controlar con lo de copiar** («Regla del profesor…», «p. ej.», «completá…», «Ojo con el signo…», «⚠️ No se reconoció el uso del modelo»). Ahora van plegados en «Para controlar», como en I a III.
+- **Comparaciones y χ² concluían en símbolos** («Con α = 0,05, d = 1,2 cae en la zona de rechazo ⇒ se rechaza H0: δ = μ(…) − μ(…) > 0»). Ahora: «**Sí. Como d = 22,4783 p.p.m. es mayor que dc = 10,7231 p.p.m., se rechaza H0: se puede asegurar que las incrustaciones promedio del Procedimiento B son mayores que las del Procedimiento A.**» H0 y H1 también en palabras, con su razón, α en términos del problema y la distribución justificada. Lo mismo en el ensayo de β1 (regresión): «Como b1 = 34,5833 es mayor que b1c = 31,0294, se rechaza H0…».
+- **Sin IA la variable quedaba sin nombre** («la media poblacional», «la media del Antes»). Ahora la sacan las reglas del enunciado: «el espesor de deposición **promedio** de zinc», «resultados de rigidez (medido en…)», «la presión arterial sistólica (en mmHg)». **Controlar que sea lo que se mide** (en la guía hay casos raros: V-6 dice «el hilo promedio» por el encabezado de la tabla).
+- **Unidades cortadas**: «Tn/mm2» y «Kg/mm²» salían «Tn» y «Kg» (finales 12/12/24 y 15/12/25). Una sigla entre paréntesis («Desvío std. (S)», «Vasalli (V)») ya no se toma como unidad.
+- **«Cuántos más»** decía «205 unidades adicionales»: ahora usa lo que dice la pregunta («205 **lotes de piezas** más», «32 piezas prototipo más», «10 cerdos más»).
+- **Los grupos**: «del Antes / del Después» ⇒ «de antes / de después»; «de la nueva / del actual» ⇒ «de la línea nueva / de la línea actual» (el sustantivo del enunciado); «la Muestra 1 / 2» ⇒ «la marca Y / la marca X» cuando el nombre está antes de la media; «a la sin aditivo» ⇒ «a la resistencia promedio sin aditivo»; «el de la La Providencia» ⇒ «el de La Providencia»; «más de 1 minutos» ⇒ «1 minuto».
+- **χ²**: el sujeto de la pregunta en toda la conclusión («que el llenado de la máquina A no siga el modelo Normal»); con una tabla de valores, el encabezado («el número obtenido no sigue el modelo Uniforme discreto»); «Sí./No.» cuando la pregunta es por la afirmación («¿Se rechaza la afirmación del distribuidor?» ⇒ «No. Como χ² = 2 no es mayor que…»). Independencia: «H0: el color es independiente de tener o no reclamo».
+- **Regresión múltiple**: dice **con qué α** y nombra las variables: «Con α = 0,05, en el análisis individual (H0: βi = 0) solo x3 (edad) aporta significativamente a la explicación del tiempo de realización de la prueba; x1 (estatura) y x2 (peso) no aportan: hay que sacarlas del modelo y rehacer la regresión sin ellas». Antes: «solo x3 aporta(n)… sacarla(s)».
+- **Con IA (redacción por partes)**: en R4 se borraba la cuenta de |t_obs| y el fractil de la validación (la frase del α elegido arrastraba la de la cuenta). Corregido: una oración con cuentas ya no se borra. Medido en los 25 exámenes: 0 números inventados y 0 fallas salvo Q1. La validación ahora decide como el resto: «Como |t_obs| = 3,0876 es mayor que t(0,95; 3) = 2,3534, se rechaza H0».
+- **Sigue igual**: Q1 (enunciado contradictorio, §3.3).
+
+### 3.10 La hoja contra el pizarrón del profesor (15/12)
+
+Comparé la hoja de la app, sin IA y con IA, con los 24 ejercicios que el profesor resolvió en clase (I-1 a VII-13) y revisé las conclusiones de los exámenes reales y de las tandas 1 a 7. Lo que estaba mal y ya se corrigió:
+- **«Sí/No» al revés en χ²** (U7): «¿Se puede **sostener** que los accidentes ocurren con la **misma** frecuencia…?» con χ² en la zona de rechazo respondía «**Sí**», y es **No**: la pregunta afirma H0 (el modelo). Ahora la app separa si la pregunta afirma H0 (sostener, admitir, suponer, aceptar, «la misma», «iguales», «se cumple», «independiente») o H1 («cargado», «difieren», «depende», «existe relación», «rechazar la afirmación»). **Controlar siempre**: si se rechaza H0 y la pregunta afirma el modelo o la igualdad, la respuesta es «No».
+- **Faltaba el «Sí/No»** en contingencia y en ajuste: «¿Depende…?», «¿es independiente…?», «¿son los mismos…?», «¿se está cumpliendo el plan comercial?», «¿Se puede rechazar la afirmación de que… Gumbel del mínimo?» (VI-15a ⇒ Sí), «Puede garantizar que… se ajusta a la ley Exponencial» (P1 ⇒ No).
+- **La conclusión ahora contesta lo que se preguntó**: VI-10 «…es decir, que este dado está cargado»; VI-13 «…es decir, que hubo cambios respecto del patrón histórico de ventas». En cambio, ya no repite H1 con otras palabras (I-33: «…mayor que 10,25 minutos, es decir, que el tiempo medio de armado es mayor de 10,25 minutos»).
+- **VI-15 (varios modelos)**: el α del bloque Weibull decía «no sigue el modelo **Gumbel**», y el segundo modelo concluía «Con α = 0,01 no se rechaza H0» sin la comparación. Ahora cada modelo tiene su α y su «Como χ² = 8,3167 no es mayor que χ²(0,99; 4) = 13,2767…».
+- **Un paso que faltaba**: los IC de IV, V y regresión no decían de dónde sale el fractil. Ahora llevan «**Confianza**: 1 − α = 0,95 ⇒ α = 0,05; con dos límites, α/2 en cada cola», y con un solo límite («como mínimo», «como máximo») «α entero (no α/2)», como en I a III.
+- **El desarrollo y la conclusión redondeaban distinto** (IV-1: [0,2036 ; 1,1135] arriba y 0,2035 y 1,1136 abajo; VII-13: −0,7386 / −0,7385, «21,477»). Ahora el desarrollo también va hacia afuera con 4 decimales.
+- **Diseños**: la RD lleva el rótulo «**RD**:» y no se repite en los pasos (I-8, II-12a, III-11a). II-12c decía «Sc = 6,12»: ahora 6,1147.
+- **«la sucursal»** salía «el sucursal».
 
 ### Checklist del 1er parcial (antes de entregar)
 - [ ] Diseño: las 4 probabilidades leídas bien (cuál es α, cuál 1 − β), Z(1−α) y Z(1−β) con valor, n entero superior, x̄c con ese n, CR y RD.
@@ -271,5 +323,7 @@ Problemas 1 y 3 (el 2, proporción, está aparte). A ciegas, antes de corregir: 
 | 2° parcial 19/11/26, problemas 1 y 3 (el real) | 1/4 | 0 (pero «una sola lectura» y «sin consenso» mal) |
 | Ejercicios inventados de una población (tanda 6, 01/12/26) | 16/20 | 2 |
 | Ejercicios inventados de una población (tanda 7, 01/12/26) | 7/12 | 3 (uno era de la referencia) |
+| Recuperatorio del 1er parcial 03/12/26 (el real), solo reglas | 0/5 | — |
+| Final 15/07/25 (G), solo reglas | 3/7 | — |
 
 Después de cada uno se corrigieron las reglas (hoy acierta todos los del banco), pero **cada examen nuevo trajo errores nuevos**: hay que contar con que en el parcial aparezcan uno o dos.

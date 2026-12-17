@@ -123,7 +123,7 @@ st.caption("Si el problema no tiene incisos dejalos vacíos: la pregunta se toma
 
 with st.expander("📋 Tabla de datos (regresión, frecuencias por clase, contingencia, muestras apareadas)",
                  expanded=bool(ss.get("tabla_txt"))):
-    st.text_area("Pegá la tabla: primer renglón con los encabezados y una fila por renglón (separá con | ; o tab). "
+    st.text_area("Pegá la tabla: una fila por renglón (separá con | ; tab o «, »; el renglón de encabezados es opcional). "
                  "Si la dejás vacía, se busca la tabla dentro del planteo.", key="tabla_txt", height=150,
                  placeholder="Área sembrada (en 10^6 ha) | PBI (en millones de U$s)\n3,0402 | 8,014\n2,9819 | 7,891")
     if st.button("Buscar la tabla en el planteo"):

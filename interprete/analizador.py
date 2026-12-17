@@ -211,9 +211,11 @@ P_CHI_CONT = [r"(?<!muestras )(?<!controles )(?<!ensayos )(?<!pruebas )independ"
               r"(variado|variacion|difieren|diferentes)[^.]{0,40}(porcentaje|proporci)",
               r"relacion entre el color", r"de una? (semana|mes|turno|dia|planta|zona|local|sucursal|lote) a otr[ao]",
               r"\b([3-9]|tres|cuatro|cinco) (plantas|turnos|locales|zonas|areas|grupos|semanas|localidades)\b"]
-P_REGRESION = [r"regresion|modelo lineal general|doble logaritmic|modelo logaritmico|σ\s*(x\s*[·.*]?\s*y|y\s*[·.*]?\s*x)\s*=",
+P_REGRESION = [r"regresion|modelo lineal general|modelos? candidatos?|\bcp\s*/\s*p\b|\bpress\b|estadistico t\b|doble logaritmic|modelo logaritmico|σ\s*(x\s*[·.*]?\s*y|y\s*[·.*]?\s*x)\s*=",
                r"correlacion",
                r"minimos cuadrados", r"\brecta\b", r"pronostic", r"relacion lineal",
+               # 'determinar y estimar la influencia porcentual que tiene el entrenamiento' (final 15/07/25): r² / ρ²
+               r"influencia porcentual|coeficiente de determinacion",
                r"linealmente", r"asociacion lineal", r"en funcion de", r"variables? (independiente|dependiente|a explicar)",
                r"combinacion lineal", r"\bx\s*1\b.{0,200}\bx\s*2\b", r"relacionada con", r"predecir",
                r"relacion entre (el|la|los|las) [a-z ]{3,60} y (el|la|los|las|su)\b", r"ecuacion para",
@@ -579,6 +581,23 @@ def extraer_datos_lista(an: Analisis, t: Texto):
         return
     an.evidencias.append(Evidencia("datos", valores, t.texto[lista.ini:lista.fin],
                                    "lista de datos crudos → se calculan n, x̄ y S"))
+
+
+def n_contra_datos(an: Analisis):
+    """El enunciado dice «se tomaron 15 piezas» pero trae 13 datos (recuperatorio del 1er parcial 03/12/26): n, x̄ y S
+    salen de los datos que hay, n = 13 (ν = 12), y se avisa. Antes la app mezclaba x̄ y S de 13 datos con n = 15."""
+    datos, n = an.datos.get("datos"), an.datos.get("n")
+    if not datos or not n or an.datos.get("medias_periodo") or int(n) == len(datos):
+        return
+    an.avisos.append(f"El enunciado dice n = {int(n)}, pero hay {len(datos)} datos: se trabaja con los datos que hay, "
+                     f"n = {len(datos)} (ν = {len(datos) - 1}). Aclaralo en la hoja («el enunciado dice {int(n)} pero "
+                     f"se dan {len(datos)} valores; se usan los {len(datos)}»).")
+    an.datos["n_enunciado"] = int(n)
+    an.datos["n"] = len(datos)
+    for e in an.evidencias:
+        if e.clave == "n":
+            e.valor, e.motivo = len(datos), (f"tamaño de la muestra: los {len(datos)} datos dados (el enunciado dice "
+                                             f"{int(n)})")
 
 
 def ajustar_escala(an: Analisis):
@@ -1252,28 +1271,32 @@ def _paralelo_dos_muestras(an: Analisis, t: Texto, posiciones: Dict[str, Numero]
             break
     if all(re.fullmatch(r"Muestra \d", an.datos.get(f"nombre{j}") or "Muestra 1") for j in (1, 2)):
         # 'de la marca B' ... 'de la marca A': los nombres de los grupos
-        noms = []
-        for j in (1, 2):
-            n = posiciones.get(f"n{j}") or posiciones.get(f"xbar{j}")
-            if n is None:
-                return
+        _PATRON = r"\b[a-záéíóúñ]{3,}\s+[“\"]?(?:[A-Z][0-9]?|[1-9](?![,.]?\d))\b(?![a-záéíóúñ\d])"
+
+        def _nombre_cerca(n):
             base = n.ini
             ventana = re.split(r"[.;]\s|,\s*\d", t.norm[base:n.fin + 45])[0]
             m = re.search(r"\b" + RE_RAZON_GRUPO + r"\s+[“\"]?([a-z0-9]{1,3})\b", ventana)
             if not m:
                 # por la forma: un sustantivo y una letra mayúscula suelta ('el centro A', 'la planta B')
-                cruda = t.texto[base:base + len(ventana)]
-                m = re.search(r"\b[a-záéíóúñ]{3,}\s+[“\"]?(?:[A-Z][0-9]?|[1-9](?![,.]?\d))\b(?![a-záéíóúñ\d])", cruda)
-                if not m and n is posiciones.get(f"n{j}"):
-                    # el nombre puede estar justo antes del tamaño: 'En el centro A se midieron 25 llamadas'
-                    previo = re.split(r"[.;]\s", t.texto[max(0, base - 60):base])[-1]
-                    m2 = list(re.finditer(r"\b[a-záéíóúñ]{3,}\s+[“\"]?(?:[A-Z][0-9]?|[1-9](?![,.]?\d))\b(?![a-záéíóúñ\d])", previo))
-                    if m2:
-                        noms.append(m2[-1].group(0).replace("“", "").replace('"', ""))
-                        continue
-                if not m:
-                    return
-            noms.append(t.texto[base + m.start():base + m.end()].replace("“", "").replace('"', ""))
+                m = re.search(_PATRON, t.texto[base:base + len(ventana)])
+            if m:
+                return t.texto[base + m.start():base + m.end()]
+            # el nombre puede estar justo antes: 'En el centro A se midieron 25 llamadas', 'Las lámparas de la
+            # marca Y, que la empresa usa hoy, duraron en promedio 1.050 horas' (final: N4)
+            previo = re.split(r"[.;]\s", t.texto[max(0, base - 60):base])[-1]
+            m2 = list(re.finditer(_PATRON, previo))
+            return m2[-1].group(0) if m2 else None
+
+        noms = []
+        for j in (1, 2):
+            cands = [c for c in (posiciones.get(f"n{j}"), posiciones.get(f"xbar{j}")) if c is not None]
+            if not cands:
+                return
+            nom = next((x for x in map(_nombre_cerca, cands) if x), None)
+            if not nom:
+                return
+            noms.append(nom.replace("“", "").replace('"', ""))
         if normalizar(noms[0]) != normalizar(noms[1]):
             an.datos["nombre1"], an.datos["nombre2"] = noms
             an.evidencias.append(Evidencia("nombre1", noms[0], "", "grupo de la muestra 1 nombrado en el texto"))
@@ -2447,7 +2470,9 @@ def extraer_params_inciso(inc: Inciso, an: Analisis, previo: Dict):
     nombra_los_dos = _hay(r"(promedio|\bmedi[oa]\b)", norm) and _hay(r"(desvio|desviacion|varianza)", norm)
     # 'estimar la rigidez promedio y el desvío estándar' (final 15/12/25): dos IC aunque no haya umbrales
     if an.datos.get("doble") or (tema == "varianza" and inc.tipo == "ic" and nombra_los_dos and an.datos.get("datos")):
-        if (inc.tipo == "ensayo" and not _hay(r"(desvio|desviacion|varianza)", norm)) or \
+        # «¿… no se cumplen los registros (promedio y desvío estándar)?» (recuperatorio 03/12/26) nombra los dos ⇒
+        # los dos ensayos (antes solo se hacía el del desvío)
+        if (inc.tipo == "ensayo" and (nombra_los_dos or not _hay(r"(desvio|desviacion|varianza)", norm))) or \
                 (inc.tipo == "ic" and nombra_los_dos):
             p["ambos"] = True
             inc.razones.append("Se piden los dos parámetros (doble condición): se calcula para la media y para el desvío."
@@ -2586,11 +2611,14 @@ def doble_condicion(an: Analisis, t: Texto) -> bool:
     # cada condición tiene su propia dirección ('media MAYOR a 4,6 y desvío MENOR a 0,55')
     g = m.groups()
     dir_mu, dir_sigma = (g[1], g[3]) if g[0] else (g[7], g[5])
+    # «debe ser como máximo de 0,405 … con un desvío estándar máximo de 0,0056» (recuperatorio 03/12/26): «como
+    # máximo» es la misma especificación que «máximo» (antes daba cola izquierda y criterio pesimista)
+    if re.search(r"(maxim|minim)", dir_mu) and re.search(r"(maxim|minim)", dir_sigma):
+        dir_mu, dir_sigma = re.sub(r"^como ", "", dir_mu), re.sub(r"^como ", "", dir_sigma)
     an.datos["tail_mu"], an.datos["tail_sigma"] = _cola_de(dir_mu), _cola_de(dir_sigma)
     an.evidencias.append(Evidencia("doble", True, t.norm[m.start():m.end()],
                                    "la decisión depende de la media Y del desvío: hay que hacer los dos ensayos"))
-    an.razones_tema.append("Doble condición (media y desvío): se ensayan μ y σ por separado y la decisión exige "
-                           "rechazar las dos H0.")
+    an.razones_tema.append("Doble condición (media y desvío): se ensayan μ y σ por separado.")
     # las dos condiciones son las que habilitan la decisión (usar el lote para primera, comprar, faenar): eso es lo que
     # se quiere probar y va en H1 → criterio PESIMISTA, aunque el enunciado hable de «control del lote» (1er parcial
     # 29/04/25, tema 1, 2a: el alumno planteó optimista y el profesor puso «M» y marcó «P»)
@@ -2600,7 +2628,9 @@ def doble_condicion(an: Analisis, t: Texto) -> bool:
         an.criterio = "optimista"
         an.criterio_razon = ("Las dos condiciones son especificaciones (máximos / mínimos): H0 supone que se cumplen "
                              "(criterio OPTIMISTA) y se rechaza si la muestra muestra que alguna no se cumple.")
+        an.razones_tema.append("Son especificaciones: alcanza con rechazar una H0 para asegurar que no se cumple.")
     else:
+        an.razones_tema.append("La decisión exige rechazar las dos H0.")
         an.criterio = "pesimista"
         an.criterio_razon = ("La decisión se toma solo si se cumplen las DOS condiciones (media y desvío): eso es lo "
                              "que se quiere probar y va en H1; H0 supone que no se cumplen (criterio PESIMISTA), "
@@ -2992,14 +3022,44 @@ RE_PROP_INCISO = (r"(porcentaje|proporcion|fraccion) de [a-z ]{0,30}(mal[oa]s|de
                   r"buen[oa]s|sin defectos?|rechazad)")
 
 
+RE_DISPERSION = r"(desvio|desviacion|varianza|variabilidad|dispersion|regularidad)"
+
+
+def planteo_de_la_media(an: Analisis, t: Texto):
+    """El planteo afirma algo de la MEDIA ('si puede asegurar que el espesor promedio es mayor a 620μ') y la varianza
+    aparece recién en un inciso ('estimar el espesor promedio y el desvío'): el tema global sale «varianza» por los
+    incisos, pero la pregunta del planteo (¿aconsejaría…?) es un ensayo de μ (final 15/07/25, problema 3: la app
+    ensayaba σ² y daba «faltan datos»). Se guarda μ₀ para los incisos que no nombran la dispersión."""
+    if an.tema != "varianza" or an.datos.get("doble") or not an.datos.get("datos") or _hay(RE_DISPERSION, t.norm):
+        return
+    if not _hay(r"(promedio|\bmedi[oa]\b)[^.?]{0,40}(mayor|menor|superior|inferior|supera|no supera|al menos|como minimo|"
+                r"como maximo|minimo|maximo)\b", t.norm):
+        return
+    extraer_media(an, t, solo_mu0=True)
+    if "mu0" in an.datos:
+        an.datos["planteo_media"] = True
+        an.razones_tema.append("El planteo pregunta por la MEDIA (μ₀ = " + fmt(an.datos["mu0"]) + "): los incisos que no "
+                               "nombran el desvío se resuelven como ensayo / estimación de μ.")
+
+
 def tema_de_inciso(norm: str, an: Analisis) -> str:
     """Un inciso puede preguntar por otro parámetro que el del planteo:
     - en un problema de media, 'estimar el porcentaje de piezas malas' es una proporción;
     - en una doble condición (media y desvío), un inciso que solo habla del promedio es de la media."""
     if an.tema in ("media", "varianza") and _hay(RE_PROP_INCISO, norm):
         return "proporcion"
+    if an.tema == "varianza" and an.datos.get("planteo_media") and not _hay(RE_DISPERSION, norm) and \
+            not _hay(r"\berror(es)?\b|relacion entre (los )?limites", norm):
+        return "media"
     if an.tema == "varianza" and an.datos.get("doble") and _hay(r"(promedio|\bmedia\b)", norm) \
             and not _hay(r"(desvio|desviacion|varianza|variabilidad)", norm):
+        return "media"
+    # «¿cuántas piezas más … para disminuir un 40% el ERROR de estimación anterior?» después de estimar μ y σ
+    # (recuperatorio 03/12/26): el error de estimación es el de la media; el IC de σ se mide con la relación entre
+    # límites (E1c: «reducir … la relación de la estimación del desvío»). Antes se tomaba como relación de σ.
+    if an.tema == "varianza" and _hay(r"\berror(es)?\b", norm) and \
+            not _hay(r"(desvio|desviacion|varianza|variabilidad|relacion|cociente)", norm) and \
+            (an.datos.get("doble") or any(i.params.get("ambos") for i in an.incisos)):
         return "media"
     return an.tema
 
@@ -3344,7 +3404,10 @@ def analizar(planteo: str, incisos: Optional[IncisosIn] = None, tablas: Optional
             an.tema = "dos_varianzas" if an.tema == "varianza" else "dos_medias"
             an.razones_tema = [f"La tabla resume dos grupos ({g.nombres[0]} y {g.nombres[1]}: n, x̄, S): comparación de "
                                f"{'2 varianzas' if an.tema == 'dos_varianzas' else '2 medias'}."]
-    if not tema and an.tema == "media" and (_cuenta(P_REGRESION, t_total.norm) >= 1 or _tabla_de_variables(an.tablas, xy=True)) \
+    # (también desde «proporción»: 'porcentaje de defectuosos' es el nombre de la variable Y, no un parámetro p; final
+    # 15/07/25, problema 2)
+    if not tema and (an.tema == "media" or (an.tema == "proporcion" and _cuenta(P_REGRESION, t_total.norm) >= 1)) and \
+            (_cuenta(P_REGRESION, t_total.norm) >= 1 or _tabla_de_variables(an.tablas, xy=True)) \
             and _tabla_de_variables(an.tablas):
         an.tema = "regresion"
         an.razones_tema = ["Hay una tabla con dos o más variables medidas sobre los mismos casos y el enunciado habla de "
@@ -3470,7 +3533,9 @@ def analizar(planteo: str, incisos: Optional[IncisosIn] = None, tablas: Optional
         ajustar_escala(an)
         if an.tema == "varianza" and "desvio" in an.datos:
             an.datos.setdefault("sigma_conocido", False)
+        n_contra_datos(an)
         doble_condicion(an, t)
+        planteo_de_la_media(an, t)
     elif an.tema in ("dos_medias", "dos_varianzas"):
         posiciones = extraer_dos_muestras(an, t)
         if an.tema == "dos_varianzas":
@@ -3586,7 +3651,7 @@ def analizar(planteo: str, incisos: Optional[IncisosIn] = None, tablas: Optional
     if an.datos.get("n") and "cosa_muestra" not in an.datos:
         # «10 corridas», «20 ovillos», «36 paquetes»: lo que nombra el enunciado, para la RD (el profesor, 27/08: «se
         # realiza una prueba de 10 corridas de igual recorrido…»); unidades de medida y plazos no son cosas
-        m = re.search(r"(?<![\d.,])" + str(int(an.datos["n"])) + r"\s+([A-Za-záéíóúñü]{3,}s)\b", an.planteo)
+        m = re.search(r"(?<![\d.,])" + str(int(an.datos.get("n_enunciado", an.datos["n"]))) + r"\s+([A-Za-záéíóúñü]{3,}s)\b", an.planteo)
         if m and not re.fullmatch(r"(minutos|segundos|horas|d[ií]as|semanas|meses|años|gramos|kilos|kilogramos|"
                                   r"litros|metros|cent[ií]metros|mil[ií]metros|veces|pesos|d[oó]lares|puntos|grados|"
                                   r"unidades|personas)", m.group(1).lower()):
@@ -3625,9 +3690,27 @@ def analizar(planteo: str, incisos: Optional[IncisosIn] = None, tablas: Optional
             an.datos.setdefault("unidad", vt[1])
             an.evidencias.append(Evidencia("variable", f"{vt[0]} ({vt[1]})", "", "encabezado de la columna de clases "
                                                                               "de la tabla (paso 1: la variable con su unidad)"))
+        elif an.tema == "chi_ajuste":
+            from .variable import variable_de_tabla_discreta
+            vx = variable_de_tabla_discreta(an.tablas)
+            if vx:
+                an.datos["variable"] = vx
+                an.evidencias.append(Evidencia("variable", vx, "", "encabezado de la columna de valores de la tabla "
+                                                                   "(paso 1: lo que se observa)"))
+        elif an.tema in ("media", "varianza", "dos_medias", "dos_varianzas"):
+            # «el espesor de deposición promedio de zinc», «resultados de rigidez (medido en…)»: lo que se mide, sin IA
+            from .variable import variable_del_texto
+            vx = variable_del_texto(an.planteo + " " + " ".join(i.texto for i in an.incisos))
+            if vx:
+                an.datos["variable"] = vx
+                an.evidencias.append(Evidencia("variable", vx, "", "lo que se mide, dicho en el enunciado (paso 1: "
+                                                                   "la variable en palabras; controlala)"))
     if an.tema in TEMAS_VARIABLE and "unidad" not in an.datos:
         texto_u = an.planteo + " " + " ".join(i.texto for i in an.incisos)
         u = detectar_unidad(texto_u, an.datos) or unidad_en_palabras(texto_u)
+        if not u and an.tema in ("media", "varianza", "dos_medias", "dos_varianzas"):
+            from .variable import unidad_del_parentesis
+            u = unidad_del_parentesis(texto_u)
         if u:
             an.datos["unidad"] = u
             an.evidencias.append(Evidencia("unidad", u, "", "unidad que acompaña a los datos (paso 1: la variable con su unidad)"))

@@ -130,8 +130,9 @@ def test_sin_ia_util_queda_la_resolucion_del_solver(ia):
     # lo que se cuenta lo nombran las reglas («fallas» en el enunciado); sin eso quedaría el hueco ⟨qué se cuenta⟩
     assert "r = cantidad de unidades con fallas" in red.texto and "123" not in red.texto
     assert "r_c = 12" in red.texto
+    # lo que se mide también lo dicen las reglas («la productividad promedio» en el enunciado): no queda el hueco
     red = rp.redactar_por_partes(_examen("E2"), hilos=1)
-    assert "⟨qué se mide" in red.texto and "⚠️ Quedaron huecos" in red.texto
+    assert "X = productividad, en piezas por minuto." in red.texto and "123" not in red.texto
 
 
 def test_numeros_al_pie_de_la_letra_y_con_su_signo():
@@ -164,7 +165,7 @@ def test_una_proporcion_dentro_de_otro_tema_lleva_su_propio_nombre(ia):
 def test_afirmar_en_una_comparacion_va_en_h1():
     an = _examen("P2")
     a = resolver(an)[0]
-    just = next(p for p in a.pasos if p.startswith("**Justificación de H0"))
+    just = next(p for p in a.pasos + a.notas if p.startswith("**Justificación de H0"))
     assert "El enunciado dice qué se quiere probar" in just and "Criterio optimista" not in just
 
 
@@ -188,7 +189,10 @@ def test_un_nombre_cruzado_no_pasa(ia):
             return json.dumps({"nombre": "marca X" if "1.050" in mensajes[-1]["content"] else "marca Y"})
         return IAFalsa({"variable": "duración de una lámpara"}, rechaza=False)(mensajes, **kw)
     ia(chat)
-    red = rp.redactar_por_partes(_examen_nuevo("N4"), hilos=1)
+    an = _examen_nuevo("N4")
+    assert (an.datos["nombre1"], an.datos["nombre2"]) == ("marca Y", "marca X")   # las reglas ya los nombran
+    an.datos["nombre1"], an.datos["nombre2"] = "Muestra 1", "Muestra 2"            # sin eso, los pide a la IA
+    red = rp.redactar_por_partes(an, hilos=1)
     assert any("misma oración" in d for d in red.descartados)
 
 
@@ -199,7 +203,7 @@ def _examen_nuevo(ident):
 
 def test_ejercicios_nuevos_lo_que_se_quiere_probar_nombres_y_r_de_un_porcentaje():
     n2 = resolver(_examen_nuevo("N2"))[0]
-    just = next(p for p in n2.pasos if p.startswith("**Justificación"))
+    just = next(p for p in n2.pasos + n2.notas if p.startswith("**Justificación"))
     assert "demuestra que su espesor es más regular" in just and "Criterio optimista" not in just
     n3 = resolver(_examen_nuevo("N3"))[0]
     assert "μ(Antes) - μ(Después)" in n3.resumen                  # sin el salto de línea del renglón «Antes: …»

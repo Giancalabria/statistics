@@ -101,7 +101,7 @@ def test_contingencia_sin_nombres_usa_fila_y_columna():
     an.datos["tabla"] = [[10, 20, 5], [30, 40, 15]]   # editada a mano: las columnas ya no son las del enunciado
     pasos = "\n".join(resolver(an)[0].pasos)
     assert "| a | 10 | 20 | 5 |" in pasos                  # las filas siguen siendo las mismas
-    assert "Columna 1, Columna 2 y Columna 3" in pasos and "| X |" not in pasos
+    assert "Columna 1, Columna 2 o Columna 3" in pasos and "| X |" not in pasos
 
 
 # ---------------------------------------------------------------- regresión simple

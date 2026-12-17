@@ -43,7 +43,9 @@ def test_comparacion_difieren_unilateral_sin_bilateral():
     assert inc.params["tail"] == "derecha" and inc.params["bilateral_pregunta"]
     # el profesor: «jamás me planteen una hipótesis bilateral en comparación» → ya no hay referencia bilateral
     assert not any("bilateral" in p and "Referencia" in p for p in res[0].pasos)
-    assert any(p.startswith("**Orientación**") for p in res[0].pasos)
+    # la orientación (la muestra orienta) queda en la razón de H0 de la hoja; el párrafo largo, para controlar
+    assert any("sin dirección" in p and "la muestra orienta" in p for p in res[0].pasos)
+    assert any(p.startswith("**Orientación**") for p in res[0].pasos + res[0].notas)
 
 
 def test_beta_dos_medias():

@@ -1,7 +1,9 @@
-# Plan de estudio: recuperatorio del 1er parcial de Estadística Aplicada
+# Plan de estudio: final de Estadística Aplicada
 
-- **Próximo objetivo: RECUPERATORIO DEL 1er PARCIAL.** Fecha: **pendiente** (confirmar en el campus; el recuperatorio cae en la misma fecha que el final anticipado).
-- **Entra (1er parcial):** estimación por intervalos de μ (σ conocido y desconocido), σ / σ² y p; ensayos de μ, σ² y p con una muestra; diseño de la prueba (n con α y β, x̄c / condición de rechazo y regla de decisión); β / potencia para un valor alternativo; n para reducir el error de estimación en un %; «cuántos más hay que medir». Ver la sección «Recuperatorio del 1er parcial» de [EXAMEN.md](EXAMEN.md).
+- **Próximo objetivo: FINAL.** Fecha: **a confirmar en el campus** (el 06/08 el profesor dijo «el final regular es el 17/12»; el 29/10 se oyó «21 de diciembre»).
+- **Entra en el final: toda la materia (temas I a VIII de la guía), regresión múltiple incluida.** El profesor: «en el final tomo todo» (06/08); «regresión múltiple… esto es para el final» (12/11); «puede entrar por el final toda la materia, no voy a tomar todo, pero puede ser que en algún tema entre» (26/11, última clase teórica). No se mencionó ningún otro tema nuevo. También avisó (26/11): «en un final no lo voy a perdonar… les voy a poner mal al que no desarrolle los problemas como se deben desarrollar» (como en los resueltos de la guía y el apunte).
+- **Formato de los finales reales** (15/12/25 y 15/07/25, fotos en `D:\UADE\Estadistica\Finales`): 3 problemas, 3 horas, se aprueba con el 60%. Cada problema mezcla temas sobre los mismos datos: dos medias con tabla de clases + IC de p + ajuste χ²; regresión simple (recta, validación, r² e IC de ρ², IC de β₁); una población (ensayo de μ, IC de μ y σ, «cuántos más»).
+- **Recuperatorio del 1er parcial**: rendido el 03/12/2026 (en el banco como `V1`; con la app fallaron todos los incisos y se corrigió después).
 - **2° parcial: rendido el 19/11/2026** (tema 2). Notas por inciso: **1a Mal** (faltaron H0/H1), **1b Bien**, **1c Bien −** (χ² dudoso), **2a Bien −** (mal la conclusión), **2b R** (mal el paso a paso: «¿cómo obtuvo los resultados?»), **3 Mal** (faltó el modelo). Enunciado y correcciones en el banco (`U2`) y abajo.
 - **Materia:** Estadística Aplicada (UADE). Docente: Ing. Sergio Aníbal Dopazo. Final obligatorio; se recupera **un solo** parcial.
 - **Herramientas en el examen:** apuntes, computadora con programas propios (este repo, con la IA local), *Probability Distributions*, Excel y calculadora. Wifi apagado y celular en modo avión.
@@ -44,7 +46,28 @@ Cada examen nuevo sirve además como **prueba a ciegas de la app** (se corre `py
 
 > Actualizar al final de cada sesión.
 
-**Última actualización:** 01/12/2026 — **preparación del recuperatorio del 1er parcial (jueves 03/12).**
+**Última actualización:** 15/12/2026 — **preparación del final.**
+
+### Final (desde el 08/12)
+
+- **15/12: la hoja contra el pizarrón del profesor** (`GUIA_CONTROL.md` §3.10). Comparé la app, sin IA y con IA, con los 24 ejercicios resueltos en clase y revisé las conclusiones de exámenes y tandas. Corregido:
+  - un «Sí» al revés en χ² (U7: la pregunta afirmaba el modelo y se rechazaba H0);
+  - el «Sí/No» que faltaba en contingencia y ajuste;
+  - la conclusión que contesta lo preguntado («el dado está cargado», «hubo cambios respecto del patrón histórico») sin repetir H1;
+  - la decisión con su comparación en cada modelo de χ² (VI-15);
+  - el paso «Confianza» (α/2, o α entero con un solo límite) en los IC de IV, V y regresión;
+  - el mismo redondeo hacia afuera en el desarrollo y en la conclusión;
+  - la RD de los diseños con su rótulo y sin repetirse.
+  **Con IA (por partes)**: 0 números inventados en los 25 exámenes, en I a III y en los 24 de clase; pasos del pizarrón 90/90; números del pizarrón 239/257 (los que faltan son de alternativas, como la normal en III-11 y III-16, o del redondeo del profesor). Fallas solo en Q1. **Sin cambios en los resultados**: guía 532/536, exámenes 55/58, clase 56/56, tandas 1 a 7 completas, 678 tests.
+- **11 y 12/12: redacción de la hoja en los temas IV a VIII** (`GUIA_CONTROL.md` §3.9). Revisadas las conclusiones de los 3 finales reales, la guía y las tandas 1 a 7. Ahora IV a VIII separan lo que se copia de lo que es para controlar (como I a III); comparaciones, χ² y el ensayo de β1 concluyen contra el crítico y en palabras del problema; sin IA, la variable y la unidad salen del enunciado («espesor de deposición de zinc», «Tn/mm2»); «cuántos más» con lo que pregunta el inciso («205 lotes de piezas más»); grupos y artículos («de la línea nueva», «de antes»); la múltiple dice con qué α y nombra las variables. **Sin cambios en los resultados**: guía 532/536, exámenes reales 55/58 (Q1), tandas 1 a 7 completas, clase 56/56, 678 tests. Redacción con IA por partes en los 25 exámenes: 0 números inventados, fallas solo en Q1.
+- **Controlar en el examen** (nuevo): la variable que nombra la app sin IA tiene que ser lo que se mide.
+
+- **Qué entra**: revisadas las transcripciones de las 17 clases (NotebookLM). Toda la materia; lo único nuevo respecto de los parciales es la **regresión múltiple** (clases del 12/11 y 26/11, `REGLAS_PROFESOR.md` §10.3). Las del 12/11 y 26/11 son las últimas grabaciones: no hubo más clases teóricas.
+- **Final 15/07/25 (nuevo, en el banco como `G1` a `G3`)**: a ciegas, solo reglas, **3/7**. Un error de tema en cada problema (detalle en `GUIA_CONTROL.md` §3.7): «un equipo requiere más de un 4% respecto del otro» no se veía como dos medias; «porcentaje que **cumplen**» contaba las que no cumplen; «porcentaje de defectuosos» como Y de una regresión se tomaba como proporción; «620μ» no se leía y el ensayo de μ salía como de σ². Corregido con reglas generales: **7/7** con reglas y consenso con IA sin equivocados.
+- **Regresión múltiple con las tablas en el enunciado**: «Interpretar un enunciado» ahora lee la tabla de candidatos y la salida del Excel pegadas en el enunciado (antes daba «error»; solo andaba la página «Regresión múltiple»). `GUIA_CONTROL.md` §3.8.
+- **Sin cambios en lo que ya andaba**: guía 532/536, exámenes reales 55/58 con reglas (falla Q1, como siempre), tandas 1 a 7 completas, clase 56/56, 679 tests.
+- **Pendiente**: practicar el final 15/07/25 y el 15/12/25 (P) con la app, sin mirar la resolución (`GUIA_CONTROL.md` §3.7 tiene la referencia); practicar una múltiple con tablas dadas; confirmar la fecha del final; preguntar la duda del confirmatorio (t(1 − α) o p-valor bilateral del Excel).
+
 
 ### Recuperatorio del 1er parcial (desde el 27/11) — jueves 03/12/2026
 
@@ -142,6 +165,8 @@ Están en `datos/examenes_reales.json`, con la referencia de cada inciso.
 | E1–E2 | 1° parcial 29/04/25 tema 2 (corregido) | μ y σ² con doble condición; diseño con α y β | no |
 | D1–D2 | 1° parcial 29/04/25 tema 1 (PDF corregido, nota 7) | diseño μ con α y β, β; doble condición μ y σ, IC, cuántos más | no |
 | U2 | 2° parcial 19/11/26 (el mío), problema 2 | ensayo e IC de p (con lo contado al revés) | sí (2a B−, 2b R) |
+| V1 | Recuperatorio del 1er parcial 03/12/26 (el real) | μ y σ con doble especificación, β, cuántos más, IC | — |
+| G1–G3 | Final 15/07/25 (tema 1) | dos medias con tabla de clases + IC de p + ajuste Normal; regresión simple; μ (ensayo, IC de μ y σ, cuántos más) | no |
 
 Si consigo más exámenes (sobre todo 2° parciales corregidos), son lo más valioso: se agregan al banco y se usan como práctica y como prueba a ciegas.
 

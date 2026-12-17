@@ -44,7 +44,7 @@ def test_I_10_aditivo():
 
 def test_I_10_con_la_variable_escrita():
     _, (a, *_) = _resolver("I-10", variable="consumo de combustible de un automóvil en el recorrido")
-    assert "asegurar que la media de consumo de combustible de un automóvil en el recorrido es menor que 11,2 litros" \
+    assert "asegurar que la media del consumo de combustible de un automóvil en el recorrido es menor que 11,2 litros" \
         in a.conclusion
 
 
@@ -149,9 +149,9 @@ def test_IV_4_hiladoras():
     an, (a, b, c) = _resolver("IV-4")
     assert an.datos["accion"] == "reacondicionar a nuevo las hiladoras"
     t = _todo(a)
-    assert "α = P(corresponde reacondicionar a nuevo las hiladoras |" in t
+    assert "α = P(reacondicionar a nuevo las hiladoras |" in t      # como en el pizarrón: P(reacondicionar | …)
     assert "Si J < 0,3859" in t
-    assert "J = 0,3729 cae en la zona de rechazo" in a.conclusion
+    assert "Como J = 0,3729 es menor que Jc = 0,3859, se rechaza H0" in a.conclusion
     assert "se reduce en más de un 12%" in a.conclusion
     assert "1-β = 0,1779" in b.conclusion and "P(corresponde reacondicionar a nuevo las hiladoras | φ = 0,7)" in b.conclusion
     assert "n = 128" in c.conclusion
@@ -166,8 +166,8 @@ def test_V_8_latex():
     an, (a, b, c, dd) = _resolver("V-8")
     assert an.datos["unidad"] == "kg"
     assert "d_c = δ₀ + t(0,95; 80)·σ(d) = 0,45 + 1,6641·0,313144 = 0,9711 kg" in _todo(a)
-    assert "d = 0,9 kg no cae en la zona de rechazo" in a.conclusion
-    assert "la media con aditivo supera a la media sin aditivo en más de 0,45 kg" in a.conclusion
+    assert "Como d = 0,9 kg no es mayor que dc = 0,9711 kg, no se rechaza H0" in a.conclusion
+    assert "la resistencia promedio con aditivo supera a la resistencia promedio sin aditivo en más de 0,45 kg" in a.conclusion
     assert "0,3788 kg" in b.conclusion
     assert "0,5349" in _todo(c) and "en más de un 10%" in c.conclusion
     assert "4,90%" in dd.conclusion
@@ -180,7 +180,7 @@ def test_V_12_trigo_apareadas():
     assert an.datos["unidad"] == "quintales por parcela"
     assert "apareadas" in a.pasos[0] and "misma unidad experimental" in a.pasos[0]
     assert "5,4295 quintales por parcela" in _todo(a)
-    assert "se rechaza la hipótesis nula" in a.conclusion and "en más de 2 quintales por parcela" in a.conclusion
+    assert "se rechaza H0" in a.conclusion and "en más de 2 quintales por parcela" in a.conclusion
     assert "entre 2,3204 quintales por parcela y 9,1796 quintales por parcela" in b.conclusion
     assert "P(2,3204 ≤ μ(Variedad “A”) - μ(Variedad “B”) ≤ 9,1796) = 0,9" in b.conclusion
 

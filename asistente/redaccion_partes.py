@@ -477,7 +477,8 @@ def para_el_examen(paso: str) -> str:
             lineas.append(linea)
             continue
         oraciones = re.split(r"(?<=[.!?»])\s+(?=[A-ZÁÉÍÓÚ«•*(])", linea)
-        quedan = [o for o in oraciones if not _ORACION_APP.search(o)]
+        # una oración con cuentas («|t_obs| = 0,877295/0,284133 = 3,0876») no se borra aunque traiga una nota
+        quedan = [o for o in oraciones if not _ORACION_APP.search(o) or re.search(r"= -?\d", o)]
         texto = " ".join(quedan).rstrip()
         if texto.strip(" •") or not linea.strip():
             lineas.append(texto)

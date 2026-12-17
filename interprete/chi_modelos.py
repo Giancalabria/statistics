@@ -333,6 +333,10 @@ def _inciso_de_otro_tema(inc: Inciso, an: Analisis, norm: str) -> Optional[Tuple
                                r"comparar (las|los) (medias|promedios)|"
                                # 'el tiempo de una marca es superior al de la otra por más del 10%' (final 15/12/25)
                                r"(superior|mayor|inferior|menor|supera)[^.?]{0,60}\b(de la otra|del otro|que la otra|que el otro)\b|"
+                               # 'un equipo requiere más de un 4% del tiempo respecto del otro equipo' (final 15/07/25)
+                               r"\b(una?)\s+(marca|maquina|proveedor|proceso|metodo|equipo|variedad|turno|linea|planta|"
+                               r"procedimiento)\b[^.?]{0,80}\b(mas|menos)\b[^.?]{0,60}\b(respecto (de|a|del|al)|que)\s+"
+                               r"(la |el )?otr[oa]\b|"
                                # 'una diferencia de más del 1% en la performance del equipo A respecto del B' (2° parcial 10/11/25)
                                r"\bdiferencias?\b[^.?]{0,80}\b(respecto|entre)\b|"
                                # '¿existen diferencias en la presencia de incrustaciones en los procedimientos?' (2° parcial
@@ -374,9 +378,10 @@ def _inciso_de_otro_tema(inc: Inciso, an: Analisis, norm: str) -> Optional[Tuple
                                    + {"sup": " (MÁXIMA → cota superior).", "inf": " (MÍNIMA → cota inferior)."}
                                    .get(inc.params.get("cota"), "."))
                 return "ic", "IC de la diferencia de medias con datos agrupados (test F previo)."
-            m_pct = re.search(r"(en|por|de) mas (del?|de un) (\d+(?:,\d+)?)\s*%", norm)
+            # 'por más del 10%', 'requiere más de un 4% del tiempo' (no 'con un 95% de confianza')
+            m_pct = re.search(r"\bmas (del?|de una?) (\d+(?:,\d+)?)\s*%", norm)
             if m_pct:
-                inc.params.update(delta0_pct=float(m_pct.group(3).replace(",", ".")) / 100, direccion="mas")
+                inc.params.update(delta0_pct=float(m_pct.group(2).replace(",", ".")) / 100, direccion="mas")
             inc.params.update(tema="dos_medias", apareadas=False, tail="derecha", sujeto_por_datos=True,
                               **({} if m_pct else {"delta0": 0.0}),
                               nombre1=g.nombres[0], n1=r["n"][0], xbar1=r["xbar"][0], s1=r["s"][0],
@@ -399,13 +404,37 @@ def _inciso_de_otro_tema(inc: Inciso, an: Analisis, norm: str) -> Optional[Tuple
                     break
         col = _columna_nombrada(cols, norm) or cols[0]
         abajo = _hay(r"(minim|menor|debajo|inferior)", m.group(1))
-        # 'duración mínima de 14' → no cumplen las unidades por debajo; 'máxima' → las de arriba
+        # 'duración mínima de 14' → no cumplen las unidades por debajo; 'máxima' → las de arriba. Si lo pedido son las
+        # que SÍ cumplen ('estimar el porcentaje de operaciones que cumplen con lo especificado', final 15/07/25), se
+        # cuenta el otro lado (antes se contaban siempre las que no cumplen: r = 205 en vez de 8)
+        cumplen = _hay(r"\b(cumple|cumplen|cumplan|satisfacen|estan dentro)\b", norm) and \
+            not _hay(r"\bno (la |lo |las |los |le |les |se )?(cumple|cumplen|cumplan|satisfacen|estan dentro)\b|incumpl", norm)
+        if cumplen and _hay(r"(maxim|minim)", m.group(1)):
+            abajo = not abajo
         r_ = sum(f for (a, b), f in zip(lim, col[1]) if (b <= limite + 1e-9 if abajo else a >= limite - 1e-9))
         n_ = sum(col[1])
         inc.params.update(tema="proporcion", n=int(n_), r=int(r_), p_hat=r_ / n_)
+        # lo que se cuenta, para la hoja: 'el porcentaje de operaciones que cumplen (tiempo ≤ 11 minutos por unidad)'
+        # (antes la conclusión decía «el porcentaje poblacional de tiempo»)
+        cosa = re.search(r"(?:porcentaje|porcentual|proporcion|fraccion)\s+(?:total\s+)?de\s+([a-z]+)", norm)
+        cosa = cosa.group(1) if cosa and cosa.group(1) not in ("la", "las", "los", "el", "unidades") else "unidades"
+        from .variable import variable_de_tabla
+        vt = variable_de_tabla(an.tablas)
+        var, uni = (vt[0], vt[1]) if vt else (an.datos.get("variable"), an.datos.get("unidad"))
+        cond = (f" ({var} {('≤' if cumplen else '<') if abajo else ('≥' if cumplen else '>')} {fmt(limite)}{' ' + uni if uni else ''})" if var else "")
+        grupo = ""
+        if len(cols) >= 2:   # de qué grupo: 'operaciones del Equipo B', 'disyuntores de la Marca B'
+            from .dos_tablas import nombre_corto
+            nom = nombre_corto(col[0]).strip("“”\"")
+            pal = normalizar(nom).split()
+            if pal:
+                grupo = (" de la " if pal[0].endswith("a") else " del ") + nom
+        inc.params["variable"] = f"{cosa}{grupo} que {'' if cumplen else 'no '}cumplen la especificación{cond}"
+        inc.params["unidad"] = ""
         inc.razones.append(f"Se cuentan en la columna «{col[0]}» las unidades {'por debajo' if abajo else 'por encima'} de "
-                           f"{fmt(limite)} (clases completas): r = {fmt(r_)} de n = {fmt(n_)} → p̂ = {fmt(r_ / n_, 4)}.")
-        return "ic", "Estimar la proporción de unidades que no cumplen: IC exacto de p (binomial)."
+                           f"{fmt(limite)} (clases completas): r = {fmt(r_)} de n = {fmt(n_)} → p̂ = {fmt(r_ / n_, 4)}"
+                           + (" (lo pedido son las que CUMPLEN la especificación)." if cumplen else "."))
+        return "ic", (f"Estimar la proporción de unidades que {'' if cumplen else 'no '}cumplen: IC exacto de p (binomial).")
     return None
 
 

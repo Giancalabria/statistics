@@ -10,6 +10,318 @@ Para revisar con calma antes del recuperatorio (3/12). En cada inciso está **lo
 
 ---
 
+## Temas IV a VIII en los finales (revisión del 12/12/26)
+
+Lo que la app manda a la hoja **ahora**, sin IA, en los incisos de comparación, χ² y «cuántos más» de los finales reales. Plegada, la conclusión **de antes** (11/12). Lo que es para controlar quedó en «🔎 Para controlar (no copiar)» y no se muestra acá. El detalle de qué cambió está en `GUIA_CONTROL.md` §3.9.
+
+### G1 · Final 15/07/2025 (tema 1, aula SUM)
+
+> Una empresa realiza una determinada operación, correspondiente al proceso productivo, en dos equipos que utilizan tecnología similar. Se quiere comparar el rendimiento de ambos equipos, por lo cual se controla el tiempo de operación en minutos por cada unidad. El resultado de un muestreo realizado a cada equipo fue:
+
+#### a) Asumiendo un 5% de riesgo, ¿se puede afirmar que un equipo requiere más de un 4% del tiempo respecto del otro equipo?
+
+- **Variable** (paso 1): X₁ y X₂ = tiempo, en minutos por unidad; población 1 = Equipo A, población 2 = Equipo B.
+- **Procesar las muestras** (marcas de clase mᵢ = (lᵢ + lₛ)/2): Equipo B: mᵢ = 10,5; 11,5; 12,5; 13,5; 14,5; 15,5; 16,5 con Foᵢ = 8; 10; 36; 68; 52; 27; 12 → n = ΣFoᵢ = 213, x̄ = Σmᵢ·Foᵢ/n = 2.937,5/213 = 13,7911, S = √[Σ(mᵢ - x̄)²·Foᵢ/(n-1)] = √(397,9531/212) = 1,3701; Equipo A: mᵢ = 10,5; 11,5; 12,5; 13,5; 14,5; 15,5; 16,5 con Foᵢ = 5; 30; 59; 33; 15; 9; 5 → n = ΣFoᵢ = 156, x̄ = Σmᵢ·Foᵢ/n = 2.020/156 = 12,9487, S = √[Σ(mᵢ - x̄)²·Foᵢ/(n-1)] = √(272,5897/155) = 1,3261.
+- **1 · Planteo de hipótesis**: H0: μ(Equipo B) ≤ 1,04·μ(Equipo A) (δ* = μ(Equipo B) - 1,04·μ(Equipo A) ≤ 0)  vs  H1: μ(Equipo B) > 1,04·μ(Equipo A).  
+  H0: el tiempo promedio del Equipo B no supera en más de un 4% al del Equipo A; H1: el tiempo promedio del Equipo B supera en más de un 4% al del Equipo A.  
+  Lo que se quiere probar («se puede afirmar que un equipo requiere más de un 4% del tiempo respecto del otro equipo») va en H1 y H0 es su complemento.
+- **2 · Nivel de significación**: α = P(rechazar H0 | H0 cierta) = 0,05: es la probabilidad de asegurar que el tiempo promedio del Equipo B supera en más de un 4% al del Equipo A cuando en realidad no es así; 1 − α = 0,95.
+- **Distribución**: Las dos poblaciones se suponen Normales y las muestras independientes (cada unidad se mide una sola vez). Los desvíos poblacionales son desconocidos: el test F auxiliar decide si se amalgaman (Sa) o se usa Welch, y al dividir por un desvío muestral el estadístico sigue una t de Student.
+- **3 · Estadístico de prueba**: **ensayo auxiliar** de desvíos: como S(Equipo B) > S(Equipo A), lo único que se puede sospechar es σ(Equipo B) > σ(Equipo A) → unilateral, H0: φ = σ(Equipo B)/σ(Equipo A) ≤ 1, con un α propio y grande α = 0,1 (no el del problema: si no se rechaza se quiere poder suponerlos iguales). Jc = √F(0,9; ν₁ = 212; ν₂ = 155) = √1,2142 = 1,1019; J = S(Equipo B)/S(Equipo A) = 1,0331 → J ≤ Jc: no se rechaza H0 → no hay evidencia de que los desvíos difieran: se suponen IGUALES y se amalgaman (Sa).
+- Sa = √[((n₁-1)S₁² + (n₂-1)S₂²)/(n₁+n₂-2)] = √[(212·1,370087² + 155·1,326139²)/367] = 1,3517; ν = n₁ + n₂ - 2 = 367.
+- Diferencia observada (t con Sa (desvíos iguales)): d* = x̄(Equipo B) - 1,04·x̄(Equipo A) = 13,79108 - 1,04·12,948718 = 0,3244; σ(d*) = Sa·√(1/n₁ + 1,04²·1/n₂) = 1,3517·√(1/213 + 1,04²·1/156) = 0,145759, ν = 367.
+- **4 · Condición de rechazo (CR)**: d*_c = δ₀ + t(0,95; 367)·σ(d*) = 0 + 1,649·0,145759 = 0,2404. Si d* > 0,2404 minutos por unidad ⇒ se rechaza H0.
+- **5 · Regla de decisión (RD)**: Se calcula d* = x̄₁ - 1,04·x̄₂ con las medias muestrales. Si d* > 0,2404 minutos por unidad, se rechaza H0 → se puede asegurar que el tiempo promedio del Equipo B supera en más de un 4% al del Equipo A. En caso contrario no se rechaza H0 → no hay evidencia suficiente para asegurar que el tiempo promedio del Equipo B supera en más de un 4% al del Equipo A.
+- **6 · Cálculos y decisión**: d* = 0,3244 minutos por unidad > d*c = 0,2404 minutos por unidad ⇒ se rechaza H0.
+
+**Conclusión:** Sí. Como d* = 0,3244 minutos por unidad es mayor que d*c = 0,2404 minutos por unidad, se rechaza H0: se puede asegurar que el tiempo promedio del Equipo B supera en más de un 4% al del Equipo A.
+
+<details><summary>Antes</summary>
+
+Con α = 0,05, d* = 0,3244 minutos por unidad cae en la zona de rechazo ⇒ se rechaza la hipótesis nula H0: μ(Equipo B) ≤ 1,04·μ(Equipo A) (δ* = μ(Equipo B) - 1,04·μ(Equipo A) ≤ 0). Se puede asegurar que μ(Equipo B) > 1,04·μ(Equipo A) (la media de Equipo B supera a la media de Equipo A en más de un 4%).
+
+</details>
+
+#### c) ¿Se puede afirmar, para el "Equipo A", que el tiempo de operación se ajusta a la ley Normal? Tomar un riesgo del 5%
+
+- **— Modelo Normal —**
+- **Estimación** (marcas de clase mᵢ = (lᵢ + lₛ)/2 = 10,5; 11,5; 12,5; 13,5; 14,5; 15,5; 16,5): x̄ = Σ mᵢ·Foᵢ / N = 2.020/156 = 12,9487, S = √[Σ(mᵢ - x̄)²·Foᵢ/(N - 1)] = √(272,5897/155) = 1,3261. Los parámetros estimados con la muestra restan grados de libertad (uno por cada uno).
+- **Parámetros del modelo**: μ = 12,9487 (estimado), σ = 1,3261 (estimado). Por momentos: μ = x̄ = 12,9487; σ = S = 1,3261.
+- **1 · Planteo de hipótesis**: H0: lo observado se ajusta al modelo Normal  vs  H1: no lo sigue.  α = 0,05.
+- **2 · Nivel de significación**: α = P(rechazar H0 | H0 cierta) = 0,05: es la probabilidad de asegurar que el tiempo de operación del Equipo A no sigue el modelo Normal cuando en realidad no es así; 1 − α = 0,95.
+- **Probabilidad de cada clase** (variable continua: siempre por intervalos, la puntual es 0): P(lᵢ < X ≤ lₛ) = F(lₛ) - F(lᵢ), con F(x) = Φ((x - μ)/σ); la primera clase lleva F y la última G = 1 - F (se completa el dominio). Por ejemplo, F(10) = Φ((10 - 12,9487)/1,3261) = 0,0131.
+- **Frecuencias esperadas** Feᵢ = N·P(clase i) (se completa el dominio del modelo con clases de Fo = 0 y probabilidad acumulada):
+
+| Clase | Fo | P | Fe = N·P |
+|---|---|---|---|
+| 0 a 10 | 0 | 0,0131 | 2,0420 |
+| 10 a 11 | 5 | 0,0578 | 9,0111 |
+| 11 a 12 | 30 | 0,1663 | 25,9472 |
+| 12 a 13 | 59 | 0,2782 | 43,4058 |
+| 13 a 14 | 33 | 0,2706 | 42,2154 |
+| 14 a 15 | 15 | 0,1530 | 23,8696 |
+| 15 a 16 | 9 | 0,0503 | 7,8399 |
+| 16 a 17 | 5 | 0,0096 | 1,4935 |
+| 17 a ∞ | 0 | 0,0011 | 0,1756 |
+
+- **Amalgamado** (Fe < 5 se une con la clase vecina):
+
+| Clase | Fo | P | Fe = N·P | (Fo - Fe)²/Fe |
+|---|---|---|---|---|
+| 0 a 11 | 5 | 0,0709 | 11,0531 | 3,3149 |
+| 11 a 12 | 30 | 0,1663 | 25,9472 | 0,6330 |
+| 12 a 13 | 59 | 0,2782 | 43,4058 | 5,6025 |
+| 13 a 14 | 33 | 0,2706 | 42,2154 | 2,0117 |
+| 14 a 15 | 15 | 0,1530 | 23,8696 | 3,2958 |
+| 15 a ∞ | 14 | 0,0610 | 9,5089 | 2,1211 |
+| **Total** | **156** | **1,0000** | **156,0000** | **χ² = 16,9790** |
+
+- **3 · Estadístico de prueba**: χ² = Σ (Foᵢ - Feᵢ)²/Feᵢ = 16,979 (la suma de la última columna); ν = clases efectivas - 1 - p = 6 - 1 - 2 = 3 (p = 2 parámetros estimados con la muestra: μ, σ); χ²(1-α; ν) = χ²(0,95; 3) = 7,8147.
+- **Condiciones de la aproximación χ²**: N = 156 ≥ 60 y el menor esperado es 9,5089 ≥ 5 (después de amalgamar) ⇒ se puede usar el contraste χ².
+- **4 · Condición de rechazo (CR)**: si χ² > 7,8147 ⇒ se rechaza H0.
+- **5 · Regla de decisión (RD)**: Se calcula χ² con las frecuencias observadas y las esperadas del modelo. Si χ² > 7,8147, se rechaza H0 → se puede asegurar que el tiempo no sigue el modelo. En caso contrario no se rechaza H0 → no hay evidencia suficiente para asegurar que el tiempo no sigue el modelo.
+- **6 · Cálculos y decisión**: χ² = 16,979 > 7,8147 ⇒ se rechaza H0: la variable NO sigue el modelo Normal. Control de ajuste demasiado perfecto: χ² = 16,979 > χ²(α; ν) = χ²(0,05; 3) = 0,3518: no hay sospecha sobre los datos.
+
+**Conclusión:** No. Como χ² = 16,979 es mayor que χ²(0,95; 3) = 7,8147, se rechaza H0: se puede asegurar que el tiempo de operación del Equipo A no sigue el modelo Normal.
+
+<details><summary>Antes</summary>
+
+Con α = 0,05 se rechaza H0: se puede asegurar que el tiempo no sigue el modelo Normal.
+
+</details>
+
+---
+
+### P2 · Final 15/12/2025 (tema 1)
+
+> En el comportamiento de los disyuntores en un tablero eléctrico domiciliario, el tiempo de respuesta del disyuntor es fundamental para la efectividad de respuesta de una determinada avería eléctrica. Un laboratorio de estudios de calidad tiene en investigación dos marcas de disyuntores: "Marca A" y "Marca B". El resultado de los tiempos de respuesta de estas dos marcas fue registrado en la siguiente tabla:
+
+#### a) ¿Se puede afirmar que el disyuntor de una marca tiene un tiempo de respuesta superior al de la otra por más del 10%?
+
+- **Variable** (paso 1): X₁ y X₂ = tiempo de respuesta, en mili-segundos; población 1 = Marca A, población 2 = Marca B.
+- **Procesar las muestras** (marcas de clase mᵢ = (lᵢ + lₛ)/2): Marca B: mᵢ = 2,5; 3,5; 4,5; 5,5; 6,5; 7,5 con Foᵢ = 11; 16; 26; 28; 18; 9 → n = ΣFoᵢ = 108, x̄ = Σmᵢ·Foᵢ/n = 539/108 = 4,9907, S = √[Σ(mᵢ - x̄)²·Foᵢ/(n-1)] = √(214,9907/107) = 1,4175; Marca A: mᵢ = 2,5; 3,5; 4,5; 5,5; 6,5; 7,5 con Foᵢ = 35; 20; 19; 15; 8; 5 → n = ΣFoᵢ = 102, x̄ = Σmᵢ·Foᵢ/n = 415/102 = 4,0686, S = √[Σ(mᵢ - x̄)²·Foᵢ/(n-1)] = √(233,0196/101) = 1,5189.
+- **1 · Planteo de hipótesis**: H0: μ(Marca B) ≤ 1,1·μ(Marca A) (δ* = μ(Marca B) - 1,1·μ(Marca A) ≤ 0)  vs  H1: μ(Marca B) > 1,1·μ(Marca A).  
+  H0: el tiempo promedio de respuesta de la Marca B no supera en más de un 10% al de la Marca A; H1: el tiempo promedio de respuesta de la Marca B supera en más de un 10% al de la Marca A.  
+  Lo que se quiere probar («Se puede afirmar que el disyuntor de una marca tiene un tiempo de respuesta superior al de la otra por más del 10%») va en H1 y H0 es su complemento.
+- **2 · Nivel de significación**: α = P(rechazar H0 | H0 cierta) = 0,05: es la probabilidad de asegurar que el tiempo promedio de respuesta de la Marca B supera en más de un 10% al de la Marca A cuando en realidad no es así; 1 − α = 0,95. El enunciado no lo fija: se elige y se justifica antes de ver los datos. Se adopta α = 0,05, un riesgo moderado porque no hay una decisión costosa que exija uno menor; una vez fijado, no se cambia.
+- **Distribución**: Las dos poblaciones se suponen Normales y las muestras independientes (cada unidad se mide una sola vez). Los desvíos poblacionales son desconocidos: el test F auxiliar decide si se amalgaman (Sa) o se usa Welch, y al dividir por un desvío muestral el estadístico sigue una t de Student.
+- **3 · Estadístico de prueba**: **ensayo auxiliar** de desvíos: como S(Marca A) > S(Marca B), lo único que se puede sospechar es σ(Marca A) > σ(Marca B) → unilateral, H0: φ = σ(Marca A)/σ(Marca B) ≤ 1, con un α propio y grande α = 0,1 (no el del problema: si no se rechaza se quiere poder suponerlos iguales). Jc = √F(0,9; ν₁ = 101; ν₂ = 107) = √1,2862 = 1,1341; J = S(Marca A)/S(Marca B) = 1,0716 → J ≤ Jc: no se rechaza H0 → no hay evidencia de que los desvíos difieran: se suponen IGUALES y se amalgaman (Sa).
+- Sa = √[((n₁-1)S₁² + (n₂-1)S₂²)/(n₁+n₂-2)] = √[(107·1,417483² + 101·1,518922²)/208] = 1,467616; ν = n₁ + n₂ - 2 = 208.
+- Diferencia observada (t con Sa (desvíos iguales)): d* = x̄(Marca B) - 1,1·x̄(Marca A) = 4,990741 - 1,1·4,068627 = 0,5153; σ(d*) = Sa·√(1/n₁ + 1,1²·1/n₂) = 1,467616·√(1/108 + 1,1²·1/102) = 0,213295, ν = 208.
+- **4 · Condición de rechazo (CR)**: d*_c = δ₀ + t(0,95; 208)·σ(d*) = 0 + 1,6522·0,213295 = 0,3524. Si d* > 0,3524 mili-segundos ⇒ se rechaza H0.
+- **5 · Regla de decisión (RD)**: Se calcula d* = x̄₁ - 1,1·x̄₂ con las medias muestrales. Si d* > 0,3524 mili-segundos, se rechaza H0 → se puede asegurar que el tiempo promedio de respuesta de la Marca B supera en más de un 10% al de la Marca A. En caso contrario no se rechaza H0 → no hay evidencia suficiente para asegurar que el tiempo promedio de respuesta de la Marca B supera en más de un 10% al de la Marca A.
+- **6 · Cálculos y decisión**: d* = 0,5153 mili-segundos > d*c = 0,3524 mili-segundos ⇒ se rechaza H0.
+
+**Conclusión:** Sí. Como d* = 0,5153 mili-segundos es mayor que d*c = 0,3524 mili-segundos, se rechaza H0: se puede asegurar que el tiempo promedio de respuesta de la Marca B supera en más de un 10% al de la Marca A.
+
+<details><summary>Antes</summary>
+
+Con α = 0,05, d* = 0,5153 mili-segundos cae en la zona de rechazo ⇒ se rechaza la hipótesis nula H0: μ(Marca B) ≤ 1,1·μ(Marca A) (δ* = μ(Marca B) - 1,1·μ(Marca A) ≤ 0). Se puede asegurar que μ(Marca B) > 1,1·μ(Marca A) (la media de Marca B supera a la media de Marca A en más de un 10%).
+
+</details>
+
+#### b) Puede garantizar que el tiempo de respuesta del disyuntor "Marca A", se ajusta a la ley Exponencial.
+
+- **— Modelo Exponencial —**
+- **Estimación** (marcas de clase mᵢ = (lᵢ + lₛ)/2 = 2,5; 3,5; 4,5; 5,5; 6,5; 7,5): x̄ = Σ mᵢ·Foᵢ / N = 415/102 = 4,0686, S = √[Σ(mᵢ - x̄)²·Foᵢ/(N - 1)] = √(233,0196/101) = 1,5189. Los parámetros estimados con la muestra restan grados de libertad (uno por cada uno).
+- **Parámetros del modelo**: λ = 0,2458 (estimado). Por momentos: λ = 1/x̄ = 1/4,0686 = 0,245783.
+- **1 · Planteo de hipótesis**: H0: lo observado se ajusta al modelo Exponencial  vs  H1: no lo sigue.  α = 0,05.
+- **2 · Nivel de significación**: α = P(rechazar H0 | H0 cierta) = 0,05: es la probabilidad de asegurar que el tiempo de respuesta del disyuntor Marca A no sigue el modelo Exponencial cuando en realidad no es así; 1 − α = 0,95. El enunciado no lo fija: se elige y se justifica antes de ver los datos. Se adopta α = 0,05, un riesgo moderado porque no hay una decisión costosa que exija uno menor; una vez fijado, no se cambia.
+- **Probabilidad de cada clase** (variable continua: siempre por intervalos, la puntual es 0): P(lᵢ < X ≤ lₛ) = F(lₛ) - F(lᵢ), con F(x) = 1 - e^(-λ·x); la primera clase lleva F y la última G = 1 - F (se completa el dominio). Por ejemplo, F(2) = 1 - e^(-0,245783·2) = 0,3883.
+- **Frecuencias esperadas** Feᵢ = N·P(clase i) (se completa el dominio del modelo con clases de Fo = 0 y probabilidad acumulada):
+
+| Clase | Fo | P | Fe = N·P |
+|---|---|---|---|
+| 0 a 2 | 0 | 0,3883 | 39,6099 |
+| 2 a 3 | 35 | 0,1333 | 13,5953 |
+| 3 a 4 | 20 | 0,1042 | 10,6328 |
+| 4 a 5 | 19 | 0,0815 | 8,3158 |
+| 5 a 6 | 15 | 0,0638 | 6,5037 |
+| 6 a 7 | 8 | 0,0499 | 5,0865 |
+| 7 a 8 | 5 | 0,0390 | 3,9781 |
+| 8 a ∞ | 0 | 0,1400 | 14,2778 |
+
+- **Amalgamado** (Fe < 5 se une con la clase vecina):
+
+| Clase | Fo | P | Fe = N·P | (Fo - Fe)²/Fe |
+|---|---|---|---|---|
+| 0 a 2 | 0 | 0,3883 | 39,6099 | 39,6099 |
+| 2 a 3 | 35 | 0,1333 | 13,5953 | 33,6999 |
+| 3 a 4 | 20 | 0,1042 | 10,6328 | 8,2523 |
+| 4 a 5 | 19 | 0,0815 | 8,3158 | 13,7271 |
+| 5 a 6 | 15 | 0,0638 | 6,5037 | 11,0993 |
+| 6 a 8 | 13 | 0,0889 | 9,0646 | 1,7085 |
+| 8 a ∞ | 0 | 0,1400 | 14,2778 | 14,2778 |
+| **Total** | **102** | **1,0000** | **102,0000** | **χ² = 122,3748** |
+
+- **3 · Estadístico de prueba**: χ² = Σ (Foᵢ - Feᵢ)²/Feᵢ = 122,3748 (la suma de la última columna); ν = clases efectivas - 1 - p = 7 - 1 - 1 = 5 (p = 1 parámetros estimados con la muestra: λ); χ²(1-α; ν) = χ²(0,95; 5) = 11,0705.
+- **Condiciones de la aproximación χ²**: N = 102 ≥ 60 y el menor esperado es 6,5037 ≥ 5 (después de amalgamar) ⇒ se puede usar el contraste χ².
+- **4 · Condición de rechazo (CR)**: si χ² > 11,0705 ⇒ se rechaza H0.
+- **5 · Regla de decisión (RD)**: Se calcula χ² con las frecuencias observadas y las esperadas del modelo. Si χ² > 11,0705, se rechaza H0 → se puede asegurar que el tiempo de respuesta no sigue el modelo. En caso contrario no se rechaza H0 → no hay evidencia suficiente para asegurar que el tiempo de respuesta no sigue el modelo.
+- **6 · Cálculos y decisión**: χ² = 122,3748 > 11,0705 ⇒ se rechaza H0: la variable NO sigue el modelo Exponencial. Control de ajuste demasiado perfecto: χ² = 122,3748 > χ²(α; ν) = χ²(0,05; 5) = 1,1455: no hay sospecha sobre los datos.
+
+**Conclusión:** Como χ² = 122,3748 es mayor que χ²(0,95; 5) = 11,0705, se rechaza H0: se puede asegurar que el tiempo de respuesta del disyuntor Marca A no sigue el modelo Exponencial.
+
+<details><summary>Antes</summary>
+
+Con α = 0,05 se rechaza H0: se puede asegurar que el tiempo de respuesta no sigue el modelo Exponencial.
+
+</details>
+
+---
+
+### U1 · 2° parcial 19/11/2026 (tema 2, aula 322)
+
+> Se utilizan 2 procedimientos para reducir la presencia de incrustaciones en un sistema de anodizado de aluminio. Los resultados después de la experimentación con ambos procedimientos fueron:
+
+#### a) ¿Existen diferencias en la presencia de incrustaciones en los procedimientos?
+
+- **Variable** (paso 1): X₁ y X₂ = incrustaciones, en p.p.m.; población 1 = Procedimiento “A”, población 2 = Procedimiento “B”.
+- **Procesar las muestras** (marcas de clase mᵢ = (lᵢ + lₛ)/2): Procedimiento “B”: mᵢ = 125; 175; 225; 275; 325 con Foᵢ = 15; 30; 50; 38; 17 → n = ΣFoᵢ = 150, x̄ = Σmᵢ·Foᵢ/n = 34.350/150 = 229, S = √[Σ(mᵢ - x̄)²·Foᵢ/(n-1)] = √(487.600/149) = 57,2056; Procedimiento “A”: mᵢ = 125; 175; 225; 275; 325 con Foᵢ = 17; 51; 45; 16; 9 → n = ΣFoᵢ = 138, x̄ = Σmᵢ·Foᵢ/n = 28.500/138 = 206,5217, S = √[Σ(mᵢ - x̄)²·Foᵢ/(n-1)] = √(380.380,4348/137) = 52,6925.
+- **1 · Planteo de hipótesis**: H0: δ = μ(Procedimiento “B”) - μ(Procedimiento “A”) ≤ 0  vs  H1: δ = μ(Procedimiento “B”) - μ(Procedimiento “A”) > 0.  
+  H0: las incrustaciones promedio del Procedimiento B son menores o iguales que las del Procedimiento A; H1: las incrustaciones promedio del Procedimiento B son mayores que las del Procedimiento A.  
+  El enunciado pregunta si hay diferencias, sin dirección. En comparaciones no se plantean bilaterales: la muestra orienta. Como x̄(Procedimiento “B”) = 229 p.p.m. > x̄(Procedimiento “A”) = 206,5217 p.p.m., lo único que se puede intentar probar es que μ(Procedimiento “B”) > μ(Procedimiento “A”): eso va en H1, y H0 es el complemento con la igualdad (no hay diferencia, o es a favor de Procedimiento “A”).
+- **2 · Nivel de significación**: α = P(rechazar H0 | H0 cierta) = 0,05: es la probabilidad de asegurar que las incrustaciones promedio del Procedimiento B son mayores que las del Procedimiento A cuando en realidad no es así; 1 − α = 0,95. El enunciado no lo fija: se elige y se justifica antes de ver los datos. Se adopta α = 0,05, un riesgo moderado porque no hay una decisión costosa que exija uno menor; una vez fijado, no se cambia.
+- **Distribución**: Las dos poblaciones se suponen Normales y las muestras independientes (cada unidad se mide una sola vez). Los desvíos poblacionales son desconocidos: el test F auxiliar decide si se amalgaman (Sa) o se usa Welch, y al dividir por un desvío muestral el estadístico sigue una t de Student.
+- **3 · Estadístico de prueba**: **ensayo auxiliar** de desvíos: como S(Procedimiento “B”) > S(Procedimiento “A”), lo único que se puede sospechar es σ(Procedimiento “B”) > σ(Procedimiento “A”) → unilateral, H0: φ = σ(Procedimiento “B”)/σ(Procedimiento “A”) ≤ 1, con un α propio y grande α = 0,1 (no el del problema: si no se rechaza se quiere poder suponerlos iguales). Jc = √F(0,9; ν₁ = 149; ν₂ = 137) = √1,2409 = 1,114; J = S(Procedimiento “B”)/S(Procedimiento “A”) = 1,0857 → J ≤ Jc: no se rechaza H0 → no hay evidencia de que los desvíos difieran: se suponen IGUALES y se amalgaman (Sa).
+- Sa = √[((n₁-1)S₁² + (n₂-1)S₂²)/(n₁+n₂-2)] = √[(149·57,205622² + 137·52,6925²)/286] = 55,089896; ν = n₁ + n₂ - 2 = 286.
+- Diferencia observada (t con Sa (desvíos iguales)): d = x̄(Procedimiento “B”) - x̄(Procedimiento “A”) = 229 - 206,521739 = 22,4783; σ(d) = Sa·√(1/n₁ + 1/n₂) = 55,089896·√(1/150 + 1/138) = 6,49805, ν = 286.
+- **4 · Condición de rechazo (CR)**: d_c = δ₀ + t(0,95; 286)·σ(d) = 0 + 1,6502·6,49805 = 10,7231 p.p.m. Si d > 10,7231 p.p.m. ⇒ se rechaza H0.
+- **5 · Regla de decisión (RD)**: Se calcula la diferencia d entre las medias muestrales. Si d > 10,7231 p.p.m., se rechaza H0 → se puede asegurar que las incrustaciones promedio del Procedimiento B son mayores que las del Procedimiento A. En caso contrario no se rechaza H0 → no hay evidencia suficiente para asegurar que las incrustaciones promedio del Procedimiento B son mayores que las del Procedimiento A.
+- **6 · Cálculos y decisión**: d = 22,4783 p.p.m. > dc = 10,7231 p.p.m. ⇒ se rechaza H0.
+
+**Conclusión:** Sí. Como d = 22,4783 p.p.m. es mayor que dc = 10,7231 p.p.m., se rechaza H0: se puede asegurar que las incrustaciones promedio del Procedimiento B son mayores que las del Procedimiento A.
+
+<details><summary>Antes</summary>
+
+Con α = 0,05, d = 22,4783 p.p.m. cae en la zona de rechazo ⇒ se rechaza la hipótesis nula H0: δ = μ(Procedimiento “B”) - μ(Procedimiento “A”) ≤ 0. Se puede asegurar que δ = μ(Procedimiento “B”) - μ(Procedimiento “A”) > 0 (la media de incrustaciones con Procedimiento “B” es mayor que con Procedimiento “A”).
+
+</details>
+
+#### c) Con un 5% de riesgo, ¿se puede afirmar que las incrustaciones del procedimiento "A" se ajusta a un modelo Gamma?
+
+- **— Modelo Gamma —**
+- **Estimación** (marcas de clase mᵢ = (lᵢ + lₛ)/2 = 125; 175; 225; 275; 325): x̄ = Σ mᵢ·Foᵢ / N = 28.500/138 = 206,5217, S = √[Σ(mᵢ - x̄)²·Foᵢ/(N - 1)] = √(380.380,4348/137) = 52,6925. Los parámetros estimados con la muestra restan grados de libertad (uno por cada uno).
+- **Parámetros del modelo**: r = 15,3615 (estimado), λ = 0,074382 (estimado). Por momentos: r = (x̄/S)² = (206,5217/52,6925)² = 15,3615; λ = x̄/S² = 206,5217/52,6925² = 0,074382.
+- **1 · Planteo de hipótesis**: H0: lo observado se ajusta al modelo Gamma  vs  H1: no lo sigue.  α = 0,05.
+- **2 · Nivel de significación**: α = P(rechazar H0 | H0 cierta) = 0,05: es la probabilidad de asegurar que las incrustaciones del procedimiento A no siguen el modelo Gamma cuando en realidad no es así; 1 − α = 0,95.
+- **Probabilidad de cada clase** (variable continua: siempre por intervalos, la puntual es 0): P(lᵢ < X ≤ lₛ) = F(lₛ) - F(lᵢ), con F(x) = (1/Γ(r))·∫₀^(λ·x) t^(r-1)·e^(-t) dt  [Excel: DISTR.GAMMA.N(x; r; 1/λ; VERDADERO)]. El modelo Gamma vive en x ≥ 0: como los datos empiezan en 100 (no en 0), se agrega la clase nueva 0 a 100 con Fo = 0 y P = F(100); al final, 350 a ∞ con Fo = 0 y P = G(350) = 1 - F(350). Por ejemplo, F(100) = DISTR.GAMMA.N(100; 15,3615; 1/0,074382; VERDADERO) = 0,0072.
+- **Frecuencias esperadas** Feᵢ = N·P(clase i) (se completa el dominio del modelo con clases de Fo = 0 y probabilidad acumulada):
+
+| Clase | Fo | P | Fe = N·P |
+|---|---|---|---|
+| 0 a 100 | 0 | 0,0072 | 0,9936 |
+| 100 a 150 | 17 | 0,1279 | 17,6493 |
+| 150 a 200 | 51 | 0,3491 | 48,1722 |
+| 200 a 250 | 45 | 0,3202 | 44,1837 |
+| 250 a 300 | 16 | 0,1454 | 20,0718 |
+| 300 a 350 | 9 | 0,0408 | 5,6257 |
+| 350 a ∞ | 0 | 0,0094 | 1,3036 |
+
+- **Amalgamado** (Fe < 5 se une con la clase vecina):
+
+| Clase | Fo | P | Fe = N·P | (Fo - Fe)²/Fe |
+|---|---|---|---|---|
+| 0 a 150 | 17 | 0,1351 | 18,6429 | 0,1448 |
+| 150 a 200 | 51 | 0,3491 | 48,1722 | 0,1660 |
+| 200 a 250 | 45 | 0,3202 | 44,1837 | 0,0151 |
+| 250 a 300 | 16 | 0,1454 | 20,0718 | 0,8260 |
+| 300 a ∞ | 9 | 0,0502 | 6,9294 | 0,6188 |
+| **Total** | **138** | **1,0000** | **138,0000** | **χ² = 1,7706** |
+
+- **3 · Estadístico de prueba**: χ² = Σ (Foᵢ - Feᵢ)²/Feᵢ = 1,7706 (la suma de la última columna); ν = clases efectivas - 1 - p = 5 - 1 - 2 = 2 (p = 2 parámetros estimados con la muestra: r, λ); χ²(1-α; ν) = χ²(0,95; 2) = 5,9915.
+- **Condiciones de la aproximación χ²**: N = 138 ≥ 60 y el menor esperado es 6,9294 ≥ 5 (después de amalgamar) ⇒ se puede usar el contraste χ².
+- **4 · Condición de rechazo (CR)**: si χ² > 5,9915 ⇒ se rechaza H0.
+- **5 · Regla de decisión (RD)**: Se calcula χ² con las frecuencias observadas y las esperadas del modelo. Si χ² > 5,9915, se rechaza H0 → se puede asegurar que las incrustaciones no siguen el modelo. En caso contrario no se rechaza H0 → no hay evidencia suficiente para asegurar que las incrustaciones no siguen el modelo.
+- **6 · Cálculos y decisión**: χ² = 1,7706 ≤ 5,9915 ⇒ no se rechaza H0: el modelo Gamma es un buen candidato. Control de ajuste demasiado perfecto: χ² = 1,7706 > χ²(α; ν) = χ²(0,05; 2) = 0,1026: no hay sospecha sobre los datos.
+
+**Conclusión:** Como χ² = 1,7706 no es mayor que χ²(0,95; 2) = 5,9915, no se rechaza H0: no hay evidencia suficiente para asegurar que las incrustaciones del procedimiento A no sigan el modelo Gamma; el modelo Gamma es un buen candidato.
+
+<details><summary>Antes</summary>
+
+Con α = 0,05 no se rechaza H0: no hay evidencia suficiente para asegurar que las incrustaciones no sigan el modelo Gamma; el modelo Gamma es un buen candidato.
+
+</details>
+
+---
+
+### R3 · Recuperatorio 2° parcial y final 12/12/2024 (Notion)
+
+> Con base en los datos reportados en un artículo de 1979 que apareció en el Journal of Gerontology ("Serum Ferritin in an Elderly Population", págs. 521-524), los autores concluyeron que la distribución de ferritina en los adultos mayores tenía un varianza más pequeña en los adultos jóvenes (la ferritina en suero se utiliza para diagnosticar deficiencia de hierro). Para una muestra de 28 varones adultos mayores, la desviación estándar de ferritina en suero (mg/l) fue S1=52.6; para 26 adultos jóvenes, la desviación estándar fue S2=84.2. ¿Confirman estos datos la conclusión del "paper" citado a un nivel de significación de 1%?
+
+#### única) ¿Confirman estos datos la conclusión del "paper" citado a un nivel de significación de 1%?
+
+- **Variable** (paso 1): X₁ y X₂ = ferritina en suero, en mg/l; población 1 = adultos jóvenes, población 2 = varones adultos mayores.
+- **1 · Planteo de hipótesis**: H0: φ = σ(adultos jóvenes)/σ(varones adultos mayores) ≤ 1  vs  H1: φ = σ(adultos jóvenes)/σ(varones adultos mayores) > 1. En varianzas: φ₀² = 1.  
+  H0: la varianza de la ferritina en suero de los adultos jóvenes es menor o igual que la de los varones adultos mayores; H1: la varianza de la ferritina en suero de los adultos jóvenes es mayor que la de los varones adultos mayores.  
+  Lo que se quiere probar («Confirman estos datos la conclusión del "paper" citado») va en H1 y H0 es su complemento.
+- **2 · Nivel de significación**: α = P(rechazar H0 | H0 cierta) = 0,01: es la probabilidad de asegurar que la varianza de la ferritina en suero de los adultos jóvenes es mayor que la de los varones adultos mayores cuando en realidad no es así; 1 − α = 0,99.
+- **Distribución**: Las dos variables se suponen Normales y las muestras independientes ⇒ (S₁²/σ₁²)/(S₂²/σ₂²) sigue una F de Snedecor con ν₁ = n₁ − 1 (numerador) y ν₂ = n₂ − 1 (denominador).
+- **3 · Estadístico de prueba**: j² = S²(adultos jóvenes)/S²(varones adultos mayores); bajo H0, j²/φ₀² ~ F(ν₁ = n(adultos jóvenes) - 1 = 25; ν₂ = n(varones adultos mayores) - 1 = 27).
+- **4 · Condición de rechazo (CR)**: j²c = φ₀²·F(0,99; 25; 27) = 1·2,536 = 2,536 (jc = 1,5925). Si J > 1,5925 (j² > 2,536) ⇒ se rechaza H0.
+- **5 · Regla de decisión (RD)**: Se calcula la relación J = S(adultos jóvenes)/S(varones adultos mayores) con las muestras de 26 y 28. Si J > 1,5925 (j² > 2,536), se rechaza H0 → se puede asegurar que la varianza de la ferritina en suero de los adultos jóvenes es mayor que la de los varones adultos mayores. En caso contrario no se rechaza H0 → no hay evidencia suficiente para asegurar que la varianza de la ferritina en suero de los adultos jóvenes es mayor que la de los varones adultos mayores.
+- **6 · Cálculos y decisión** (el estimador contra el valor crítico): J = S(adultos jóvenes)/S(varones adultos mayores) = 84,2/52,6 = 1,6008 > Jc = 1,5925 ⇒ se rechaza H0.
+
+**Conclusión:** Sí. Como J = 1,6008 es mayor que Jc = 1,5925, se rechaza H0: se puede asegurar que la varianza de la ferritina en suero de los adultos jóvenes es mayor que la de los varones adultos mayores.
+
+<details><summary>Antes</summary>
+
+Con α = 0,01, J = 1,6008 cae en la zona de rechazo ⇒ se rechaza la hipótesis nula H0: φ = σ(adultos jóvenes)/σ(varones adultos mayores) ≤ 1. Se puede asegurar que φ = σ(adultos jóvenes)/σ(varones adultos mayores) > 1 (la varianza de adultos jóvenes es mayor que la de varones adultos mayores).
+
+</details>
+
+---
+
+### F1 · Recuperatorio 2° parcial y final 12/12/2024 (Notion)
+
+> El volumen de huecos en una tela afecta las propiedades de comodidad, inflamabilidad y aislantes. La permeabilidad de una tela se refiere a la accesibilidad de los espacios huecos al flujo de un gas o líquido. El artículo "The Relationship Between Porosity and Air Permeability of Woven Textile Fabrics" (J. of Testing and Eval., 1997: 108-114) contiene información resumida sobre permeabilidad al aire (cm3 /cm2 /s) de varios tipos diferentes de tela. Considere los siguientes datos sobre dos tipos diferentes de tela de tejido ordinario: (ver tabla). Suponiendo que la distribuciones de porosidad de ambos tipos de tela son normales, calcule:
+
+#### b) ¿Puede afirmar, con un 5% de equivocarse, que la porosidad media de la tela de triacetato es mayor que la de la tela de algodón?
+
+- **1 · Planteo de hipótesis**: H0: δ = μ(Triacetato) - μ(Algodón) ≤ 0  vs  H1: δ = μ(Triacetato) - μ(Algodón) > 0.  
+  H0: la porosidad promedio de Triacetato es menor o igual que la de Algodón; H1: la porosidad promedio de Triacetato es mayor que la de Algodón.  
+  Lo que se quiere probar («Puede afirmar, con un 5% de equivocarse, que la porosidad media de la tela de triacetato es mayor que la de la tela de algodón») va en H1 y H0 es su complemento.
+- **2 · Nivel de significación**: α = P(rechazar H0 | H0 cierta) = 0,05: es la probabilidad de asegurar que la porosidad promedio de Triacetato es mayor que la de Algodón cuando en realidad no es así; 1 − α = 0,95.
+- **Distribución**: Las dos poblaciones se suponen Normales y las muestras independientes (cada unidad se mide una sola vez). Los desvíos poblacionales son desconocidos: el test F auxiliar decide si se amalgaman (Sa) o se usa Welch, y al dividir por un desvío muestral el estadístico sigue una t de Student.
+- **3 · Estadístico de prueba**: **ensayo auxiliar** de desvíos: como S(Triacetato) > S(Algodón), lo único que se puede sospechar es σ(Triacetato) > σ(Algodón) → unilateral, H0: φ = σ(Triacetato)/σ(Algodón) ≤ 1, con un α propio y grande α = 0,1 (no el del problema: si no se rechaza se quiere poder suponerlos iguales). Jc = √F(0,9; ν₁ = 9; ν₂ = 9) = √2,4403 = 1,5622; J = S(Triacetato)/S(Algodón) = 4,5443 → J > Jc: se rechaza H0 → los desvíos son DISTINTOS → Welch.
+- ν de Aspin-Welch = (S₁²/n₁ + S₂²/n₂)²/[(S₁²/n₁)²/(n₁-1) + (S₂²/n₂)²/(n₂-1)] = 9,8696 → ν = 9.
+- Diferencia observada (t de Welch (desvíos distintos)): d = x̄(Triacetato) - x̄(Algodón) = 136,14 - 51,71 = 84,43; σ(d) = √(S₁²/n₁ + S₂²/n₂) = √(3,59²/10 + 0,79²/10) = 1,16242, ν = 9.
+- **4 · Condición de rechazo (CR)**: d_c = δ₀ + t(0,95; 9)·σ(d) = 0 + 1,8331·1,16242 = 2,1308. Si d > 2,1308 ⇒ se rechaza H0.
+- **5 · Regla de decisión (RD)**: Se calcula la diferencia d entre las medias muestrales. Si d > 2,1308, se rechaza H0 → se puede asegurar que la porosidad promedio de Triacetato es mayor que la de Algodón. En caso contrario no se rechaza H0 → no hay evidencia suficiente para asegurar que la porosidad promedio de Triacetato es mayor que la de Algodón.
+- **6 · Cálculos y decisión**: d = 84,43 > dc = 2,1308 ⇒ se rechaza H0.
+
+**Conclusión:** Sí. Como d = 84,43 es mayor que dc = 2,1308, se rechaza H0: se puede asegurar que la porosidad promedio de Triacetato es mayor que la de Algodón.
+
+<details><summary>Antes</summary>
+
+Con α = 0,05, d = 84,43 cae en la zona de rechazo ⇒ se rechaza la hipótesis nula H0: δ = μ(Triacetato) - μ(Algodón) ≤ 0. Se puede asegurar que δ = μ(Triacetato) - μ(Algodón) > 0 (la media de Triacetato es mayor que la media de Algodón).
+
+</details>
+
+---
+
+### G3 · Final 15/07/2025 (tema 1, aula SUM)
+
+> Un fabricante de postes para telefonía desea efectuar una importante operación con una empresa dedicada al galvanizado en caliente si puede asegurar que el espesor de deposición promedio de zinc es mayor a 620μ. Se ha establecido en un 5% el riesgo de efectuar equivocadamente la operación. Se examinó una muestra de 12 lotes de piezas elegidos al azar, obteniéndose los siguientes resultados (en μ de espesor): 640 - 660 - 640 - 630 - 690 - 630 - 640 - 650 - 620 - 680 - 630 - 600
+
+#### c) ¿Cuántos lotes de piezas más habría que examinar si se pretende disminuir en un 60% la relación entre los límites de estimación del desvío calculado anteriormente?
+
+- **Procesar la muestra**: n = 12, x̄ = Σxᵢ/n = 7.710/12 = 642,5, S = √[Σ(xᵢ - x̄)²/(n-1)] = √(6.825/11) = 24,9089.
+- **Distribución**: X es normal ⇒ (n − 1)·S²/σ² sigue una χ² con ν = n − 1 grados de libertad.
+- **Relación buscada** R' = B'/A' = 1,2824 → R = (R')² = 1,6445.
+- **Ecuación de García**: a = Z(1-α/2)·(R^(1/3)+1)/(2·(R^(1/3)-1)) = 15,5695; ν = (2/9)·(a + √(a²+1))² = 215,919 → ν = 216 (entero superior); n = ν + 1 = 216 + 1 = 217.
+
+**Conclusión:** Para reducir un 60% la relación entre límites (de R' = 3,2060 a R' = 1,2824), el tamaño de muestra necesario es n = 217. Como ya se relevaron 12 lotes de piezas, hay que tomar Δn = 217 - 12 = 205 lotes de piezas más.
+
+<details><summary>Antes</summary>
+
+Para reducir un 60% la relación entre límites (de R' = 3,2060 a R' = 1,2824), el tamaño de muestra necesario es n = 217. Como ya se relevaron 12 unidades, hay que tomar Δn = 217 - 12 = 205 unidades adicionales.
+
+</details>
+
+---
+
+
 ## E1 · 1er parcial 29/04/25 (tema 2), problema 2
 
 > Un establecimiento agropecuario ha realizado una compra de un lote de cerdos para faena. Con el motivo de estimar la producción de chacinados decide efectuar un control del lote adquirido, de manera que si el lote pesa en promedio más de 51 Kg y un desvío estándar menor a 6 Kg, se usará para chacinados de primera categoría, caso contrario se usará para segunda categoría. A tal efecto se tomó una muestra de 20 cerdos elegidos al azar obteniéndose los siguientes resultados de pesos (medidos en Kg): 50,1 - 56,1 - 55,8 - 49,1 - 48,7 - 48,1 - 55,5 - 48,5 - 47,5 - 51,5 - 50,2 - 55,9 - 55,8 - 56,5 - 47,3 - 56,8 - 56,4 - 56,7 - 47,1 - 50,6

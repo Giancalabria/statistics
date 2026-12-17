@@ -47,6 +47,12 @@ def afuera(a: float, b: float, d: int) -> Tuple[float, float]:
     return abajo(a, d), arriba(b, d)
 
 
+def limites(a: float, b: float, d: int = 4) -> Tuple[str, str]:
+    """Los límites de un intervalo en el desarrollo: d decimales, hacia afuera (los mismos que la conclusión)."""
+    ar, br = afuera(a, b, d)
+    return fijo(ar, d), fijo(br, d)
+
+
 def intervalo(a: float, b: float, base: int = 2, por_error: bool = False) -> Tuple[str, str, str]:
     """(A, B, nota) con los límites redondeados hacia afuera y la nota con los valores exactos.
     `por_error`: los decimales también alcanzan para 3 cifras del error (B - A)/2 (intervalos de medias)."""

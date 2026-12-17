@@ -23,6 +23,7 @@ from .modelo import DESPACHO_EXTRA, TIPOS, Analisis, Inciso
 from .variable import acciones, con_unidades, h1_en_palabras, paso_variable, rd_en_palabras
 from .presentacion import agregar_presentacion, que_pide_probar, siete_pasos
 from .hoja import TEMAS as TEMAS_HOJA, separar as separar_hoja
+from .hoja_resto import TEMAS as TEMAS_RESTO, separar as separar_resto
 from . import redondeo
 from .texto import fmt, fmt_sig, normalizar
 
@@ -118,8 +119,8 @@ def _coma(texto: str) -> str:
 
 def _cv(v) -> str:
     if isinstance(v, tuple):
-        return " ; ".join(fmt(x, 4) for x in v)
-    return fmt(v, 4)
+        return " ; ".join(fmt_sig(x, 4) for x in v)
+    return fmt_sig(v, 4)
 
 
 # ---------------------------------------------------------------------------
@@ -170,7 +171,7 @@ def _paso_resumen(d: Dict, res: Resultado):
     if r:
         ss = r.s ** 2 * (r.n - 1)
         res.pasos.append(f"**Procesar la muestra**: n = {r.n}, x̄ = Σxᵢ/n = {fmt(r.xbar * r.n, 4)}/{r.n} = "
-                         f"{fmt(r.xbar, 4)}, S = √[Σ(xᵢ - x̄)²/(n-1)] = √({fmt(ss, 4)}/{r.n - 1}) = {fmt(r.s, 4)}.")
+                         f"{fmt(r.xbar, 4)}, S = √[Σ(xᵢ - x̄)²/(n-1)] = √({fmt_sig(ss, 4)}/{r.n - 1}) = {fmt_sig(r.s, 4)}.")
 
 
 # ---------------------------------------------------------------------------
@@ -218,17 +219,17 @@ def media_ic(d, alpha, res: Resultado, estado):
     if not d.get("cota"):
         res.pasos.append(_paso_confianza(alpha, "de la " + ("normal" if conocido else "t")))
     if conocido:
-        res.pasos.append(f"**Distribución**: x̄ es normal y al estandarizar se divide por el parámetro σ (una constante): sigue siendo normal → Z. Z(1-α/2) = Z({fmt(1 - alpha / 2, 4)}) = {fmt(r.critical_value, 4)}.")
-        res.pasos.append(f"**Límites**: A;B = x̄ ∓ Z·σ/√n{fpc} = {fmt(d['xbar'], 4)} ∓ {fmt(r.critical_value, 4)}·"
-                         f"{fmt(d['desvio'], 4)}/√{n}{fpc} = {fmt(d['xbar'], 4)} ∓ {fmt(r.error, 4)}.")
+        res.pasos.append(f"**Distribución**: x̄ es normal y al estandarizar se divide por el parámetro σ (una constante): sigue siendo normal → Z. Z(1-α/2) = Z({fmt(1 - alpha / 2, 4)}) = {fmt_sig(r.critical_value, 4)}.")
+        res.pasos.append(f"**Límites**: A;B = x̄ ∓ Z·σ/√n{fpc} = {fmt(d['xbar'], 4)} ∓ {fmt_sig(r.critical_value, 4)}·"
+                         f"{fmt_sig(d['desvio'], 4)}/√{n}{fpc} = {fmt(d['xbar'], 4)} ∓ {fmt_sig(r.error, 4)}.")
     else:
         res.pasos.append(f"**Distribución**: al estandarizar x̄ se divide por S, que es una variable aleatoria (raíz de una χ²/ν): queda una t de Student con ν = número de grados de libertad = n-1 = {n - 1}. "
-                         f"t({fmt(1 - alpha / 2, 4)}; {n - 1}) = {fmt(r.critical_value, 4)}.")
-        res.pasos.append(f"**Límites**: A;B = x̄ ∓ t·S/√n{fpc} = {fmt(d['xbar'], 4)} ∓ {fmt(r.critical_value, 4)}·"
-                         f"{fmt(d['desvio'], 4)}/√{n}{fpc} = {fmt(d['xbar'], 4)} ∓ {fmt(r.error, 4)}.")
+                         f"t({fmt(1 - alpha / 2, 4)}; {n - 1}) = {fmt_sig(r.critical_value, 4)}.")
+        res.pasos.append(f"**Límites**: A;B = x̄ ∓ t·S/√n{fpc} = {fmt(d['xbar'], 4)} ∓ {fmt_sig(r.critical_value, 4)}·"
+                         f"{fmt_sig(d['desvio'], 4)}/√{n}{fpc} = {fmt(d['xbar'], 4)} ∓ {fmt_sig(r.error, 4)}.")
     # cada límite con su cuenta (antes A y B aparecían recién en la conclusión, «sacados de la galera»)
-    res.pasos.append(f"**Error de estimación**: e = {fmt(r.error, 4)} ⇒ A = x̄ - e = {fmt(d['xbar'], 4)} - "
-                     f"{fmt(r.error, 4)} = {fmt(r.a, 4)} ; B = x̄ + e = {fmt(d['xbar'], 4)} + {fmt(r.error, 4)} = "
+    res.pasos.append(f"**Error de estimación**: e = {fmt_sig(r.error, 4)} ⇒ A = x̄ - e = {fmt(d['xbar'], 4)} - "
+                     f"{fmt_sig(r.error, 4)} = {fmt(r.a, 4)} ; B = x̄ + e = {fmt(d['xbar'], 4)} + {fmt_sig(r.error, 4)} = "
                      f"{fmt(r.b, 4)}.")
     estado["e_actual"] = r.error
     if d.get("total") and d.get("N"):
@@ -247,11 +248,11 @@ def media_ic(d, alpha, res: Resultado, estado):
     res.conclusion = (f"Se concluye que la media poblacional estará comprendida entre {ar} y {br}, "
                       f"afirmándolo con un {_pct(alpha)} de confianza, o sea: P({ar} ≤ μ ≤ {br}) = {fmt(1 - alpha, 4)}{nota}.")
     res.numeros = [r.a, r.b, r.error]
-    res.resumen = f"IC μ: [{fmt(r.a, 4)} ; {fmt(r.b, 4)}]  (e = {fmt(r.error, 4)})"
+    res.resumen = f"IC μ: [{fmt(r.a, 4)} ; {fmt(r.b, 4)}]  (e = {fmt_sig(r.error, 4)})"
     k = d.get("escala")
     if k and k != 1:
         res.pasos.append(f"**En unidades** (los datos venían en miles, × {fmt(k)}): A = {fmt(r.a, 6)}·{fmt(k)} = "
-                         f"{fmt(r.a * k, 2)} y B = {fmt(r.b, 6)}·{fmt(k)} = {fmt(r.b * k, 2)} (e = {fmt(r.error, 6)}·{fmt(k)} = "
+                         f"{fmt(r.a * k, 2)} y B = {fmt(r.b, 6)}·{fmt(k)} = {fmt(r.b * k, 2)} (e = {fmt_sig(r.error, 6)}·{fmt(k)} = "
                          f"{fmt(r.error * k, 2)}).")
         res.conclusion += f" En unidades: entre {fmt(r.a * k, 2)} y {fmt(r.b * k, 2)}."
         res.numeros += [r.a * k, r.b * k]
@@ -271,14 +272,14 @@ def media_n(d, alpha, res: Resultado, estado):
         e = e_actual * (1 - d["reduccion"])
         res.pasos.append(f"**Error buscado** (e_actual = el error del intervalo anterior; reducirlo un "
                          f"{fmt(d['reduccion'] * 100, 2)}% es multiplicarlo por 1 - {fmt(d['reduccion'], 4)}): "
-                         f"e = e_actual·(1 - {fmt(d['reduccion'], 4)}) = {fmt(e_actual, 4)}·"
-                         f"{fmt(1 - d['reduccion'], 4)} = {fmt(e, 4)}.")
+                         f"e = e_actual·(1 - {fmt(d['reduccion'], 4)}) = {fmt_sig(e_actual, 4)}·"
+                         f"{fmt(1 - d['reduccion'], 4)} = {fmt_sig(e, 4)}.")
     if e is None:
         raise FaltaDato("Falta el error admitido e (o la reducción pedida)")
     if conocido:
         r = ic.n_media_sigma_conocido(s, e, alpha, N=N)
         z = dist.z_two_tailed(alpha)
-        res.pasos.append(f"**Fórmula** (σ conocido): n = (Z·σ/e)² = ({fmt(z, 4)}·{fmt(s, 4)}/{fmt(e, 4)})² = "
+        res.pasos.append(f"**Fórmula** (σ conocido): n = (Z·σ/e)² = ({fmt(z, 4)}·{fmt_sig(s, 4)}/{fmt_sig(e, 4)})² = "
                          f"{fmt((z * s / e) ** 2, 4)} → se redondea hacia arriba.")
     else:
         r = ic.n_media_sigma_desconocido(s, e, alpha, N=N)
@@ -318,12 +319,21 @@ def _iteraciones_t(s: float, e: float, alpha: float, n_inicial: int = 100) -> st
         v = (t * s / e) ** 2
         n_out = ceil(v)
         filas.append(f"n = {n_in} → ν = {n_in - 1}: t({fmt(1 - alpha / 2, 4)}; {n_in - 1}) = {fmt(t, 4)} → "
-                     f"n = ({fmt(t, 4)}·{fmt(s, 4)}/{fmt(e, 4)})² = {fmt(v, 4)} → {n_out}")
+                     f"n = ({fmt(t, 4)}·{fmt_sig(s, 4)}/{fmt_sig(e, 4)})² = {fmt(v, 4)} → {n_out}")
         if n_out == n_in:
             filas.append(f"el n que sale ({n_out}) es el que entró: n = {n_out}")
             break
         if n_out in vistos:
-            filas.append("la iteración oscila: se toma el menor n que ya alcanza (el que cumple (t·S/e)² ≤ n)")
+            # recuperatorio 03/12/26: oscila entre 35 y 36; se dice cuál alcanza y por qué (antes quedaba sin el n)
+            a, b = sorted((n_in, n_out))
+            cuentas = []
+            for m in range(a, b + 1):
+                vm = (dist.t_two_tailed(alpha, m - 1) * s / e) ** 2
+                cuentas.append(f"con n = {m}: (t·S/e)² = {fmt(vm, 4)} {'≤' if vm <= m else '>'} {m}")
+                if vm <= m:
+                    break
+            filas.append("la iteración oscila: se toma el menor n que ya alcanza (el que cumple (t·S/e)² ≤ n): "
+                         + "; ".join(cuentas) + f" ⇒ n = {m}")
             break
         vistos.add(n_in)
         n_in = n_out
@@ -338,12 +348,12 @@ def _comparacion(dato: str, critico: str, crit, tail: str, rechaza: bool) -> str
     """El dato contra el valor crítico, como lo dicta el profesor (03/09, I-33): «Como x̄ = 10,362 no es mayor que
     x̄c = 10,37 minutos, no rechazo la hipótesis nula». `crit` es el número o el par de la zona bilateral."""
     if tail == "bilateral" and isinstance(crit, tuple):
-        zona = f"[{fmt(crit[0], 4)} ; {fmt(crit[1], 4)}]"
+        zona = f"[{fmt_sig(crit[0], 4)} ; {fmt_sig(crit[1], 4)}]"
         return (f"{dato} cae fuera de {zona} ⇒ se rechaza H0." if rechaza else
                 f"{dato} está dentro de {zona} ⇒ no se rechaza H0.")
     if rechaza:
-        return f"{dato} {_signo(tail)} {critico} = {fmt(crit, 4)} ⇒ se rechaza H0."
-    return f"{dato} no es {'mayor' if tail == 'derecha' else 'menor'} que {critico} = {fmt(crit, 4)} ⇒ no se rechaza H0."
+        return f"{dato} {_signo(tail)} {critico} = {fmt_sig(crit, 4)} ⇒ se rechaza H0."
+    return f"{dato} no es {'mayor' if tail == 'derecha' else 'menor'} que {critico} = {fmt_sig(crit, 4)} ⇒ no se rechaza H0."
 
 
 def _muestra(d, n) -> str:
@@ -357,7 +367,7 @@ def _desvio_efectivo(d, res: Resultado):
     if N and N > n:
         f = dist.fpc(N, n)
         res.pasos.append(f"**Población finita** (N = {fmt(N)}): factor √((N-n)/N) = {fmt(f, 4)} → "
-                         f"σ·factor = {fmt(s * f, 4)}. (Es el factor del apunte y del profesor; «algunos autores "
+                         f"σ·factor = {fmt_sig(s * f, 4)}. (Es el factor del apunte y del profesor; «algunos autores "
                          f"ponen sobre N − 1. El uno mucho no hace»: daría √((N-n)/(N-1)) = √(({fmt(N)} - {n})/"
                          f"({fmt(N)} - 1)) = {fmt(((N - n) / (N - 1)) ** 0.5, 4)}.)")
         return s * f
@@ -441,13 +451,13 @@ def _pasos_ensayo_media(d, r, alpha, res: Resultado, decidir=True):
         base = "S/√n"
     if tail == "bilateral":
         c1, c2 = r.critical_value
-        res.pasos.append(f"**Condición de rechazo**: x̄c₁;x̄c₂ = μ₀ ∓ {fmt(crit, 4)}·{base} = {fmt(d['mu0'], 4)} ∓ {fmt(crit, 4)}·{fmt(d['desvio'], 4)}/√{n} = {fmt(c1, 4)} ; {fmt(c2, 4)}. "
-                         f"Si x̄ < {fmt(c1, 4)} o x̄ > {fmt(c2, 4)} ⇒ se rechaza H0. "
+        res.pasos.append(f"**Condición de rechazo**: x̄c₁;x̄c₂ = μ₀ ∓ {fmt(crit, 4)}·{base} = {fmt(d['mu0'], 4)} ∓ {fmt(crit, 4)}·{fmt_sig(d['desvio'], 4)}/√{n} = {fmt_sig(c1, 4)} ; {fmt_sig(c2, 4)}. "
+                         f"Si x̄ < {fmt_sig(c1, 4)} o x̄ > {fmt_sig(c2, 4)} ⇒ se rechaza H0. "
                          f"Informados como la cátedra (hacia afuera): {redondeo.critico(r.critical_value, tail)}.")
     else:
         op = "+" if tail == "derecha" else "-"
-        res.pasos.append(f"**Condición de rechazo**: x̄c = μ₀ {op} {fmt(crit, 4)}·{base} = {fmt(d['mu0'], 4)} {op} {fmt(crit, 4)}·{fmt(d['desvio'], 4)}/√{n} = {fmt(r.critical_value, 4)}. "
-                         f"Si x̄ {_signo(tail)} {fmt(r.critical_value, 4)} ⇒ se rechaza H0. "
+        res.pasos.append(f"**Condición de rechazo**: x̄c = μ₀ {op} {fmt(crit, 4)}·{base} = {fmt(d['mu0'], 4)} {op} {fmt(crit, 4)}·{fmt_sig(d['desvio'], 4)}/√{n} = {fmt_sig(r.critical_value, 4)}. "
+                         f"Si x̄ {_signo(tail)} {fmt_sig(r.critical_value, 4)} ⇒ se rechaza H0. "
                          f"Informado como la cátedra (hacia afuera de μ₀): x̄c = {redondeo.critico(r.critical_value, tail)}; "
                          f"la decisión se toma con el valor exacto.")
     if decidir and d.get("xbar") is not None:
@@ -457,7 +467,7 @@ def _pasos_ensayo_media(d, r, alpha, res: Resultado, decidir=True):
     if tail == "bilateral":
         cond = f"x̄ < {fmt(r.critical_value[0], 4)} o x̄ > {fmt(r.critical_value[1], 4)}"
     else:
-        cond = f"x̄ {_signo(tail)} {fmt(r.critical_value, 4)}"
+        cond = f"x̄ {_signo(tail)} {fmt_sig(r.critical_value, 4)}"
     res.regla = _regla(d, f"toma una muestra de {_muestra(d, n)} y se calcula su media x̄", cond, r.h1_text)
     if r.beta is not None:
         res.pasos.append(f"**Con μ₁ = {fmt(d['mu1'], 4)}**: β = {fmt(r.beta, 4)}, potencia 1-β = {fmt(r.power, 4)}.")
@@ -472,7 +482,7 @@ def media_beta(d, alpha, res: Resultado, estado):
         p = 1 - dist.norm_cdf(z) if mu1 >= mu0 else dist.norm_cdf(z)
         op = "≥" if mu1 >= mu0 else "≤"
         res.pasos.append(f"**Distribución de la media** con el proceso en su valor nominal: x̄ ~ N(μ₀ = {fmt(mu0, 4)}; "
-                         f"σ/√n = {fmt(s, 4)}/√{int(n)} = {fmt(se, 4)}).")
+                         f"σ/√n = {fmt_sig(s, 4)}/√{int(n)} = {fmt(se, 4)}).")
         res.pasos.append(f"**Probabilidad**: z = (x̄ - μ₀)/(σ/√n) = ({fmt(mu1, 4)} - {fmt(mu0, 4)})/{fmt(se, 4)} = "
                          f"{fmt(z, 4)}; P(x̄ {op} {fmt(mu1, 4)}) = P(Z {op} {fmt(z, 4)}) = {fmt(p, 6)}.")
         res.numeros += [p, z]
@@ -497,7 +507,7 @@ def media_beta(d, alpha, res: Resultado, estado):
     xc = hyp.critico_catedra(r.critical_value, tail)
     if tail in ("derecha", "izquierda") and d.get("sigma_conocido"):
         za, op = dist.z_one_tailed(alpha), "+" if tail == "derecha" else "-"
-        origen_xc = (f"x̄c = μ₀ {op} Z({fmt(1 - alpha, 4)})·σ/√n = {fmt(mu0, 4)} {op} {fmt(za, 4)}·{fmt(s, 4)}/√{int(n)} = "
+        origen_xc = (f"x̄c = μ₀ {op} Z({fmt(1 - alpha, 4)})·σ/√n = {fmt(mu0, 4)} {op} {fmt(za, 4)}·{fmt_sig(s, 4)}/√{int(n)} = "
                      f"{_cv(r.critical_value)}")
     else:
         origen_xc = f"x̄c = {_cv(r.critical_value)}"
@@ -511,7 +521,7 @@ def media_beta(d, alpha, res: Resultado, estado):
         lado = "x̄ ≤ x̄c" if tail == "derecha" else "x̄ ≥ x̄c"
         phi = f"Φ({fmt(z, 4)})" if tail == "derecha" else f"1 - Φ({fmt(z, 4)})"
         res.pasos.append(f"**β** = P({lado} | μ = {fmt(mu1, 4)}) (no rechazar H0 cuando μ = μ₁): z = (x̄c - μ₁)/(σ/√n) = "
-                         f"({fmt(xc, 4)} - {fmt(mu1, 4)})/({fmt(s, 4)}/√{int(n)}) = {fmt(z, 4)} → β = {phi} = "
+                         f"({fmt(xc, 4)} - {fmt(mu1, 4)})/({fmt_sig(s, 4)}/√{int(n)}) = {fmt(z, 4)} → β = {phi} = "
                          f"{fmt(r.beta, 4)}.")
     _cierre_beta(d, r.beta, r.power, res)
     if d.get("con_curva"):
@@ -585,11 +595,11 @@ def media_diseno(d, alpha, res: Resultado, estado):
         res.pasos.append(f"**Fractiles** (tabla normal): Z_α = Z({fmt(pa, 4)}) = {fmt(r.z_alpha, 4)}; "
                          f"Z_β = Z({fmt(1 - beta, 4)}) = {fmt(r.z_beta, 4)}.")
         res.pasos.append(f"**Tamaño de muestra**: n = [(Z_α + Z_β)·σ/(μ₀ - μ₁)]² = [({fmt(r.z_alpha, 4)} + {fmt(r.z_beta, 4)})·"
-                         f"{fmt(s, 4)}/{fmt(abs(mu0 - mu1), 4)}]² = {fmt(r.n_exacto, 4)} → n = {r.n}.")
+                         f"{fmt_sig(s, 4)}/{fmt(abs(mu0 - mu1), 4)}]² = {fmt(r.n_exacto, 4)} → n = {r.n}.")
         if d.get("sigma_conocido", True):
             sg = {"izquierda": "-", "derecha": "+", "bilateral": "∓"}[tail]
             res.pasos.append(f"**Condición de rechazo**: x̄c = μ₀ {sg} Z_α·σ/√n = {fmt(mu0, 6)} {sg} {fmt(r.z_alpha, 4)}·"
-                             f"{fmt(s, 6)}/√{r.n} = {_cv(r.critical_value)}  (con n = {r.n}).")
+                             f"{fmt_sig(s, 6)}/√{r.n} = {_cv(r.critical_value)}  (con n = {r.n}).")
         else:
             res.pasos.append(f"**Condición de rechazo**: x̄c = {_cv(r.critical_value)}  (con n = {r.n}).")
         res.pasos.append(f"**Regla de decisión**: {_coma(r.regla_decision)}")
@@ -603,7 +613,7 @@ def media_diseno(d, alpha, res: Resultado, estado):
             zr = (xc - mu1) / (s / sqrt(r.n))
             lado = "≥" if tail == "izquierda" else "≤"
             res.pasos.append(f"**β real** (con n = {r.n}): z = (x̄c - μ₁)/(σ/√n) = ({fmt(xc, 4)} - {fmt(mu1, 4)})/"
-                             f"({fmt(s, 4)}/√{r.n}) = {fmt(zr, 4)}; β = P(x̄ {lado} x̄c | μ = {fmt(mu1, 4)}) = "
+                             f"({fmt_sig(s, 4)}/√{r.n}) = {fmt(zr, 4)}; β = P(x̄ {lado} x̄c | μ = {fmt(mu1, 4)}) = "
                              f"P(Z {lado} {fmt(zr, 4)}) = {fmt(r.beta_real, 4)}; potencia real 1 - β = "
                              f"1 - {fmt(r.beta_real, 4)} = {fmt(r.potencia_real, 4)}.")
         else:
@@ -629,10 +639,10 @@ def media_diseno(d, alpha, res: Resultado, estado):
     _pasos_ensayo_media(d, r, alpha, res, decidir=d.get("xbar") is not None and not periodos)
     if tail == "bilateral":
         c1, c2 = r.critical_value
-        regla = f"Si en una muestra de {int(n)} la media cae fuera de [{fmt(c1, 4)} ; {fmt(c2, 4)}] se rechaza H0."
+        regla = f"Si en una muestra de {int(n)} la media cae fuera de [{fmt_sig(c1, 4)} ; {fmt_sig(c2, 4)}] se rechaza H0."
     else:
         regla = (f"Si en una muestra de {int(n)} la media es {'mayor' if tail == 'derecha' else 'menor'} que "
-                 f"{fmt(r.critical_value, 4)} se rechaza H0.")
+                 f"{fmt_sig(r.critical_value, 4)} se rechaza H0.")
     res.pasos.append(f"**Regla de decisión**: {regla}")
     res.conclusion = res.conclusion or regla
     if periodos:
@@ -664,7 +674,7 @@ def media_diseno(d, alpha, res: Resultado, estado):
         mu1 = xc + z_b * se if tail == "derecha" else xc - z_b * se
         op = "+" if tail == "derecha" else "-"
         res.pasos.append(f"**Media alternativa** (la que se detecta con 1-β = {fmt(1 - beta, 4)}): μ₁ = x̄c {op} Z(1-β)·σ/√n = "
-                         f"{fmt(xc, 4)} {op} {fmt(z_b, 4)}·{fmt(s, 4)}/√{int(n)} = {fmt(mu1, 4)}.")
+                         f"{fmt(xc, 4)} {op} {fmt(z_b, 4)}·{fmt_sig(s, 4)}/√{int(n)} = {fmt(mu1, 4)}.")
         res.conclusion += f" La media alternativa definida por β = {fmt(beta, 4)} es μ₁ = {fmt(mu1, 4)}."
         res.numeros.append(mu1)
         res.resumen += f"; μ₁ = {fmt(mu1, 4)}"
@@ -710,8 +720,8 @@ def varianza_ic(d, alpha, res: Resultado, estado):
                      f"χ²({fmt(1 - alpha / 2, 4)}; {n - 1}) = {fmt(c_up, 4)}.")
     res.pasos.append(f"**Varianza**: A = (n-1)·S²/χ²(1-α/2) = {n - 1}·{fmt_sig(s ** 2, 4)}/{fmt(c_up, 4)} = {fmt_sig(rv.a, 5)} ; "
                      f"B = (n-1)·S²/χ²(α/2) = {n - 1}·{fmt_sig(s ** 2, 4)}/{fmt(c_lo, 4)} = {fmt_sig(rv.b, 5)}.")
-    res.pasos.append(f"**Desvío**: A' = √A = √{fmt_sig(rv.a, 5)} = {fmt(rs.a, 4)} ; B' = √B = √{fmt_sig(rv.b, 5)} = {fmt(rs.b, 4)}. "
-                     f"Relación entre límites R' = B'/A' = {fmt(rs.b, 4)}/{fmt(rs.a, 4)} = {fmt(rs.b / rs.a, 4)}.")
+    res.pasos.append(f"**Desvío**: A' = √A = √{fmt_sig(rv.a, 5)} = {fmt_sig(rs.a, 4)} ; B' = √B = √{fmt_sig(rv.b, 5)} = {fmt_sig(rs.b, 4)}. "
+                     f"Relación entre límites R' = B'/A' = {fmt_sig(rs.b, 4)}/{fmt_sig(rs.a, 4)} = {fmt(rs.b / rs.a, 4)}.")
     estado["r_sigma"] = rs.b / rs.a
     if d.get("cota"):
         _cierre_cota(d, rs.a, rs.b, alpha_orig, "σ", res, 2)
@@ -719,9 +729,9 @@ def varianza_ic(d, alpha, res: Resultado, estado):
         return
     res.conclusion = (f"Con un {_pct(alpha)} de confianza: " + _p("σ²", rv.a, rv.b, alpha, 4) + " y " +
                       _p("σ", rs.a, rs.b, alpha, 2) + " (límites redondeados hacia afuera; sin redondear: σ² entre "
-                      f"{fmt(rv.a, 6)} y {fmt(rv.b, 6)}, σ entre {fmt(rs.a, 6)} y {fmt(rs.b, 6)}).")
+                      f"{fmt(rv.a, 6)} y {fmt(rv.b, 6)}, σ entre {fmt_sig(rs.a, 6)} y {fmt_sig(rs.b, 6)}).")
     res.numeros = [rv.a, rv.b, rs.a, rs.b, rs.b / rs.a]
-    res.resumen = f"IC σ²: [{fmt(rv.a, 5)} ; {fmt(rv.b, 5)}]  IC σ: [{fmt(rs.a, 4)} ; {fmt(rs.b, 4)}]"
+    res.resumen = f"IC σ²: [{fmt_sig(rv.a, 5)} ; {fmt_sig(rv.b, 5)}]  IC σ: [{fmt_sig(rs.a, 4)} ; {fmt_sig(rs.b, 4)}]"
 
 
 def varianza_n(d, alpha, res: Resultado, estado):
@@ -763,13 +773,13 @@ def varianza_ensayo(d, alpha, res: Resultado, estado, beta_modo=False):
     en_desvios = ""
     if tail in ("derecha", "izquierda"):
         op0, op1 = ("≤", ">") if tail == "derecha" else ("≥", "<")
-        en_desvios = f" (en desvíos: H0: σ {op0} {fmt(s0, 4)} vs H1: σ {op1} {fmt(s0, 4)}; σ₀² = {fmt(s0, 4)}² = {fmt_sig(s0 ** 2, 5)})"
+        en_desvios = f" (en desvíos: H0: σ {op0} {fmt_sig(s0, 4)} vs H1: σ {op1} {fmt_sig(s0, 4)}; σ₀² = {fmt_sig(s0, 4)}² = {fmt_sig(s0 ** 2, 5)})"
     res.pasos.append(f"**Hipótesis**: H0: {r.h0_text}  vs  H1: {r.h1_text}  (α = {fmt(alpha, 4)}).{en_desvios}")
     res.pasos.append(f"**Distribución**: χ² con ν = {n - 1}.")
     if isinstance(r.critical_value, tuple):
         c1, c2 = r.critical_value
-        res.pasos.append(f"**Condición de rechazo**: S²c₁ = {fmt(c1, 5)}, S²c₂ = {fmt(c2, 5)} (Sc = {fmt(sqrt(c1), 4)} ; "
-                         f"{fmt(sqrt(c2), 4)}). Si S² cae fuera ⇒ se rechaza H0. Informados (hacia afuera): Sc = "
+        res.pasos.append(f"**Condición de rechazo**: S²c₁ = {fmt_sig(c1, 5)}, S²c₂ = {fmt_sig(c2, 5)} (Sc = {fmt_sig(sqrt(c1), 4)} ; "
+                         f"{fmt_sig(sqrt(c2), 4)}). Si S² cae fuera ⇒ se rechaza H0. Informados (hacia afuera): Sc = "
                          f"{redondeo.critico((sqrt(c1), sqrt(c2)), tail)}.")
     else:
         chi_c = (n - 1) * r.critical_value / s0 ** 2          # el valor de tabla que usó el solver
@@ -777,7 +787,7 @@ def varianza_ensayo(d, alpha, res: Resultado, estado, beta_modo=False):
         res.pasos.append(f"**Condición de rechazo**: χ²({fmt(prob, 4)}; {n - 1}) = {fmt(chi_c, 4)}; "
                          f"S²c = σ₀²·χ²({fmt(prob, 4)}; ν)/ν = {fmt_sig(s0 ** 2, 5)}·"
                          f"{fmt(chi_c, 4)}/{n - 1} = {fmt_sig(r.critical_value, 5)} "
-                         f"(Sc = √{fmt_sig(r.critical_value, 5)} = {fmt(sqrt(r.critical_value), 4)}). Si S² {_signo(tail)} S²c "
+                         f"(Sc = √{fmt_sig(r.critical_value, 5)} = {fmt_sig(sqrt(r.critical_value), 4)}). Si S² {_signo(tail)} S²c "
                          f"(o sea S {_signo(tail)} Sc) ⇒ se rechaza H0. Informado (hacia afuera): "
                          f"Sc = {redondeo.critico(sqrt(r.critical_value), tail)}.")
     estado["tail"] = tail
@@ -787,18 +797,18 @@ def varianza_ensayo(d, alpha, res: Resultado, estado, beta_modo=False):
         if r.beta is None:
             raise FaltaDato("Falta el desvío alternativo σ₁")
         if isinstance(r.critical_value, tuple):
-            res.pasos.append(f"**β** = P(no rechazar H0 | σ = {fmt(s1, 4)}) = {fmt(r.beta, 4)}.")
+            res.pasos.append(f"**β** = P(no rechazar H0 | σ = {fmt_sig(s1, 4)}) = {fmt(r.beta, 4)}.")
         else:
             arg = (n - 1) * r.critical_value / s1 ** 2
             lado = "≤" if tail == "derecha" else "≥"
-            res.pasos.append(f"**β** = P(no rechazar H0 | σ = {fmt(s1, 4)}) = P(S² {lado} S²c | σ₁² = {fmt(s1 ** 2, 5)}) = "
-                             f"P(χ²(ν = {n - 1}) {lado} ν·S²c/σ₁²) = P(χ² {lado} {n - 1}·{fmt(r.critical_value, 5)}/"
-                             f"{fmt(s1 ** 2, 5)} = {fmt(arg, 4)}) = {fmt(r.beta, 4)}.")
+            res.pasos.append(f"**β** = P(no rechazar H0 | σ = {fmt_sig(s1, 4)}) = P(S² {lado} S²c | σ₁² = {fmt_sig(s1 ** 2, 5)}) = "
+                             f"P(χ²(ν = {n - 1}) {lado} ν·S²c/σ₁²) = P(χ² {lado} {n - 1}·{fmt_sig(r.critical_value, 5)}/"
+                             f"{fmt_sig(s1 ** 2, 5)} = {fmt(arg, 4)}) = {fmt(r.beta, 4)}.")
         _cierre_beta(d, r.beta, r.power, res)
         return
     sc = tuple(sqrt(c) for c in crit) if isinstance(crit, tuple) else sqrt(crit)
-    res.pasos.append(f"**Decisión**: S² = {fmt(s, 6)}² = {fmt_sig(s ** 2, 5)}; " +
-                     _comparacion(f"S = {fmt(s, 4)}", "Sc", sc, tail, r.rejects_h0))
+    res.pasos.append(f"**Decisión**: S² = {fmt_sig(s, 6)}² = {fmt_sig(s ** 2, 5)}; " +
+                     _comparacion(f"S = {fmt_sig(s, 4)}", "Sc", sc, tail, r.rejects_h0))
     # el profesor compara el ESTIMADOR (S o S²) con su valor crítico, no un χ² observado contra el de tabla (08/10);
     # la guía a veces lo informa (II-9), así que queda como dato, sin usarlo para decidir
     chi_calc = (n - 1) * s ** 2 / s0 ** 2
@@ -806,14 +816,14 @@ def varianza_ensayo(d, alpha, res: Resultado, estado, beta_modo=False):
     res.pasos.append(f"Dato informativo (la guía a veces lo informa; el profesor decide con S contra Sc): forma "
                      f"equivalente estandarizada ν·S²/σ₀² = {fmt(chi_calc, 4)} y χ² de tabla = {_cv(chi_tab)}.")
     res.numeros += [chi_calc] + (list(chi_tab) if isinstance(chi_tab, tuple) else [chi_tab])
-    res.conclusion = _ensayo_txt(r, alpha, f"S = {fmt(s, 4)}", d)
+    res.conclusion = _ensayo_txt(r, alpha, f"S = {fmt_sig(s, 4)}", d)
     if en_desvios:
         h1 = _coma(r.h1_text)
-        res.conclusion = res.conclusion.replace(f"que {h1}", f"que {h1} (σ {op1} {fmt(s0, 4)})", 1)
+        res.conclusion = res.conclusion.replace(f"que {h1}", f"que {h1} (σ {op1} {fmt_sig(s0, 4)})", 1)
     if isinstance(crit, tuple):
-        cond = f"S < {fmt(sqrt(crit[0]), 4)} o S > {fmt(sqrt(crit[1]), 4)}"
+        cond = f"S < {fmt_sig(sqrt(crit[0]), 4)} o S > {fmt_sig(sqrt(crit[1]), 4)}"
     else:
-        cond = f"S {_signo(tail)} {fmt(sqrt(crit), 4)}"
+        cond = f"S {_signo(tail)} {fmt_sig(sqrt(crit), 4)}"
     res.regla = _regla(d, f"toma una muestra de {_muestra(d, n)} y se calcula su desvío S", cond, r.h1_text)
     res.resumen = f"H0: {r.h0_text}; Sc = {_cv(tuple(sqrt(c) for c in crit) if isinstance(crit, tuple) else sqrt(crit))}; " + \
                   ("RECHAZA H0" if r.rejects_h0 else "NO rechaza H0")
@@ -837,10 +847,10 @@ def _iteracion_varianza(s0: float, s1: float, alpha: float, beta: float, n: int,
             continue
         chi_c, s2c, b = _beta_varianza(s0, s1, alpha, m, tail)
         cumple = "≤" if b <= beta else ">"
-        filas.append(f"con n = {m} (ν = {m - 1}): S²c = {fmt(s0 ** 2, 5)}·χ²({fmt(prob, 4)}; {m - 1})/{m - 1} = "
-                     f"{fmt(s0 ** 2, 5)}·{fmt(chi_c, 4)}/{m - 1} = {fmt(s2c, 5)}; β = P(χ² {lado} {m - 1}·{fmt(s2c, 5)}/"
-                     f"{fmt(s1 ** 2, 5)} = {fmt((m - 1) * s2c / s1 ** 2, 4)}) = {fmt(b, 4)} {cumple} {fmt(beta, 4)}")
-    return ("**Iteración** (R = σ₁²/σ₀² = " + f"{fmt(s1 ** 2, 5)}/{fmt(s0 ** 2, 5)} = {fmt(s1 ** 2 / s0 ** 2, 4)}): "
+        filas.append(f"con n = {m} (ν = {m - 1}): S²c = {fmt_sig(s0 ** 2, 5)}·χ²({fmt(prob, 4)}; {m - 1})/{m - 1} = "
+                     f"{fmt_sig(s0 ** 2, 5)}·{fmt(chi_c, 4)}/{m - 1} = {fmt_sig(s2c, 5)}; β = P(χ² {lado} {m - 1}·{fmt_sig(s2c, 5)}/"
+                     f"{fmt_sig(s1 ** 2, 5)} = {fmt((m - 1) * s2c / s1 ** 2, 4)}) = {fmt(b, 4)} {cumple} {fmt(beta, 4)}")
+    return ("**Iteración** (R = σ₁²/σ₀² = " + f"{fmt_sig(s1 ** 2, 5)}/{fmt_sig(s0 ** 2, 5)} = {fmt(s1 ** 2 / s0 ** 2, 4)}): "
             + "; ".join(filas) + f" ⇒ n = {n}.")
 
 
@@ -850,15 +860,15 @@ def varianza_diseno(d, alpha, res: Resultado, estado):
     if s1 is not None and beta is not None:
         r = hyp.n_varianza_para_potencia(s0, s1, alpha, beta)
         res.pasos.append(f"**Hipótesis**: H0: {r.h0_text}  vs  H1: {r.h1_text}.")
-        res.pasos.append(f"Se busca el menor n tal que con α = {fmt(alpha, 4)} se tenga β ≤ {fmt(beta, 4)} cuando σ = {fmt(s1, 4)}: "
-                         f"n = {r.n} (S²c = {fmt(r.s2_c, 5)}, Sc = {fmt(sqrt(r.s2_c), 4)}, β real = {fmt(r.beta_real, 4)}).")
+        res.pasos.append(f"Se busca el menor n tal que con α = {fmt(alpha, 4)} se tenga β ≤ {fmt(beta, 4)} cuando σ = {fmt_sig(s1, 4)}: "
+                         f"n = {r.n} (S²c = {fmt_sig(r.s2_c, 5)}, Sc = {fmt_sig(sqrt(r.s2_c), 4)}, β real = {fmt(r.beta_real, 4)}).")
         res.pasos.append(_iteracion_varianza(s0, s1, alpha, beta, r.n, r.tail))
         sc = sqrt(r.s2_c)
         si, no = _acciones(d, _coma(r.h1_text))
-        res.pasos.append(f"**Condición de rechazo**: S > Sc = {fmt(sc, 4)}.")
+        res.pasos.append(f"**Condición de rechazo**: S > Sc = {fmt_sig(sc, 4)}.")
         res.pasos.append(f"**Regla de decisión**: se toma una muestra de n = {r.n} y se calcula su desvío S. Si S > "
-                         f"{fmt(sc, 4)}, se rechaza H0 → {si}. En caso contrario → {no}.")
-        res.conclusion = f"El tamaño de muestra necesario es n = {r.n} (Sc = {redondeo.critico(sc, 'derecha')})."
+                         f"{fmt_sig(sc, 4)}, se rechaza H0 → {si}. En caso contrario → {no}.")
+        res.conclusion = f"El tamaño de muestra necesario es n = {r.n} (Sc = {fmt_sig(sc, 4)})."
         res.numeros = [r.n, sqrt(r.s2_c)]
         res.resumen = f"n = {r.n}"
         if d.get("n"):
@@ -1585,13 +1595,15 @@ def dos_var_ic(d, alpha, res: Resultado, estado):
     res.pasos.append(f"**Modelo**: (S²₁/σ²₁)/(S²₂/σ²₂) ~ F(ν₁ = {df1}; ν₂ = {df2}); F({fmt(alpha / 2, 4)}) = {fmt(f_lo, 4)}, "
                      f"F({fmt(1 - alpha / 2, 4)}) = {fmt(f_hi, 4)}.")
     res.pasos.append(f"**IC para φ² = σ²({a})/σ²({b})**: j²/F(1-α/2) ; j²/F(α/2) = {fmt(rd.point_estimate, 4)}/{fmt(f_hi, 4)} ; "
-                     f"{fmt(rd.point_estimate, 4)}/{fmt(f_lo, 4)} = [{fmt(rd.a, 4)} ; {fmt(rd.b, 4)}], con "
+                     f"{fmt(rd.point_estimate, 4)}/{fmt(f_lo, 4)} = [{' ; '.join(redondeo.limites(rd.a, rd.b))}], con "
                      f"j² = S²({a})/S²({b}) = {fmt(rd.point_estimate, 4)}. "
-                     f"Inversa σ²({b})/σ²({a}) = [1/B ; 1/A] = [1/{fmt(rd.b, 4)} ; 1/{fmt(rd.a, 4)}] = "
-                     f"[{fmt(ri.a, 4)} ; {fmt(ri.b, 4)}].")
-    res.pasos.append(f"**IC para φ = σ({a})/σ({b})** (raíz de los límites): [√{fmt(rd.a, 4)} ; √{fmt(rd.b, 4)}] = "
-                     f"[{fmt(sqrt(rd.a), 4)} ; {fmt(sqrt(rd.b), 4)}]. Inversa σ({b})/σ({a}): [√{fmt(ri.a, 4)} ; "
-                     f"√{fmt(ri.b, 4)}] = [{fmt(sqrt(ri.a), 4)} ; {fmt(sqrt(ri.b), 4)}].")
+                     f"Inversa σ²({b})/σ²({a}) = [1/B ; 1/A] = [1/{redondeo.limites(rd.a, rd.b)[1]} ; "
+                     f"1/{redondeo.limites(rd.a, rd.b)[0]}] = [{' ; '.join(redondeo.limites(ri.a, ri.b))}].")
+    res.pasos.append(f"**IC para φ = σ({a})/σ({b})** (raíz de los límites): [√{redondeo.limites(rd.a, rd.b)[0]} ; "
+                     f"√{redondeo.limites(rd.a, rd.b)[1]}] = "
+                     f"[{' ; '.join(redondeo.limites(sqrt(rd.a), sqrt(rd.b)))}]. Inversa σ({b})/σ({a}): "
+                     f"[√{redondeo.limites(ri.a, ri.b)[0]} ; √{redondeo.limites(ri.a, ri.b)[1]}] = "
+                     f"[{' ; '.join(redondeo.limites(sqrt(ri.a), sqrt(ri.b)))}].")
     r_var, r_sig = rd.b / rd.a, sqrt(rd.b / rd.a)
     res.pasos.append(f"**Relación entre límites**: B/A = {fmt(rd.b, 4)}/{fmt(rd.a, 4)} = {fmt(r_var, 4)} para las "
                      f"varianzas y √{fmt(r_var, 4)} = {fmt(r_sig, 4)} para los desvíos.")
@@ -1717,7 +1729,15 @@ def _hipotesis_contingencia(d, filas: List[str], cols: List[str]) -> Tuple[str, 
     if indep:
         # independencia: H0 EN PALABRAS (profesor, 22/10: «las fallas por pintura son independientes del color»)
         en_filas = (nombre or "la clasificación de las filas").lower()
-        en_cols = f"la clasificación en {_y(cols)}"
+        if not re.match(r"(el|la|los|las)\s", en_filas):   # «el color es independiente…», no «color es…»
+            from .hoja_resto import articulo
+            en_filas = f"{articulo(en_filas)} {en_filas}"
+        resto = {re.sub(r"^(con|sin)\s+", "", c.strip(), flags=re.I).lower() for c in cols}
+        if len(cols) == 2 and len(resto) == 1 and all(re.match(r"(con|sin)\s", c.strip(), re.I) for c in cols):
+            en_cols = f"tener o no {resto.pop()}"           # «Con reclamo / Sin reclamo» → «tener o no reclamo»
+        else:
+            en_cols = "la clasificación en " + (cols[0] if len(cols) == 1 else
+                                                ", ".join(cols[:-1]) + " o " + cols[-1])
         return (f"**Hipótesis** (prueba de independencia: se pregunta por una asociación): H0: {en_filas} es "
                 f"independiente de {en_cols}; equivale a {h0}  vs  H1: hay asociación entre las dos clasificaciones. "
                 "No rechazar H0 no prueba la independencia.",
@@ -1890,8 +1910,8 @@ def _ambos(d, alpha, tipo, res: Resultado, estado):
         acc = acciones(d)
         if d.get("doble_spec"):
             # especificaciones (H0 = cumple): basta que se rechace UNA para asegurar que no se cumple
-            fallan = [q for q, x in zip(("la media", "el desvío"), rechaza) if x]
-            final = (f"Se puede asegurar que no se cumple la especificación de {' ni la de '.join(fallan)}." if fallan else
+            fallan = [q for q, x in zip(("de la media", "del desvío"), rechaza) if x]
+            final = (f"Se puede asegurar que no se cumple la especificación {' ni la '.join(fallan)}." if fallan else
                      "No hay evidencia suficiente para asegurar que no se cumplan las especificaciones.")
         elif all(rechaza):
             final = ("Se rechazan las DOS hipótesis nulas: se puede asegurar que se cumplen ambas condiciones → " +
@@ -1947,6 +1967,24 @@ def _afirmacion(texto: str):
     return _AFIRMACION.search(texto or "")
 
 
+_CUANTOS_MAS = re.compile(r"cu[aá]nt[oa]s\s+((?:[a-záéíóúñ]+\s+){0,3}?[a-záéíóúñ]+)\s+m[aá]s\b", re.I)
+
+
+def _que_se_agrega(conclusion: str, inciso: str) -> str:
+    """«¿Cuántos lotes de piezas más habría que examinar…?»: la respuesta dice lo mismo que la pregunta: «hay que tomar
+    Δn = 217 - 12 = 205 lotes de piezas más», no «205 unidades adicionales»."""
+    m = _CUANTOS_MAS.search(inciso or "")
+    if not m or re.match(r"(veces|grande|chica|precis)", m.group(1), re.I):
+        return conclusion
+    que = m.group(1).strip()
+    c = re.sub(r"(Δn = [\d.]+ - [\d.]+ = [\d.]+) (?:unidades (?:adicionales|más)|más)(?=[.;\s]|$)", rf"\1 {que} más",
+               conclusion)
+    c = re.sub(r"(Como ya se relevaron(?: n_preliminar =)? [\d.]+) unidades\b", rf"\1 {que}", c)
+    c = re.sub(r"(Como ya se tomaron [\d.]+)(?=,)", rf"\1 {que}", c)
+    c = re.sub(r"(Como la muestra actual es de [\d.]+)(?=,)", rf"\1 {que}", c)
+    return c
+
+
 def resolver_inciso(an: Analisis, inc: Inciso, estado: Dict) -> Resultado:
     res = Resultado(titulo=f"{inc.letra}) {TITULOS.get(inc.tipo) or TIPOS.get(inc.tipo, 'Sin cálculo')}")
     tema = inc.params.get("tema") or an.tema   # un inciso puede ser de otro parámetro que el planteo
@@ -1960,6 +1998,8 @@ def resolver_inciso(an: Analisis, inc: Inciso, estado: Dict) -> Resultado:
         d = _datos(an, inc, estado)
         texto_total = f"{an.planteo} {inc.texto}"
         d["_texto"] = texto_total           # el enunciado, para los textos que dependen del contexto (proceso físico)
+        from .hoja_resto import _ENUNCIADO
+        _ENUNCIADO["texto"] = " ".join([an.planteo] + [i.texto for i in an.incisos])   # para nombrar los grupos rotulados con un adjetivo («la línea nueva»)
         alpha = d.get("alpha")
         alpha_elegido = d.get("alpha") == 0.05 and any("se asume α = 0,05" in a for a in an.avisos) \
             and "alpha" not in inc.params
@@ -2037,8 +2077,15 @@ def resolver_inciso(an: Analisis, inc: Inciso, estado: Dict) -> Resultado:
         if inc.tipo == "ensayo" and not d.get("ambos") and tema in TEMAS_HOJA:
             res.pasos = siete_pasos(res.pasos, float(alpha), res.regla,
                                     elegido=alpha_elegido or any("no fija el riesgo α" in a for a in res.avisos))
+        if inc.tipo in ("n", "diseno") and res.conclusion:
+            res.conclusion = _que_se_agrega(res.conclusion, inc.texto)
         if tema in TEMAS_HOJA:
             separar_hoja(res, tema, inc.tipo, dict(d, alpha=alpha), an.criterio, inc.texto)
+        elif tema in TEMAS_RESTO:
+            separar_resto(res, tema, inc.tipo, dict(d, alpha=alpha), an.criterio, inc.texto)
+        from .hoja_resto import uno_en_singular
+        res.pasos = [uno_en_singular(p) for p in res.pasos]
+        res.conclusion = uno_en_singular(res.conclusion)
     except FaltaDato as e:
         res.errores.append(str(e))
         res.resumen = "faltan datos"
@@ -2048,6 +2095,9 @@ def resolver_inciso(an: Analisis, inc: Inciso, estado: Dict) -> Resultado:
     except (ValueError, RuntimeError, ZeroDivisionError, TypeError, KeyError) as e:
         res.errores.append(f"No se pudo calcular: {e}")
         res.resumen = "error"
+    finally:
+        from .hoja_resto import _ENUNCIADO
+        _ENUNCIADO["texto"] = ""    # que no quede el enunciado de este ejercicio para otro (ni para las calculadoras)
     return res
 
 

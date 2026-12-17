@@ -26,6 +26,7 @@ SECCIONES = {
         "pages/8_Asistente_IA.py": ("Asistente IA", "🤖"),
     },
     "Resolver a mano, por tema": {
+        "pages/10_Una_Muestra.py": ("Una muestra: todos los incisos", "🧪"),
         "pages/1_Intervalos_de_Confianza.py": ("Intervalos de confianza", None),
         "pages/2_Ensayo_de_Hipotesis.py": ("Ensayo de hipótesis", None),
         "pages/3_Comparacion_2_Poblaciones.py": ("Comparación de 2 poblaciones", None),

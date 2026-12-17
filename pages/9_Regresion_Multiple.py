@@ -87,8 +87,8 @@ tab_datos, tab_tabla, tab_excel = st.tabs(["1 · Datos crudos", "2 · Tabla de c
 
 # ---------------------------------------------------------------- 1. datos crudos
 with tab_datos:
-    st.write("Pegá la tabla (primer renglón con los encabezados, una observación por renglón; separá con `|`, `;` o "
-             "tab). La app arma la tabla de todos los candidatos, elige el modelo y hace el confirmatorio.")
+    st.write("Pegá la tabla (una observación por renglón; separá con `|`, `;`, tab o «, »; el renglón de "
+             "encabezados es opcional). La app arma la tabla de todos los candidatos, elige el modelo y hace el confirmatorio.")
     st.selectbox("Cargar un ejemplo de la guía", ["—"] + list(EJEMPLOS), format_func=lambda k: EJEMPLOS.get(k, k),
                  key="rm_ejemplo", on_change=_cargar_ejemplo)
     if "rm_datos" not in st.session_state:

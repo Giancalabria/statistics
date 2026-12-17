@@ -36,13 +36,16 @@ def test_1a_existen_diferencias_es_comparacion_de_medias_con_hipotesis_justifica
     pasos = "\n".join(a.pasos)
     assert "El enunciado pregunta si hay diferencias, sin dirección" in pasos
     assert "x̄(Procedimiento “B”) = 229 p.p.m. > x̄(Procedimiento “A”) = 206,5217 p.p.m." in pasos
-    assert "**H0**: la media de incrustaciones con Procedimiento “B” no supera a la de Procedimiento “A”" in pasos
+    assert ("H0: las incrustaciones promedio del Procedimiento B son menores o iguales que las del Procedimiento A; "
+            "H1: las incrustaciones promedio del Procedimiento B son mayores que las del Procedimiento A.") in pasos
     assert "recoge lo que el enunciado quiere probar" not in pasos       # el texto genérico de antes
     # la variable con su unidad sale del encabezado de la columna de clases
     assert a.pasos[0].startswith("**Variable** (paso 1): X₁ y X₂ = incrustaciones, en p.p.m.")
     # el inciso no da riesgo: se elige y se justifica
-    assert "El enunciado no lo fija: se elige y se justifica" in pasos
-    assert "la media de incrustaciones con Procedimiento “B” es mayor que con Procedimiento “A”" in a.conclusion
+    assert "El enunciado no lo fija: se lo fija antes de ver los datos" in pasos
+    # la decisión comparando el estimador con el crítico y la conclusión en palabras del problema
+    assert a.conclusion.startswith("Sí. Como d = 22,4783 p.p.m. es mayor que dc = 10,7231 p.p.m., se rechaza H0")
+    assert "las incrustaciones promedio del Procedimiento B son mayores que las del Procedimiento A" in a.conclusion
 
 
 def test_1b_diferencia_minima_de_B_respecto_de_A():
@@ -50,7 +53,9 @@ def test_1b_diferencia_minima_de_B_respecto_de_A():
     (antes, con las reglas, la cota de μA - μB = -30,8252 por el orden de las columnas)."""
     an, (_, b, _) = _res("U1")
     assert an.incisos[1].params["sujeto"] == 2 and an.incisos[1].params["cota"] == "inf"
-    assert "μ(Procedimiento “B”) - μ(Procedimiento “A”) ≥ 14,1313 p.p.m." in b.conclusion
+    assert "las incrustaciones promedio del Procedimiento B superan a las del Procedimiento A como mínimo en 14,1313 " \
+           "p.p.m." in b.conclusion
+    assert "P(μ(Procedimiento “B”) - μ(Procedimiento “A”) ≥ 14,1313) = 0,9" in b.conclusion
 
 
 def test_1c_gamma_con_la_tabla_que_da_el_chi2():
@@ -68,7 +73,7 @@ def test_1c_gamma_con_la_tabla_que_da_el_chi2():
     assert "DISTR.GAMMA.N(100; 15,3615; 1/0,074382; VERDADERO) = 0,0072" in pasos
     assert "se agrega la clase nueva 0 a 100" in pasos
     assert "5 - 1 - 2 = 2 (p = 2 parámetros estimados con la muestra: r, λ)" in pasos
-    assert "las incrustaciones no sigan el modelo Gamma" in c.conclusion
+    assert "las incrustaciones del procedimiento A no sigan el modelo Gamma" in c.conclusion
 
 
 def test_1c_chi2_con_scipy():
@@ -119,7 +124,7 @@ def test_3_modelo_escrito_procesamiento_y_validacion_tecnica():
     assert "**Recta (modelo estimador)**: ŷ = 10,0365 - 0,6074·x." in pasos
     assert "**Procesamiento de los datos**: n = 11" in pasos
     assert "**Justificación**: lo que hay que probar para poder usar el modelo es que la relación existe" in pasos
-    assert "7,4769 > 1,8331" in pasos
+    assert "Como |t_obs| = 7,4769 es mayor que t(0,95; 9) = 1,8331" in pasos
     assert "uso técnico o industrial" in pasos and "r² = 0,8613 ≥ 0,8" in pasos
 
 

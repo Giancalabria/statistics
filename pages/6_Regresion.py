@@ -9,8 +9,8 @@ from interprete.tablas import columnas_numericas, desde_texto_editado
 from solver import regresion as rg
 
 st.title("Regresión y correlación")
-st.write("Pegá la tabla de datos (primer renglón con los encabezados, una observación por renglón; separá con `|`, "
-         "`;` o tab) y elegí la variable a explicar **y**. Con una sola x es regresión simple; con varias, el modelo "
+st.write("Pegá la tabla de datos (una observación por renglón; separá con `|`, `;`, tab o «, »; el renglón de "
+         "encabezados es opcional) y elegí la variable a explicar **y**. Con una sola x es regresión simple; con varias, el modelo "
          "lineal general.")
 
 tabla_txt = st.text_area("Tabla de datos", height=200,

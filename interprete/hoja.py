@@ -108,7 +108,10 @@ def _nombre(sim: str, d: Dict) -> str:
     base = {"μ": "la media", "σ": "el desvío", "σ²": "la varianza", "p": "la proporción"}[sim]
     if not var or "⟨" in var:
         return base + " poblacional"
-    return f"{base} de {var}"
+    if sim == "p":                 # lo que se cuenta, en plural: «la proporción de ceros» (III-19)
+        return f"{base} de {var}"
+    from .hoja_resto import de
+    return f"{base} {de(var)}"     # «la media del espesor de deposición de zinc», «la media de la rigidez»
 
 
 def _en_palabras(hip: str, d: Dict) -> Optional[str]:
@@ -218,6 +221,14 @@ def _decision(res) -> Optional[bool]:
     return None
 
 
+def _repite_h1(pregunta: str, h1: str) -> bool:
+    """La pregunta solo compara el parámetro con el mismo valor que H1 (no dice nada nuevo, como «la denuncia tiene
+    fundamento estadístico»)."""
+    nums = re.findall(r"\d+(?:[.,]\d+)?", pregunta)
+    return bool(nums) and all(n in h1 for n in nums) and bool(
+        re.search(r"\b(mayor|menor|supera|superior|inferior|distint|diferente|igual|m[aá]s de|menos de)", pregunta, re.I))
+
+
 def conclusion_ensayo(res, d: Dict, h1: Optional[str], inciso: str) -> Optional[str]:
     """1 o 2 oraciones que responden la pregunta: decisión, lo que se puede (o no) asegurar y la acción."""
     rechaza = _decision(res)
@@ -237,6 +248,8 @@ def conclusion_ensayo(res, d: Dict, h1: Optional[str], inciso: str) -> Optional[
                   r"[^?]{0,80}?|es cierto|es correcto|es verdad) que (.+?)\s*\?", inciso or "", re.I)
     pregunta = m.group(1).strip() if m and not si and not cumple and not re.search(r"\bcumpl", normalizar(m.group(1))) \
         else None
+    if pregunta and _repite_h1(pregunta, h1):   # «…es mayor que 10,25 minutos, es decir, que el tiempo medio es mayor
+        pregunta = None                         # de 10,25 minutos»: no agrega nada
     if rechaza:
         txt = f"Se rechaza H0: se puede asegurar que {h1}"
         if cumple:
@@ -271,7 +284,8 @@ def _conclusion_ic_varianza(c: str, d: Dict) -> str:
         return c
     var = (d.get("variable") or "").strip()
     u = (d.get("unidad") or "").strip()
-    que = f"el desvío estándar poblacional de {var}" if var and "⟨" not in var else "el desvío estándar poblacional"
+    from .hoja_resto import de
+    que = f"el desvío estándar poblacional {de(var)}" if var and "⟨" not in var else "el desvío estándar poblacional"
     con_u = f" {u}" if u else ""
     nuevo = (f"Se concluye que {que} estará comprendido entre {m.group(4)}{con_u} y {m.group(5)}{con_u}, afirmándolo "
              f"con un {m.group(1)} de confianza, o sea: {m.group(3)} (para la varianza: {m.group(2)}).")
@@ -342,8 +356,12 @@ def separar(res, tema: str, tipo: str, d: Dict, criterio: Optional[str], inciso:
     if not alternativas:
         if ambos and tipo == "ensayo":
             i = next((k for k, p in enumerate(hoja) if p.startswith("**— Sobre")), len(hoja))
-            hoja.insert(i, "**Hipótesis**: se ensayan las dos condiciones por separado y la decisión se toma solo si "
-                        "se rechazan las dos H0.  \n" + criterio_breve(d, criterio) +
+            # especificaciones (H0 = cumple, recuperatorio 03/12/26): alcanza con que se rechace UNA para asegurar
+            # que no se cumple; con una decisión que exige las dos condiciones (D2), hay que rechazar las dos
+            regla = ("alcanza con rechazar una H0 para asegurar que no se cumple esa especificación"
+                     if d.get("doble_spec") else "la decisión se toma solo si se rechazan las dos H0")
+            hoja.insert(i, f"**Hipótesis**: se ensayan las dos condiciones por separado y {regla}.  \n" +
+                        criterio_breve(d, criterio) +
                         (f"  \n{riesgos}" if riesgos else ""))
             # α ya quedó escrito una vez, en términos del problema
             hoja = [re.sub(r" — riesgo máximo de cometer un error de tipo I \(rechazar H0 siendo cierta\)\.", ".", p)
@@ -416,6 +434,13 @@ def separar(res, tema: str, tipo: str, d: Dict, criterio: Optional[str], inciso:
         c = re.sub(r"(Media|Desvío): [^⇒]*⇒ ((?:no )?se rechaza) H0: [^.]*\. (\w)",
                    lambda m: f"{m.group(1)}: {m.group(2)} H0; {m.group(3).lower()}", c)
         c = c.replace("las DOS hipótesis nulas", "las dos H0").replace("las dos hipótesis nulas", "las dos H0")
+        # «… asegurar que μ > 51» → «… que la media del peso es mayor que 51 Kg»; «σ² < 36 (σ < 6)» → en desvíos
+        c = re.sub(r"(asegurar que )σ² ([<>]) [\d.,]+ \(σ ([<>]) (\d+(?:[.,]\d+)*)\)",
+                   lambda m: m.group(1) + (_en_palabras(f"σ {m.group(3)} {m.group(4)}", d) or m.group(0)[len(m.group(1)):]),
+                   c)
+        c = re.sub(r"(asegurar que )(μ|σ) ([<>]) (\d+(?:[.,]\d+)*)(?![\d,])",
+                   lambda m: m.group(1) + (_en_palabras(f"{m.group(2)} {m.group(3)} {m.group(4)}", d)
+                                           or m.group(0)[len(m.group(1)):]), c)
     elif tipo == "beta":
         c = _conclusion_beta(c)
     elif tipo == "ic":
@@ -434,6 +459,10 @@ def separar(res, tema: str, tipo: str, d: Dict, criterio: Optional[str], inciso:
             c = "**RD**: " + hoja.pop(rd[0]).split("**: ", 1)[1] + dn
         else:
             c = _rd_llana(c)
+            if re.match(r"(?:Si en (?:la|una) muestra|Se toma una muestra)", c):   # la RD con su rótulo, como en el pizarrón, y una sola vez
+                if rd and hoja[rd[0]].split("**: ", 1)[-1].strip() == c.strip():
+                    hoja.pop(rd[0])
+                c = "**RD**: " + c
     # «P(corresponde detener el proceso | p = 0,05)» → «P(detener el proceso | p = 0,05)», como en el pizarrón
     sin_corr = re.compile(r"P\((no )?corresponde ")
     c = c.replace("se relevaron n_preliminar = ", "se relevaron ")

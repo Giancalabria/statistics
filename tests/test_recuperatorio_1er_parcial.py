@@ -66,7 +66,7 @@ def test_d2a_doble_condicion_es_pesimista_y_cada_hipotesis_con_su_cola():
     assert "Criterio optimista" not in t and "criterio pesimista" in t
     assert "la decisión se toma solo si se rechazan las dos H0" in t
     assert "t(1-α) = t(0,99; 19) = 2,5395" in t                   # el fractil con su argumento
-    assert "χ²(0,01; 19) = 7,6327" in t and "(σ < 6,5)" in a.conclusion
+    assert "χ²(0,01; 19) = 7,6327" in t and "el desvío del peso es menor que 6,5 Kg" in a.conclusion
     assert a.resumen.count("RECHAZA H0") == 2
     assert "corresponde usar el lote" in a.conclusion
     # la acción exige rechazar LAS DOS: no se pega a la CR de cada ensayo

@@ -2,15 +2,17 @@ import streamlit as st
 
 from hoja_ui import mostrar_paso_a_paso, palabras_del_problema
 from solver import hypothesis_one as hyp
-from solver import wording
+from solver import muestra, wording
 
 
 def parse_numbers(texto: str):
-    import re
-    nums = re.split(r"[,\s]+", texto.strip())
-    return [float(n) for n in nums if n]
+    """Separados por | ; espacios, guiones o saltos de línea, con coma o punto decimal (ver `muestra.leer_datos`)."""
+    return muestra.leer_datos(texto)
 
 st.title("Ensayo de Hipótesis (1 población)")
+st.page_link("pages/10_Una_Muestra.py", icon="🧪",
+             label="¿Varios incisos sobre la misma muestra (ensayo, β, n para β, IC, «cuántas más»)? Cargá los datos "
+                   "una vez en «Una muestra: todos los incisos»")
 
 parametro = st.selectbox(
     "¿Qué parámetro querés contrastar?", ["Media", "Varianza", "Proporción"], key="eh_parametro_contrastar"
@@ -301,6 +303,8 @@ elif parametro == "Varianza":
     if calcular_potencia:
         sigma1 = st.number_input("Desvío alternativo (σ₁)", min_value=1e-9, value=1.5, format="%.5f",
                                  key="eh_desvio_alternativo_1")
+    st.caption("Datos sueltos, doble ensayo media + desvío, o n para que β baje a un valor («¿cuántas más?»): en "
+               "«Una muestra: todos los incisos».")
 
     if st.button("Calcular"):
         try:

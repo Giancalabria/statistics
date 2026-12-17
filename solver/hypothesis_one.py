@@ -492,6 +492,13 @@ def curva_potencia_media(
     return resultados
 
 
+def _num(x: float, g: bool = False) -> str:
+    """El número como lo escribe Python (o con :g), pero sin notación científica: σ₀² = 0,0056² es 0.00003136, no
+    3.136e-05 (recuperatorio 03/12/26)."""
+    t = f"{x:g}" if g else f"{x}"
+    return f"{x:.12f}".rstrip("0").rstrip(".") if "e" in t else t
+
+
 def ensayo_varianza(
     s2: float,
     n: int,
@@ -508,15 +515,15 @@ def ensayo_varianza(
     if tail == "derecha":
         chi2_alpha = dist.chi2_one_tailed(alpha, df)
         s2_c = sigma0_2 * chi2_alpha / df
-        h0_text = f"σ² ≤ {sigma0_2}"
-        h1_text = f"σ² > {sigma0_2}"
+        h0_text = f"σ² ≤ {_num(sigma0_2)}"
+        h1_text = f"σ² > {_num(sigma0_2)}"
         rejects = s2 > s2_c
         critical_value = s2_c
     elif tail == "izquierda":
         chi2_alpha = dist.chi2_value(alpha, df)
         s2_c = sigma0_2 * chi2_alpha / df
-        h0_text = f"σ² ≥ {sigma0_2}"
-        h1_text = f"σ² < {sigma0_2}"
+        h0_text = f"σ² ≥ {_num(sigma0_2)}"
+        h1_text = f"σ² < {_num(sigma0_2)}"
         rejects = s2 < s2_c
         critical_value = s2_c
     elif tail == "bilateral":
@@ -524,8 +531,8 @@ def ensayo_varianza(
         chi2_upper = dist.chi2_upper(alpha, df)
         s2_c1 = sigma0_2 * chi2_lower / df
         s2_c2 = sigma0_2 * chi2_upper / df
-        h0_text = f"σ² = {sigma0_2}"
-        h1_text = f"σ² ≠ {sigma0_2}"
+        h0_text = f"σ² = {_num(sigma0_2)}"
+        h1_text = f"σ² ≠ {_num(sigma0_2)}"
         rejects = s2 < s2_c1 or s2 > s2_c2
         critical_value = (s2_c1, s2_c2)
     else:
@@ -705,7 +712,8 @@ def n_varianza_para_potencia(
             s2_c = s0_2 * dist.chi2_value(alpha, df) / df
             b = 1 - dist.chi2_cdf(df * s2_c / s1_2, df)
         if b <= beta:
-            h0, h1 = (f"σ² ≤ {s0_2:g}", f"σ² > {s0_2:g}") if tail == "derecha" else (f"σ² ≥ {s0_2:g}", f"σ² < {s0_2:g}")
+            h0, h1 = (f"σ² ≤ {_num(s0_2, True)}", f"σ² > {_num(s0_2, True)}") if tail == "derecha" else (
+                f"σ² ≥ {_num(s0_2, True)}", f"σ² < {_num(s0_2, True)}")
             return DisenoVarianzaResult(n=n, tail=tail, s2_c=s2_c, beta_real=b, potencia_real=1 - b,
                                         h0_text=h0, h1_text=h1)
     raise RuntimeError(f"No se encontró n ≤ {n_max} que cumpla las condiciones")

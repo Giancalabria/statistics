@@ -142,7 +142,77 @@ def _elegir_y(nombres: List[str], texto_norm: str) -> Tuple[int, str]:
     return j, motivo[j] or "por defecto, la última columna de la tabla"
 
 
+def _tablas_de_multiple(an: Analisis) -> bool:
+    """El enunciado de un final puede traer las tablas ya hechas (REGLAS §10.3: «es probable que dé la tabla de
+    candidatos y la salida del Excel»): la tabla de candidatos (DET, Cp/p, R², S², PRESS) y/o la salida de Regresión
+    del Excel (Coeficientes, Error típico, Estadístico t, Probabilidad). Se guardan para que la selección y el
+    confirmatorio las usen en lugar de pedir los datos crudos (antes daba «error»)."""
+    from . import regresion_multiple as irm
+    texto = an.planteo
+    norm = normalizar(texto)
+    hay = False
+    cands_txt, excel_txt = _bloques_multiple(texto)
+    if cands_txt:
+        try:
+            tl = irm.leer_tabla_candidatos(cands_txt, _n_del_texto(norm))
+            if len(tl.candidatos) >= 2:
+                an.datos["_cands_txt"] = cands_txt
+                an.datos["_n_txt"] = _n_del_texto(norm)
+                hay = True
+        except (ValueError, KeyError, IndexError, ZeroDivisionError):
+            pass
+    if excel_txt:
+        try:
+            sal = irm.leer_salida_excel(excel_txt)
+            if sal.coefs:
+                an.datos["_excel_txt"] = excel_txt
+                an.datos["_planteo"] = texto
+                hay = True
+        except (ValueError, KeyError, IndexError, ZeroDivisionError):
+            pass
+    if hay:
+        an.tema = "regresion_multiple"
+        an.razones_tema.append("El enunciado trae " + " y ".join(
+            x for x, k in (("la tabla de modelos candidatos", "_cands_txt"), ("la salida de Regresión del Excel", "_excel_txt"))
+            if k in an.datos) + ": se analiza esa información (regresión múltiple, sin los datos crudos).")
+    return hay
+
+
+_RE_INICIO_EXCEL = re.compile(r"(estadisticas de la regresion|regression statistics|coeficiente de correlacion multiple|"
+                              r"multiple r\b|coeficientes?\b[^\n]{0,60}(error tipico|error estandar|estadistico t|probabilidad)|"
+                              r"coefficients?\b[^\n]{0,60}(standard error|t stat))")
+_RE_ENC_CANDIDATOS = re.compile(r"\bdet\b[^\n]*(\bcp\b|\bpress\b|\bs\s*(2|²|\^2)|r\s*(2|²|\^2))|"
+                                r"(\bcp\b|\bpress\b|r\s*(2|²|\^2))[^\n]*\bdet\b")
+
+
+def _bloques_multiple(texto: str) -> Tuple[Optional[str], Optional[str]]:
+    """(tabla de candidatos, salida del Excel) como bloques de texto separados: si el enunciado trae las dos, cada lector
+    lee solo la suya (si no, los renglones del Excel se leían como candidatos y al revés)."""
+    lineas = texto.replace("\r", "").split("\n")
+    norms = [normalizar(l) for l in lineas]
+    i_c = next((i for i, l in enumerate(norms) if _RE_ENC_CANDIDATOS.search(l)), None)
+    i_e = next((i for i, l in enumerate(norms) if _RE_INICIO_EXCEL.search(l)), None)
+    cands = excel = None
+    if i_c is not None:
+        fin = i_c + 1
+        while fin < len(lineas) and len(buscar_numeros(lineas[fin])) >= 2 and not _RE_INICIO_EXCEL.search(norms[fin]):
+            fin += 1
+        cands = "\n".join(lineas[i_c:fin])
+    if i_e is not None:
+        fin = len(lineas) if i_c is None or i_c < i_e else i_c
+        excel = "\n".join(lineas[i_e:fin])
+    return cands, excel
+
+
+def _n_del_texto(norm: str) -> Optional[int]:
+    m = re.search(r"\bn\s*=\s*(\d+)|\b(\d+)\s+(observaciones|meses|semanas|dias|lotes|casos|muestras|ensayos|corridas|"
+                  r"periodos|empresas|plantas|parcelas|operarios|registros)\b", norm)
+    return int(m.group(1) or m.group(2)) if m else None
+
+
 def completar_planteo(an: Analisis, t):
+    if _tablas_de_multiple(an):
+        return
     suma = _sumatorias(an.planteo)
     if suma:
         an.datos["sumatorias"] = suma
@@ -368,7 +438,10 @@ def clasificar(inc: Inciso, an: Analisis, norm: str) -> Tuple[str, str]:
     if _hay(r"(hallar|calcular|obtener|determinar) la recta|(encuentre|encontrar|hallar|halle|obtener|obtenga|"
             r"determinar|determine|ajustar|ajuste) (un|el) modelo (lineal|de regresion)|"
             r"(^|[^a-z])[a-z]{3,}(ar|er|ir|e|a) (la|una) recta( de (regresion|minimos cuadrados))?\b|"
-            r"(^|[^a-z])[a-z]{3,}(ar|er|ir|e|a) (un|el) modelo (lineal|de regresion)", norm) and \
+            r"(^|[^a-z])[a-z]{3,}(ar|er|ir|e|a) (un|el) modelo (lineal|de regresion)|"
+            # 'investigar la relación lineal … e interpretar los estimadores' (final 15/07/25): los estimadores son b0 y
+            # b1, así que pide la recta (con la validación)
+            r"interpret[a-z]* (ambos |los |sus )?(estimadores|coeficientes de la recta|parametros estimados)", norm) and \
             not _hay(r"\b(usando|con|segun|mediante|a partir de) (la|una|el|un) (recta|modelo)", norm):
         if _hay(r"(validar|valide|interpret|asociacion lineal|relacion lineal|test|ensay|coeficiente de determinacion)", norm):
             inc.params["validar"] = True
@@ -520,6 +593,10 @@ def _vars(d) -> Tuple[str, str, str, str]:
                       d.get("_texto") or "")
         if m:
             uy, ux = uy or m.group(1).strip(), ux or m.group(1).strip()
+    # Y es un porcentaje sin unidad escrita ('Porcentaje de defectuosos observado', final 15/07/25): su cambio se mide en
+    # puntos porcentuales (clase 05/11), no queda «disminuye 0,7504» sin unidad
+    if not uy and re.match(r"(porcentaje|tasa|proporcion porcentual)\b", normalizar(ny)):
+        uy = "puntos porcentuales"
     return ny or "y", uy, nx or "x", ux
 
 
@@ -533,9 +610,24 @@ def _u_b1(uy: str, ux: str) -> str:
     return f"{uy}/{ux}" if uy and ux else ""
 
 
+_SINGULAR = {"horas": "hora", "semanales": "semanal", "mensuales": "mensual", "diarias": "diaria", "anuales": "anual",
+             "dias": "día", "días": "día", "minutos": "minuto", "segundos": "segundo", "meses": "mes", "años": "año",
+             "kilos": "kilo", "gramos": "gramo", "metros": "metro", "litros": "litro", "pesos": "peso",
+             "dolares": "dólar", "dólares": "dólar", "unidades": "unidad", "grados": "grado", "piezas": "pieza",
+             "personas": "persona", "operarios": "operario", "toneladas": "tonelada"}
+
+
 def _una(u: str) -> str:
-    """«miles de lbs./pulg2» → «cada mil lbs./pulg2»; «MPa» → «cada MPa»."""
-    return "cada " + re.sub(r"^miles de\s+", "mil ", u)
+    """«miles de lbs./pulg2» → «cada mil lbs./pulg2»; «MPa» → «cada MPa»; «horas semanales» → «cada hora semanal»
+    (final 15/07/25: decía «por cada horas semanales adicional»)."""
+    u = re.sub(r"^miles de\s+", "mil ", u)
+    pal = u.split()
+    if pal and pal[0].lower() in _SINGULAR:
+        k = 1
+        while k < len(pal) and pal[k].lower() in _SINGULAR and pal[k].lower().endswith("les"):
+            k += 1
+        u = " ".join([_SINGULAR[p.lower()] for p in pal[:k]] + pal[k:])
+    return "cada " + u
 
 
 def _por_cada(nx: str, ux: str) -> str:
@@ -778,11 +870,13 @@ def _validacion(reg, alpha, res, d=None):
                      f"|t_obs| = |r|/√((1 - r²)/(n - 2)) = |b1|/Sb1 = {fmt(abs(reg.b1), 6)}/{fmt(reg.Sb1, 6)} = "
                      f"{fmt(abs(e.t_c), 4)}; ν = n - 2 = {e.nu}; "
                      f"t(1-α; ν) = t({fmt(1 - alpha, 4)}; {e.nu}) = {fmt(e.t_critico, 4)}. CR: si |t_obs| > "
-                     f"{fmt(e.t_critico, 4)} ⇒ se rechaza H0. "
-                     + (f"{fmt(abs(e.t_c), 4)} > {fmt(e.t_critico, 4)} ⇒ se rechaza H0: existe relación lineal entre "
-                        f"{_el(nx)} y {_el(ny)}." if e.rechaza else
-                        f"{fmt(abs(e.t_c), 4)} ≤ {fmt(e.t_critico, 4)} ⇒ no se rechaza H0: no se puede asegurar que "
-                        f"exista relación lineal: el modelo NO es válido."))
+                     f"t({fmt(1 - alpha, 4)}; {e.nu}) = {fmt(e.t_critico, 4)} ⇒ se rechaza H0. "
+                     + (f"Como |t_obs| = {fmt(abs(e.t_c), 4)} es mayor que t({fmt(1 - alpha, 4)}; {e.nu}) = "
+                        f"{fmt(e.t_critico, 4)}, se rechaza H0: existe relación lineal entre {_el(nx)} y {_el(ny)}."
+                        if e.rechaza else
+                        f"Como |t_obs| = {fmt(abs(e.t_c), 4)} no es mayor que t({fmt(1 - alpha, 4)}; {e.nu}) = "
+                        f"{fmt(e.t_critico, 4)}, no se rechaza H0: no se puede asegurar que exista relación lineal: el "
+                        f"modelo NO es válido."))
     res.pasos.append(f"**2° fuerza de la relación**: r² = {fmt(reg.r2, 4)} ({fmt(100 * reg.r2, 2)}%). Mínimos orientativos "
                      f"según el uso: 0,4 sociología o psicología; 0,6 económico; 0,8 técnico o industrial. "
                      f"{_fuerza_txt(reg, d)}.")
@@ -934,7 +1028,7 @@ def _pronostico(d, alpha, res, estado):
                      f"{reg.nu}); error = {fmt(ic.critico, 4)}·{fmt(reg.S, 6)}·√({uno}1/{reg.n} + ({fmt(x0, 4)} - "
                      f"{fmt(reg.xbar, 6)})²/{fmt(reg.Sxx, 4)}) = {fmt(ic.error, 4)}.")
     if cola == "bilateral" and A is not None and B is not None:
-        res.pasos.append(f"**Límites**: ŷ₀ ∓ error = {fmt(y0, 4)} ∓ {fmt(ic.error, 4)} = {fmt(A, 4)} ; {fmt(B, 4)}.")
+        res.pasos.append(f"**Límites**: ŷ₀ ∓ error = {fmt(y0, 4)} ∓ {fmt(ic.error, 4)} = {' ; '.join(redondeo.limites(A, B))}.")
     elif A is not None and B is None:
         res.pasos.append(f"**Límite inferior**: ŷ₀ - error = {fmt(y0, 4)} - {fmt(ic.error, 4)} = {fmt(A, 4)}.")
     elif B is not None and A is None:
@@ -1050,7 +1144,7 @@ def ic_coef(d, alpha, res, estado):
     ic = rg.ic_beta1(reg, alpha)
     res.pasos.append(f"**Recta**: {_coma(reg.ecuacion())}; Sb1 = {fmt_sig(reg.Sb1)}.")
     res.pasos.append(f"**IC para β1**: b1 ± t(1-α/2; ν = n - 2 = {reg.nu})·Sb1 = {fmt_sig(reg.b1)} ± {fmt(ic.critico, 4)}·"
-                     f"{fmt_sig(reg.Sb1)} = [{fmt(ic.A, 4)} ; {fmt(ic.B, 4)}]"
+                     f"{fmt_sig(reg.Sb1)} = [{' ; '.join(redondeo.limites(ic.A, ic.B))}]"
                      + (" (con valores negativos, A es el MÁS negativo)" if ic.B < 0 else "") + ".")
     res.numeros += [reg.b1, ic.A, ic.B, ic.error, ic.critico]
     res.resumen = f"β1 ∈ [{fmt(ic.A, 4)} ; {fmt(ic.B, 4)}]"
@@ -1073,7 +1167,8 @@ def _ic_rho(reg, alpha, res):
                      f"Zρmín = Zρ - {fmt(ic.error, 4)} = {fmt(z, 4)} - {fmt(ic.error, 4)} = {fmt(z - ic.error, 4)}; "
                      f"Zρmáx = {fmt(z, 4)} + {fmt(ic.error, 4)} = {fmt(z + ic.error, 4)}.")
     res.pasos.append(f"**Límites del IC de ρ** (todavía no de ρ²): A = (e^(2Zρmín) - 1)/(e^(2Zρmín) + 1) = "
-                     f"{fmt(ic.A, 4)}; B = (e^(2Zρmáx) - 1)/(e^(2Zρmáx) + 1) = {fmt(ic.B, 4)}.")
+                     f"{redondeo.limites(ic.A, ic.B)[0]}; B = (e^(2Zρmáx) - 1)/(e^(2Zρmáx) + 1) = "
+                     f"{redondeo.limites(ic.A, ic.B)[1]}.")
     res.numeros += [reg.r, z, 2 * z, ic.error, z - ic.error, z + ic.error, ic.A, ic.B]
     return ic
 
@@ -1237,7 +1332,105 @@ def _pasos_multiple(reg: rg.RegresionMultiple, alpha, res, titulo="Modelo"):
     return g, parc
 
 
+def _volcar(inf, res):
+    res.pasos += inf.pasos
+    res.avisos += inf.avisos
+    res.conclusion = inf.conclusion
+    res.resumen = inf.resumen
+
+
+def _desde_tabla(d, alpha, res, estado) -> bool:
+    """Selección con la tabla de candidatos dada en el enunciado."""
+    from . import regresion_multiple as irm
+    if not d.get("_cands_txt"):
+        return False
+    tl = irm.leer_tabla_candidatos(d["_cands_txt"], d.get("_n_txt"))
+    inf = irm.informe_tabla(tl, para_predecir=bool(d.get("para_predecir")))
+    _volcar(inf, res)
+    ex = irm.rm.exploratorio(tl.candidatos, para_predecir=bool(d.get("para_predecir")))
+    estado["elegido_tabla"] = ex.elegido
+    for c in tl.candidatos:
+        res.numeros += [v for v in (c.R2, c.R2aj, c.S2, c.DET, c.Cp_p, c.PRESS) if v is not None]
+    return True
+
+
+def _nombres_multiple(planteo: str):
+    """«… en función de la temperatura media (x1), la cantidad de días hábiles (x2) …» ⇒ {x1: temperatura media, …};
+    «explicar el consumo de energía eléctrica (en kWh) de una planta» ⇒ Y con su unidad."""
+    from . import regresion_multiple as irm
+    vars_ = {}
+    # «X1: Estatura (en cm) X2: Peso (en kg)…» (encabezados de la tabla, VIII-3)
+    for m in re.finditer(r"\b(x\s*\d+)\s*:\s*([A-Za-zÁÉÍÓÚÑáéíóúñ%][^:()\[\]]{1,60}?)\s*(?:\(([^()]{1,25})\))?(?=\s+(?:x\s*\d+|y)\s*:|\s*;|\s*$)",
+                         planteo, re.I):
+        sim = re.sub(r"\s+", "", m.group(1).lower())
+        nombre = m.group(2).strip()
+        vars_.setdefault(sim, irm.Variable(sim, nombre[0].lower() + nombre[1:],
+                                           re.sub(r"^en\s+", "", (m.group(3) or "").strip())))
+    for m in re.finditer(r"\(\s*(x\s*\d+)\s*\)", planteo, re.I):
+        sim = re.sub(r"\s+", "", m.group(1).lower())
+        if sim in vars_:      # la primera mención (el texto) gana sobre los encabezados de la tabla
+            continue
+        previo = planteo[max(0, m.start() - 120):m.start()].rstrip()
+        comillas = re.search(r"[“\"«]([^”\"»]{3,80})[”\"»]$", previo)    # el “porcentaje de papel en peso” (X2)
+        if comillas:
+            seg = comillas.group(1)
+        else:
+            seg = re.split(r"[,;:()\n]|\by\b|\be\b|en funci[oó]n de|a partir de|seg[uú]n|variables?|relacionad[oa]s? con",
+                           previo, flags=re.I)[-1]
+        nombre = re.sub(r"^\s*(el|la|los|las)\s+", "", seg.strip(), flags=re.I).strip()
+        if len(nombre) >= 3:
+            vars_[sim] = irm.Variable(sim, nombre)
+    vy = None
+    m = re.search(r"\bY\s*:\s*([A-Za-zÁÉÍÓÚÑáéíóúñ][^:()\[\]]{1,60}?)\s*(?:\(([^()]{1,25})\))?(?=\s*;|\s*$|\s+x\s*\d)",
+                  planteo)
+    if m:
+        vy = irm.Variable("y", m.group(1).strip()[0].lower() + m.group(1).strip()[1:],
+                          re.sub(r"^en\s+", "", (m.group(2) or "").strip()))
+    if vy is None:   # «La energía eléctrica (Y) consumida…»
+        m = re.search(r"\b(?:el|la|los|las)\s+([a-záéíóúñ][^()\n,;.]{2,60}?)\s*\(\s*Y\s*\)", planteo, re.I)
+        if m:
+            vy = irm.Variable("y", m.group(1).strip())
+    if vy is None:   # «… del contenido energético del compost de desperdicios (en Kcal/kg), en función de…»
+        m = re.search(r"\b(?:el|la|los|las|del|de la)\s+([a-záéíóúñ][^()\n,;.]{2,70}?)\s*\(\s*(?:en\s+)?([^()]{1,20})\)"
+                      r",?\s+en funci[oó]n de", planteo, re.I)
+        if m:
+            vy = irm.Variable("y", m.group(1).strip(), m.group(2).strip())
+    if vy is not None:
+        return vars_, vy
+    m = re.search(r"explicar (?:el |la |los |las )?([^()\n,;]{3,80}?)\s*(?:\((?:en |medid[oa] en )?([^)]{1,20})\)|"
+                  r"\s(?:en funci[oó]n|a partir|seg[uú]n|mediante))", planteo, re.I)
+    if m:
+        vy = irm.Variable("y", m.group(1).strip(), (m.group(2) or "").strip())
+    return vars_, vy
+
+
+def _desde_excel(d, alpha, res, estado) -> bool:
+    """Confirmatorio e interpretación con la salida del Excel dada en el enunciado."""
+    from . import regresion_multiple as irm
+    if not d.get("_excel_txt"):
+        return False
+    sal = irm.leer_salida_excel(d["_excel_txt"])
+    vars_, vy = _nombres_multiple(d.get("_planteo") or "")
+    inf = irm.informe_excel(sal, alpha=alpha, vars_=vars_, vy=vy)
+    _volcar(inf, res)
+    res.numeros += [c.b for c in sal.coefs] + [v for v in (sal.R2, sal.R2aj, sal.S) if v is not None]
+    return True
+
+
 def multiple(d, alpha, res, estado):
+    if _desde_excel(d, alpha, res, estado):
+        return
+    if d.get("_cands_txt"):
+        # sin salida del Excel: lo que se puede decir del modelo elegido es su ajuste (R², R² ajustado, S²)
+        from . import regresion_multiple as irm
+        _desde_tabla(d, alpha, res, estado)
+        el = estado.get("elegido_tabla")
+        if el is not None:
+            res.conclusion = (f"Modelo elegido y = f({' ; '.join(el.variables)}). "
+                              + irm._influencia(el.R2, el.R2aj, irm.Variable("y", d.get("var_y") or "")) if el.R2 is not None
+                              else res.conclusion)
+            res.resumen = f"elegido: f({' ; '.join(el.variables)})" + (f"; R² = {fmt(el.R2, 4)}" if el.R2 is not None else "")
+        return
     xs, y, nombres = _xs(d)
     reg = rg.ajustar_multiple(xs, y, nombres)
     g, parc = _pasos_multiple(reg, alpha, res)
@@ -1256,18 +1449,47 @@ def multiple(d, alpha, res, estado):
     estado["regm"] = reg
     res.resumen = f"{_coma(reg.ecuacion(4))}; R² = {fmt(reg.R2, 4)}; F {'RECHAZA' if g.rechaza else 'NO rechaza'}"
     no_aportan = [e.nombre for e in parc if not e.rechaza]
-    if not no_aportan:
-        concl = "Todas las variables aportan significativamente a la explicación de Y (análisis individual)."
-    elif aportan:
-        concl = (f"En el análisis individual solo {', '.join(aportan)} aporta(n) explicación; {', '.join(no_aportan)} "
-                 "no: hay que sacarla(s) del modelo (análisis de sensibilidad / selección de modelos).")
-    else:
-        concl = "Ninguna variable aporta explicación en el análisis individual: el modelo no es adecuado para explicar Y."
+    vars_, vy = _nombres_multiple(d.get("_planteo") or d.get("_texto") or "")
+    concl = _conclusion_individual(aportan, no_aportan, alpha, vars_, vy)
     concl += f" (Análisis global: F {'rechaza' if g.rechaza else 'no rechaza'} H0, solo como dato.)"
     res.conclusion = concl + f" R² = {fmt(reg.R2, 4)}, R² ajustado = {fmt(reg.R2aj, 4)}."
 
 
+def _lista(xs) -> str:
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " y " + xs[-1]
+
+
+def _conclusion_individual(aportan, no_aportan, alpha, vars_=None, vy=None) -> str:
+    """El confirmatorio de la múltiple en palabras, con el α («siempre hay un α para rechazar y otro para no
+    rechazar»): «Con α = 0,05, en el análisis individual (H0: βi = 0) aportan significativamente a la explicación del
+    tiempo… x1 (estatura) y x3 (edad); x2 (peso) no aporta: hay que sacarla del modelo…»."""
+    vars_ = vars_ or {}
+    def nom(x):
+        v = vars_.get(str(x).lower())
+        return f"{x} ({v.nombre})" if v and v.nombre else str(x)
+    from .hoja_resto import de
+    y = de(vy.nombre) if vy and vy.nombre else "de Y"
+    a = f"Con α = {fmt(alpha, 4)}" if isinstance(alpha, (int, float)) else "Con el α dado"
+    if not no_aportan:
+        uno = len(aportan) == 1
+        return (f"{a}, en el análisis individual (H0: βi = 0) {'la variable' if uno else 'todas las variables'} "
+                f"({_lista([nom(x) for x in aportan])}) {'aporta' if uno else 'aportan'} significativamente a la "
+                f"explicación {y}: se {'rechaza' if uno else 'rechazan'} las H0 y {'queda' if uno else 'quedan'} en el modelo.")
+    if aportan:
+        sn, pn = len(aportan) == 1, len(no_aportan) == 1
+        return (f"{a}, en el análisis individual (H0: βi = 0) solo {_lista([nom(x) for x in aportan])} "
+                f"{'aporta' if sn else 'aportan'} significativamente a la explicación {y}; "
+                f"{_lista([nom(x) for x in no_aportan])} no {'aporta' if pn else 'aportan'}: hay que "
+                f"{'sacarla' if pn else 'sacarlas'} del modelo y rehacer la regresión sin {'ella' if pn else 'ellas'} "
+                "(análisis de sensibilidad / selección de modelos).")
+    return (f"{a}, en el análisis individual (H0: βi = 0) ninguna variable aporta significativamente a la explicación "
+            f"{y}: el modelo no es adecuado (si no se hizo antes el exploratorio, hay que hacerlo: con variables que no "
+            "sirven parece que ninguna explica).")
+
+
 def seleccion(d, alpha, res, estado):
+    if _desde_tabla(d, alpha, res, estado):
+        return
     xs, y, nombres = _xs(d)
     cands = rg.seleccion_modelos(xs, y, nombres)
     filas = ["| Modelo | p | R² aj | S² | PRESS | DET | Cp | Cp/p | VIF máx | ¿pasa DET y Cp? |",
@@ -1294,9 +1516,16 @@ def seleccion(d, alpha, res, estado):
     _pasos_multiple(elegido.reg, alpha, res, titulo="Modelo elegido (análisis confirmatorio)")
     estado["regm"] = elegido.reg
     res.resumen = f"mejor: {', '.join(elegido.variables)} → {_coma(elegido.reg.ecuacion(4))}"
-    res.conclusion = (f"El modelo más adecuado es el que contiene a {', '.join(elegido.variables)}: "
-                      f"{_coma(elegido.reg.ecuacion(4))} (R² ajustado = {fmt(elegido.R2aj, 4)}); sus variables aportan "
-                      "significativamente a la explicación de Y.")
+    vars_, vy = _nombres_multiple(d.get("_planteo") or d.get("_texto") or "")
+    from .hoja_resto import de
+    def nom(x):
+        v = vars_.get(str(x).lower())
+        return f"{x} ({v.nombre})" if v and v.nombre else str(x)
+    uno = len(elegido.variables) == 1
+    res.conclusion = (f"El modelo más adecuado es el que contiene a {_lista([nom(x) for x in elegido.variables])}: "
+                      f"{_coma(elegido.reg.ecuacion(4))} (R² ajustado = {fmt(elegido.R2aj, 4)}); con α = "
+                      f"{fmt(alpha, 4)}, {'su variable aporta' if uno else 'sus variables aportan'} significativamente a la "
+                      f"explicación {de(vy.nombre) if vy and vy.nombre else 'de Y'}.")
 
 
 def submodelo(d, alpha, res, estado):

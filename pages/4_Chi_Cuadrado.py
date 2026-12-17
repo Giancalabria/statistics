@@ -5,6 +5,13 @@ import pandas as pd
 from solver import ajuste as aj
 from solver import chi_square as chi
 from solver import wording
+from solver.muestra import leer_datos
+from interprete.tablas import RE_INTERVALO, desde_texto_editado
+from interprete.texto import parse_num
+
+AYUDA_TABLA = ("Pegá la tabla como venga en el enunciado, igual que en Regresión e Interpretar enunciado: una fila "
+               "por renglón, columnas separadas con `|`, `;`, tab o «, », coma o punto decimal. El renglón de "
+               "encabezados es **opcional**.")
 
 st.title("Contrastes Chi-Cuadrado")
 
@@ -54,14 +61,14 @@ def mostrar_resultado_chi_square(result: chi.ChiSquareResult, contexto: str) -> 
 
 if tipo_contraste.startswith("Ajuste a un modelo"):
     st.subheader("Ajuste a un modelo teórico")
-    st.info("Cargá la tabla de frecuencias: una clase por renglón. Para un modelo continuo, los límites de la clase y "
-            "la frecuencia (`20-30 ; 6`); para uno discreto, el valor y la frecuencia (`0 ; 26`). Los parámetros que "
+    st.info(AYUDA_TABLA + " Una clase por renglón: para un modelo continuo, los límites de la clase y "
+            "la frecuencia (`20-30 | 6`); para uno discreto, el valor y la frecuencia (`0 | 26`). Los parámetros que "
             "no cargues se estiman con la muestra (marcas de clase, desvío corregido) y restan grados de libertad. "
             "La primera y la última clase se extienden al borde del dominio; las clases con Fe < 5 se amalgaman.")
     modelo = st.selectbox("Modelo", list(aj.NOMBRES), format_func=lambda m: aj.NOMBRES[m], index=list(aj.NOMBRES).index("normal"),
                           key="chi_modelo")
     tabla_txt = st.text_area("Tabla (clase ; frecuencia observada)", height=200,
-                             value="20-30 ; 6\n30-40 ; 90\n40-50 ; 232\n50-60 ; 192\n60-70 ; 66\n70-80 ; 12\n80-90 ; 2",
+                             value="Clase | Fo\n20-30 | 6\n30-40 | 90\n40-50 | 232\n50-60 | 192\n60-70 | 66\n70-80 | 12\n80-90 | 2",
                              key="chi_tabla_clase_frecuencia")
     PARAMS = {"normal": ["mu", "sigma"], "lognormal": ["m", "D"], "exponencial": ["lambda"], "gamma": ["r", "lambda"],
               "weibull": ["w", "beta"], "gumbel_max": ["u", "beta"], "gumbel_min": ["u", "beta"],
@@ -78,15 +85,19 @@ if tipo_contraste.startswith("Ajuste a un modelo"):
     if st.button("Calcular"):
         try:
             limites, valores, fo = [], [], []
-            for linea in [l for l in tabla_txt.splitlines() if l.strip()]:
-                clase, _, f = linea.rpartition(";")
-                fo.append(float(f.strip().replace(",", ".")))
-                clase = clase.strip()
-                if "-" in clase.lstrip("-"):
-                    a, b = clase.split("-", 1) if not clase.startswith("-") else ("-" + clase[1:].split("-", 1)[0], clase[1:].split("-", 1)[1])
-                    limites.append((float(a.replace(",", ".")), float(b.replace(",", "."))))
+            tabla = desde_texto_editado(tabla_txt)
+            if not tabla:
+                raise ValueError("cargá al menos una clase")
+            for fila in tabla["filas"]:
+                clase, f = fila[0], fila[-1]
+                if len(fila) < 2 or not isinstance(f, (int, float)):
+                    raise ValueError(f"la fila {fila} no termina en una frecuencia")
+                fo.append(float(f))
+                m = RE_INTERVALO.match(clase) if isinstance(clase, str) else None
+                if m:
+                    limites.append((parse_num(m.group(1)), parse_num(m.group(2))))
                 else:
-                    valores.append(clase)
+                    valores.append(clase if isinstance(clase, str) else f"{clase:g}")
             if modelo in aj.DISCRETOS:
                 vals = valores if modelo == "uniforme" else [float(v.replace(",", ".")) for v in valores]
                 r = aj.ajuste_discreto(modelo, vals, fo, alpha, conocidos)
@@ -116,7 +127,7 @@ elif tipo_contraste.startswith("Bondad de ajuste"):
     st.subheader("Bondad de Ajuste")
     st.info(
         "Ingresa las frecuencias observadas y esperadas (ya calculadas para el modelo que querés probar).\n"
-        "Separa los valores con comas o espacios."
+        "Pegalas como vengan: separadas con `|`, `;`, espacios, «, » o una por renglón."
     )
 
     # Input de frecuencias observadas
@@ -147,10 +158,7 @@ elif tipo_contraste.startswith("Bondad de ajuste"):
         try:
             # Parsear las listas
             def parse_numbers(s):
-                import re
-                # Reemplazar comas por espacios y splitear
-                nums = re.split(r'[,\s]+', s.strip())
-                return [float(n) for n in nums if n]
+                return leer_datos(s)     # | ; espacios o «, »; coma o punto decimal
 
             observados = parse_numbers(obs_input)
             esperados = parse_numbers(exp_input)
@@ -173,29 +181,29 @@ elif tipo_contraste.startswith("Bondad de ajuste"):
 else:  # Tabla de contingencia
     st.subheader("Tabla de Contingencia (Independencia/Homogeneidad)")
     st.info(
-        "Ingresa la tabla de frecuencias observadas.\n"
-        "Cada fila es una linea con valores separados por comas."
+        AYUDA_TABLA + " Si la primera columna tiene los nombres de las filas, se ignora."
     )
 
     # Input de tabla
     tabla_input = st.text_area(
         "Tabla de frecuencias observadas (filas x columnas):",
         value="35, 37\n165, 263\n300, 500",
-        help="Ejemplo para tabla 3x2:\n35, 37\n165, 263\n300, 500", key="chi_tabla_frecuencias_observadas"
+        help="Ejemplo para tabla 3x2, con o sin encabezados:\nGrupo | Sí | No\nA | 35 | 37\nB | 165 | 263\nC | 300 | 500", key="chi_tabla_frecuencias_observadas"
     )
 
     if st.button("Calcular"):
         try:
             # Parsear la tabla
             def parse_numbers(s):
-                import re
-                nums = re.split(r'[,\s]+', s.strip())
-                return [float(n) for n in nums if n]
+                return leer_datos(s)
 
-            filas = [line.strip() for line in tabla_input.strip().split('\n') if line.strip()]
+            leida = desde_texto_editado(tabla_input)
             tabla = []
-            for fila in filas:
-                tabla.append(parse_numbers(fila))
+            for fila in (leida["filas"] if leida else []):
+                nums = [float(v) for v in fila if isinstance(v, (int, float))]   # sin la etiqueta de la fila
+                if len(nums) != len(fila) - (0 if isinstance(fila[0], (int, float)) else 1):
+                    raise ValueError(f"la fila {fila} tiene celdas que no son números")
+                tabla.append(nums)
 
             if not tabla or not tabla[0]:
                 st.error("Ingresa una tabla valida.")

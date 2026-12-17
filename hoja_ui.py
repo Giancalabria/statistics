@@ -10,8 +10,10 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import streamlit as st
 
 from interprete.hoja import texto_plano
+from interprete.texto import fmt, fmt_sig
 from interprete.modelo import Analisis, Inciso
 from interprete.resolver import FaltaDato, Resultado, resolver_inciso
+from solver import muestra
 
 
 def mostrar_hoja(res: Resultado, tipo: str, titulo: bool = True) -> None:
@@ -95,3 +97,46 @@ def mostrar_paso_a_paso(tema: str, incisos: Sequence[Tuple[str, Dict]], datos: D
         if len(incisos) > 1:
             st.markdown(f"#### {res.titulo}")
         mostrar_hoja(res, tipo, titulo=False)
+
+
+def entrada_muestra(prefijo: str, por_defecto_datos: bool = True) -> Tuple[Optional[Dict], Optional[Dict]]:
+    """La muestra, una sola vez: los datos sueltos pegados como vengan, o el resumen (n, x̄, S).
+
+    Devuelve (datos para el resolver, resumen {n, xbar, s}); (None, None) si falta algo. Con los datos sueltos el
+    resolver escribe el paso «Procesar la muestra» (x̄ = Σxᵢ/n, S = √…) y n es la cantidad de datos leídos, que es
+    la que se resta en «cuántas más».
+    """
+    opciones = ["Datos sueltos (pegar la lista)", "Resumen (n, x̄, S)"]
+    modo = st.radio("¿Cómo vienen los datos de la muestra?", opciones if por_defecto_datos else opciones[::-1],
+                    key=f"{prefijo}_modo_datos", horizontal=True)
+    if modo.startswith("Datos"):
+        texto = st.text_area("Datos de la muestra, como vengan en el enunciado: separados por | ; espacios, guiones o "
+                             "saltos de línea, con coma o punto decimal (0,418|0,399|0,398 o 14,2 - 15,8 - 13,9)",
+                             key=f"{prefijo}_datos_texto", height=90)
+        if not texto.strip():
+            st.info("Pegá los datos para calcular n, x̄ y S.")
+            return None, None
+        try:
+            datos = muestra.leer_datos(texto)
+            r = muestra.resumen_muestra(datos)
+        except ValueError as e:
+            st.error(str(e))
+            return None, None
+        st.success(f"Se leyeron **n = {r.n} datos** → x̄ = {fmt(r.xbar, 6)} ; S = {fmt_sig(r.s, 4)} "
+                   f"(S² = {fmt_sig(r.s ** 2, 4)})")
+        with st.expander(f"Ver los {r.n} datos leídos (controlar que sean todos: si el enunciado dice otro n, "
+                         "manda la cantidad de datos)"):
+            st.write(" | ".join(f"{k}) {fmt(x, 6)}" for k, x in enumerate(datos, 1)))
+        return {"datos": datos}, {"n": r.n, "xbar": r.xbar, "s": r.s}
+    c1, c2, c3 = st.columns(3)
+    n = c1.number_input("Tamaño de muestra (n)", min_value=2, step=1, value=None, key=f"{prefijo}_res_n")
+    xbar = c2.number_input("Media muestral (x̄)", value=None, format="%.6f", key=f"{prefijo}_res_xbar")
+    s = c3.number_input("Desvío muestral (S)", min_value=0.0, value=None, format="%.6f", key=f"{prefijo}_res_s",
+                        help="Si te dan la varianza S², poné su raíz.")
+    if n is None or s is None:
+        st.info("Completá al menos n y S (x̄ hace falta para el ensayo y el intervalo de la media).")
+        return None, None
+    d = {"n": int(n), "desvio": s}
+    if xbar is not None:
+        d["xbar"] = xbar
+    return d, {"n": int(n), "xbar": xbar, "s": s}

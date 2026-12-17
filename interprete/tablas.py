@@ -158,13 +158,28 @@ def a_texto(tabla: Tabla) -> str:
     return "\n".join(lineas)
 
 
+def _tokens_pegados(linea: str) -> List[str]:
+    """Como `_tokens`, y además «35, 37» (coma con espacio) separa columnas."""
+    if not re.search(r"[|\t;]", linea) and re.search(r",\s", linea):
+        linea = re.sub(r",\s+", " | ", linea)
+    return _tokens(linea)
+
+
 def desde_texto_editado(texto: str) -> Optional[Tabla]:
-    """Inversa de `a_texto`: primera línea encabezados, las demás filas."""
+    """Tabla pegada en cualquier página (calculadoras e intérprete): una fila por renglón, columnas separadas con
+    | ; tab, espacios o «, ». El encabezado es **opcional**: si el primer renglón es todo números o intervalos, es
+    una fila de datos y las columnas se llaman c1, c2… (antes se perdía como encabezado)."""
     lineas = [l for l in texto.strip().splitlines() if l.strip()]
-    if len(lineas) < 2:
+    if not lineas:
         return None
-    cols = [p.strip() for p in re.split(r"[|\t;]", lineas[0]) if p.strip()]
-    filas = [[_celda(t) for t in _tokens(l)] for l in lineas[1:]]
+    primera = [_celda(t) for t in _tokens_pegados(lineas[0])]
+    con_encabezado = not all(isinstance(c, (int, float)) or (isinstance(c, str) and RE_INTERVALO.match(c))
+                             for c in primera if c is not None)
+    if con_encabezado and len(lineas) < 2:
+        return None
+    cuerpo = lineas[1:] if con_encabezado else lineas
+    cols = [p.strip() for p in re.split(r"[|\t;]", lineas[0]) if p.strip()] if con_encabezado else []
+    filas = [[_celda(t) for t in _tokens_pegados(l)] for l in cuerpo]
     if not cols or len(cols) != len(filas[0]):
         cols = [f"c{i + 1}" for i in range(len(filas[0]))]
     return {"columnas": cols, "filas": filas}

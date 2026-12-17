@@ -435,7 +435,7 @@ def test_tema_iv_hilanderia_reduccion_12():
     a, b, c = resolver(an)
     assert "RECHAZA H0" in a.resumen and "NO" not in a.resumen
     assert any(p.startswith("**5 · Regla de decisión") for p in a.pasos)
-    assert any(p.startswith("**Justificación de H0**") for p in a.pasos)
+    assert any(p.startswith("**Justificación de H0**") for p in a.pasos + a.notas)   # para controlar (plegada)
     assert b.numeros[0] == pytest.approx(0.1779, abs=1e-4)
     assert c.numeros[0] == 128
 

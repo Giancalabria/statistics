@@ -19,7 +19,13 @@ def _signo(texto: str, n) -> float:
 
 
 def _numeros(texto: str) -> List[float]:
-    return [_signo(texto, n) * n.valor for n in buscar_numeros(texto)]
+    """Lista pegada: el mismo lector que las calculadoras (`muestra.leer_datos`); si no lo entiende (texto mezclado
+    con palabras), se buscan los números sueltos."""
+    from solver.muestra import leer_datos
+    try:
+        return leer_datos(texto)
+    except ValueError:
+        return [_signo(texto, n) * n.valor for n in buscar_numeros(texto)]
 
 
 def a_texto(valor: Any, tipo: str) -> str:

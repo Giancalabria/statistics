@@ -34,7 +34,8 @@ class Numero:
 
 
 # Unidades que pueden venir pegadas al número ('4.6kg', '15cm', '30min').
-UNIDAD_PEGADA = r"(?:kg|grs?|g|mg|cm|mm|km|m|lts?|l|ml|hs|h|min|seg|s|kwh|w|[º°]c?)\b"
+# «620μ» (micrones, final 15/07/25), «5µm», «3ms», «40ppm»: la unidad pegada no impide leer el número
+UNIDAD_PEGADA = r"(?:kg|grs?|g|mg|cm|mm|km|m|lts?|l|ml|hs|h|min|seg|s|ms|kwh|w|ppm|[μµ]m?|[º°]c?)(?![a-z])"
 
 # 1.250 | 1.167,88 | 2,5217 | 0.3222 | 15 | 1/37 | 4.6kg
 RE_NUM = re.compile(
@@ -103,7 +104,7 @@ class ListaDatos:
     etiqueta: str  # texto previo inmediato (p. ej. 'Ración “A”:')
 
 
-_SEP = r"(?:\s*[–\-;]\s*|\s+y\s+|\s+)"
+_SEP = r"(?:\s*[–\-;|]\s*|\s+y\s+|\s+)"   # «0,418|0,399|…» (recuperatorio 03/12/26; antes no se leían)
 
 
 def buscar_listas(texto: str, minimo: int = 3) -> List[ListaDatos]:

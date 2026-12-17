@@ -26,8 +26,11 @@ UNIDADES = (r"kg|kilos?|kilogramos?|g|gr|grs|gramos?|mg|miligramos?|toneladas?|t
             r"\$|pesos|d[oó]lares|u\$s|us\$|euros?|"
             r"kwh|kw|watts?|w|voltios?|volts?|v|amperes?|ohms?|mpa|kpa|psi|bar|"
             r"°c|grados|calor[ií]as|kcal|ppm|mg/l|km/h|m/s|rpm|"
-            r"puntos?|unidades|piezas|libras?|onzas?|pulgadas?|milisegundos?|ms|newtons?|n")
-_RE_UNIDAD = re.compile(r"^\s*((?:" + UNIDADES + r")(?:\s*(?:por|/)\s*(?:hora|h|d[ií]a|mes|semana|minuto|min|kg|litro|unidad|año|km|m2|m²|hect[aá]rea|ha)s?)?)(?![a-záéíóúñ])", re.I)
+            r"puntos?|unidades|piezas|libras?|onzas?|pulgadas?|milisegundos?|ms|newtons?|n|"
+            r"μm|µm|μ|µ|micrones|micr[oó]n|micras?|ppm|p\.p\.m\.")   # «620μ» (final 15/07/25)
+# «Tn/mm2», «Kg/mm²», «cm3/cm2/s»: la unidad compuesta entera (finales 12/12/24 y 15/12/25), no solo «Tn»
+_POR = r"(?:\s*/\s*(?:[a-zμµ°]{1,6}[0-9²³]?)(?![a-záéíóúñ]))*"
+_RE_UNIDAD = re.compile(r"^\s*((?:" + UNIDADES + r")(?:\s*(?:por|/)\s*(?:hora|h|d[ií]a|mes|semana|minuto|min|kg|litro|unidad|año|km|m2|m²|hect[aá]rea|ha)s?)?" + _POR + r")(?![a-záéíóúñ])", re.I)
 CLAVES_NUM = ("xbar", "mu0", "desvio", "sigma0", "mu1", "e", "xbar1", "xbar2", "s1", "s2")
 
 
@@ -66,18 +69,50 @@ def detectar_unidad(texto: str, datos: Dict) -> Optional[str]:
     return None
 
 
-_RE_MEDIDA = re.compile(r"\b(?:medid[oa]s?|se miden?|mid[eé]ndose|expresad[oa]s?|registrad[oa]s?|en unidades de)\b"
-                        r"[^.;]{0,50}?\ben\s+((?:" + UNIDADES + r"))(?![a-záéíóúñ])", re.I)
+_RE_MEDIDA = re.compile(r"\b(?:medid[oa]s?|se miden?|mid[eé]ndose|expresad[oa]s?|registrad[oa]s?|en unidades de|"
+                        r"siguientes\s+[a-záéíóúñ]{4,}|[a-záéíóúñ]{3,}(?:ad|id)[oa]s)\b"   # «los siguientes rendimientos
+                        # en quintales por parcela», «los volúmenes cosechados en toneladas» (guía V-7, V-9)
+                        r"[^.;]{0,50}?\ben\s+((?:" + UNIDADES + r")" + _POR + r")(?![a-záéíóúñ])", re.I)
 
 
-_RE_PARENTESIS = re.compile(r"\(\s*(?:(?:valores|datos|medidos|medidas|expresados|expresadas)\s+)?(?:en\s+)?((?:" + UNIDADES + r")(?:\s*(?:por|/)\s*[a-záéíóúñ]+)?)\s*\)", re.I)
+_RE_PARENTESIS = re.compile(r"\(\s*(?:(?:valores|datos|medidos|medidas|expresados|expresadas)\s+)?(?:en\s+)?((?:" + UNIDADES + r")(?:\s*(?:por|/)\s*[a-záéíóúñ]+)?)(?:\s+de\s+[a-záéíóúñ ]{3,30})?\s*\)", re.I)   # «(en μ de espesor)»
 
 
 def unidad_en_palabras(texto: str) -> Optional[str]:
     """«… y se mide su espesor en milímetros» → 'milímetros'; «(quintales por parcela)» → 'quintales por parcela'
     (cuando la unidad no está pegada a un número)."""
-    m = _RE_MEDIDA.search(texto) or _RE_PARENTESIS.search(texto)
-    return m.group(1) if m else None
+    m = _RE_MEDIDA.search(texto)
+    if m:
+        return m.group(1)
+    for m in _RE_PARENTESIS.finditer(texto):
+        if re.fullmatch(r"[A-Z]", m.group(1)):
+            continue    # «Desvío std. (S)», «Vasalli (V)»: la sigla de algo, no segundos ni voltios
+        return m.group(1)
+    return None
+
+
+def variable_de_tabla_discreta(tablas) -> Optional[str]:
+    """Bondad de ajuste con una tabla de valores y frecuencias: lo que se observa es el encabezado de la primera
+    columna. «Número obtenido | Cantidad de ocurrencias» → 'número obtenido'; «Zonas | Cantidad de instalaciones» →
+    'zona de las instalaciones'; «Cantidad de reclamos (r) | Ocurrencias» → 'cantidad de reclamos'."""
+    for tb in tablas or []:
+        cols = [str(c) for c in (tb.get("columnas") or [])]
+        if len(cols) < 2:
+            continue
+        cab = re.sub(r"\s*\([^()]*\)\s*", " ", cols[0]).strip()
+        if not re.fullmatch(r"[A-Za-zÁÉÍÓÚÑáéíóúñü ]{3,40}", cab) or re.match(r"(clase|intervalo|x|r|valor)\b", cab, re.I):
+            return None
+        cab = cab[0].lower() + cab[1:]
+        w, _, resto = cab.partition(" ")
+        if not resto and re.search(r"[^aeiou]as$|[^aeiou]os$", w) and len(w) > 4:   # 'Zonas' → 'zona'
+            cab = w[:-1]
+        m = re.match(r"\s*cantidad\s+de\s+([a-záéíóúñ]+)", re.sub(r"\([^()]*\)", "", cols[1]), re.I)
+        if m and not resto and not re.match(r"(ocurrencias|veces|casos|observaciones|d[ií]as|frecuencias?)$",
+                                            m.group(1), re.I):
+            from .hoja_resto import articulo
+            cab += f" de {articulo(m.group(1))} {m.group(1)}"
+        return cab
+    return None
 
 
 def variable_de_tabla(tablas) -> Optional[tuple]:
@@ -96,6 +131,106 @@ def variable_de_tabla(tablas) -> Optional[tuple]:
             var = var[0].lower() + var[1:]
         return var, m.group(2).strip()
     return None
+
+
+_W = (r"(?!(?:el|la|los|las|un|una|su|sus|del|que|con|por|ambos|ambas|cada|dos|tres|todos|todas|este|esta|estos|estas|"
+      r"ese|esa|esos|esas|ellos|ellas|ella|mismo|misma|mismos|mismas|siguientes?|toda|todo)\b)[a-záéíóúñü]{3,}")
+_NO_VARIABLE = {"media", "muestra", "varianza", "desvío", "desvio", "diferencia", "valor", "resultado", "resultados",
+                "número", "numero", "tamaño", "error", "nivel", "riesgo", "porcentaje", "proporción", "proporcion",
+                "cantidad", "total", "dato", "datos", "relación", "relacion", "aumento", "reducción", "reduccion",
+                "incremento", "disminución", "disminucion", "mejora", "cambio", "estimación", "intervalo", "ensayo",
+                "prueba", "control", "lote", "producto", "marca", "máquina", "maquina", "proveedor", "equipo", "medidas",
+                "medida", "mediciones", "medición", "medicion", "observaciones", "registros", "lecturas", "siguientes"}
+_RE_VARIABLE = [
+    # «el espesor de deposición promedio de zinc», «el tiempo medio de armado», «su resistencia a la tracción media»
+    re.compile(r"\b(?:el|la|los|las|su|sus|un|una)\s+(" + _W + r"(?:\s+(?:de|del|de la|a la|al|en)\s+" + _W + r")?)\s+"
+               r"(?:promedio|medi[oa]s?)(\s+de\s+" + _W + r")?\b", re.I),
+    # «resultados de rigidez (medido en Kg/mm²…)», «resultados de pesos (medidos en Kg)»
+    re.compile(r"\bresultados\s+de\s+(" + _W + r"(?:\s+de\s+" + _W + r")?)\s*\(\s*(?:medid|en\s)", re.I),
+    # «la desviación estándar de ferritina en suero (mg/l)»
+    re.compile(r"\b(?:desviaci[oó]n est[aá]ndar|desv[ií]o|varianza|media|promedio)\s+de\s+(" + _W +
+               r"(?:\s+en\s+" + _W + r")?)\s*\(", re.I),
+    # «se midió la presión arterial sistólica (en mmHg)», «las ventas semanales (en miles de pesos)»
+    re.compile(r"\b(?:el|la|los|las)\s+(" + _W + r"(?:\s+(?:de\s+)?" + _W + r"){0,3})\s*\(\s*en\s+[^()]{1,30}\)", re.I),
+]
+# «el peso de los ovillos de hilo» → 'peso de un ovillo de hilo'; «los pesos de suelas de goma» → 'peso de una suela
+# de goma'; «el espesor de las láminas de plástico» → 'espesor de una lámina de plástico' (lo que se mide en CADA unidad)
+_MEDIDAS = (r"peso|espesor|di[aá]metro|longitud|largo|ancho|altura|resistencia|tiempo|duraci[oó]n|contenido|volumen|"
+            r"temperatura|presi[oó]n|consumo|rendimiento|dimensi[oó]n|concentraci[oó]n|velocidad|densidad|dureza|costo|"
+            r"precio|gasto|ingreso|demanda|edad|estatura|carga|vida [uú]til")
+_RE_MEDIDA_DE = re.compile(r"\b(?:el|la|los|las|sus?)\s+(" + _MEDIDAS + r")(?:s|es)?(?:\s+(?:promedio|medi[oa]s?))?\s+de\s+(?:(los|las)\s+)?(" + _W +
+                           r")((?:\s+de\s+" + _W + r")?)\b", re.I)
+
+
+def _una_unidad(art: Optional[str], sust: str, resto: str) -> Optional[str]:
+    """'los' + 'ovillos' → 'un ovillo'; sin artículo y en singular ('espera') queda como está."""
+    w = sust.lower()
+    plural = w.endswith("s") and len(w) > 4
+    if not art and not plural:          # «tiempo de armado de circuitos» → «tiempo de armado de un circuito»
+        m = re.match(r"\s+de\s+(\S+)$", resto)
+        otra = _una_unidad(None, m.group(1), "") if m else None
+        return sust + (f" de {otra}" if otra and otra.startswith(("un ", "una ")) else resto)
+    if not plural:
+        return None                      # «el tiempo de la operación»: no es «cada unidad»
+    if re.search(r"[^aeiou]iones$", w):
+        sing = w[:-5] + "ión"
+    elif re.search(r"(?:or|ar|al|el|il|ol|ul|ón|án|én|ín)es$", w):
+        sing = w[:-2]
+    else:
+        sing = w[:-1]
+    fem = (art or "").lower() == "las" or (not art and re.search(r"(a|ión|dad)$", sing))
+    return f"{'una' if fem else 'un'} {sing}{resto}"
+
+
+_RE_EN_PARENTESIS = re.compile(r"\b(?:el|la|los|las)\s+" + _W + r"(?:\s+(?:de\s+)?" + _W + r"){0,3}\s*\(\s*en\s+"
+                               r"([^()]{1,30}?)\s*\)", re.I)
+
+
+def unidad_del_parentesis(texto: str) -> Optional[str]:
+    """«la presión arterial sistólica (en mmHg)» → 'mmHg'; «las ventas semanales (en miles de pesos)» → 'miles de
+    pesos'. La unidad la dice el enunciado al lado de lo que se mide."""
+    m = _RE_EN_PARENTESIS.search(texto or "")
+    return m.group(1).strip() if m else None
+
+
+def _singular(frase: str) -> str:
+    """'pesos' → 'peso'; 'producciones' → 'producción' (solo la primera palabra; 'ventas' queda)."""
+    w, _, resto = frase.partition(" ")
+    if re.search(r"[^aeiou]iones$", w):
+        w = w[:-5] + "ión"
+    elif w.endswith("úmenes"):          # 'volúmenes' → 'volumen'
+        w = w[:-6] + "umen"
+    elif w.endswith("os") and len(w) > 4:
+        w = w[:-1]
+    return (w + (" " + resto if resto else "")).strip()
+
+
+def variable_del_texto(texto: str) -> Optional[str]:
+    """Lo que se mide, dicho en el enunciado (sin IA): «el espesor de deposición promedio de zinc» → 'espesor de
+    deposición de zinc'; «resultados de rigidez (medido en Kg/mm²)» → 'rigidez'. La primera mención gana (el planteo
+    antes que los incisos). None si no hay una frase así."""
+    hallados = []
+    for rx in _RE_VARIABLE:
+        for m in rx.finditer(texto or ""):
+            nucleo = m.group(1).strip()
+            if normalizar(nucleo.split()[0]) in {normalizar(x) for x in _NO_VARIABLE}:
+                continue
+            resto = m.group(2) if m.lastindex and m.lastindex >= 2 and m.group(2) else ""
+            hallados.append((m.start(), _singular((nucleo + resto).strip())))
+            break
+    for m in _RE_MEDIDA_DE.finditer(texto or ""):
+        unidad = _una_unidad(m.group(2), m.group(3), m.group(4) or "")
+        if unidad and normalizar(m.group(3)) not in {normalizar(x) for x in _NO_VARIABLE}:
+            hallados.append((m.start(), f"{m.group(1).lower()} de {unidad}"))
+            break
+    if not hallados:
+        return None
+    hallados.sort()
+    primero = hallados[0][1]
+    # «se registró el tiempo (en minutos) …» y después «el tiempo medio de armado»: gana la frase más completa
+    # del mismo sustantivo
+    mas_larga = [v for _, v in hallados[1:] if v.startswith(primero + " ")]
+    return max(mas_larga, key=len) if mas_larga else primero
 
 
 TEMAS_CHI = ("chi_contingencia", "chi_ajuste")
@@ -160,9 +295,9 @@ def con_unidades(texto: str, tema: str, d: Dict) -> str:
     if not texto or tema not in TEMAS_UNIDAD:
         return texto
     if var:
-        de = "del" if re.match(r"(el)\b", var) else "de"
-        nombre = re.sub(r"^el\s+", "", var) if de == "del" else var
-        texto = re.sub(r"\b(la media poblacional|el total poblacional)\b(?! de)", lambda m: f"{m.group(1)} {de} {nombre}",
+        from .hoja_resto import de as _de
+        nombre = re.sub(r"^(el|la|los|las)\s+", "", var)
+        texto = re.sub(r"\b(la media poblacional|el total poblacional)\b(?! de)", lambda m: f"{m.group(1)} {_de(nombre)}",
                        texto, count=1)
     if not u:
         return texto
@@ -328,7 +463,8 @@ def h1_en_palabras(texto: str, tema: str, d: Dict) -> str:
     if not var or not texto:
         return texto
     u = (d.get("unidad") or "").strip()
-    nombre = {"media": f"la media de {var}", "varianza": f"el desvío de {var}", "proporcion": f"la proporción de {var}"}
+    from .hoja_resto import de as _de
+    nombre = {"media": f"la media {_de(var)}", "varianza": f"el desvío {_de(var)}", "proporcion": f"la proporción de {var}"}
     if tema not in nombre:
         return texto
     sim = {"media": "μ", "varianza": "σ", "proporcion": "p"}[tema]

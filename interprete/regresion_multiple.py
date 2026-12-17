@@ -784,7 +784,7 @@ def informe_tabla(tabla: TablaLeida, para_predecir: bool = False, vars_: Optiona
     res.resumen = f"elegido: f({' ; '.join(ex.elegido.variables)})"
     res.conclusion = (f"Del análisis exploratorio, el mejor modelo candidato es y = f({' ; '.join(ex.elegido.variables)}) "
                       f"(variables {nom}): {ex.motivo}. "
-                      + _eliminados_txt(ex) + f" Quedaron {len(ex.quedan)} candidato(s). "
+                      + _eliminados_txt(ex) + (f" Quedó 1 candidato. " if len(ex.quedan) == 1 else f" Quedaron {len(ex.quedan)} candidatos. ")
                       + "Falta confirmar con los ensayos individuales (H0: βᵢ = 0) que todas sus variables aporten.")
     return res
 
@@ -876,7 +876,9 @@ def informe_excel(sal: SalidaExcel, alpha: float = 0.05, criterio: str = "bilate
                           + (f" y se rehace la regresión (Análisis de datos → Regresión) con {_y_lista(resto)}. Los "
                              "coeficientes cambian al rehacerla: se interpretan los del modelo nuevo."
                              if resto else " y no queda ninguna variable.")
-                          + (f" Aportan {_y_lista(quedan)}." if quedan else " Ninguna variable aporta explicación."))
+                          + ((f" {'Aporta' if len(quedan) == 1 else 'Aportan'} "
+                              f"{_y_lista([_nombre_var(v, vars_) for v in quedan])}.") if quedan
+                             else " Ninguna variable aporta explicación."))
         if not quedan:
             res.avisos.append("Ninguna variable resulta significativa: si es el modelo con todas las variables, puede "
                               "ser que haya variables que no sirven y «tapan» a las otras (problema 6, clase 26/11: "

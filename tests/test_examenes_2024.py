@@ -84,11 +84,12 @@ def test_R1_presentacion_como_exige_el_profesor():
     conclusión y, como son llegadas por minuto, «sigue el modelo Poisson» (proceso físico), no el condicional."""
     an, (r,) = _res("R1")
     texto = "\n".join(r.pasos)
-    assert "El enunciado no lo fija: se elige y se justifica" in texto
+    assert "El enunciado no lo fija: se lo fija antes de ver los datos" in texto
     assert "Σ xᵢ·Foᵢ / N = 526/50 = 10,52" in texto
     assert "χ²(0,05; 6) = 1,6354: no hay sospecha" in texto
     assert "| ≤ 4 a 6 | 3 | 0,1006 | 5,0306 |" in texto           # Fe con 4 decimales
-    assert "se puede afirmar que la variable sigue el modelo Poisson con m = 10,52" in r.conclusion
+    assert "se puede afirmar que la llegada de vehículos/minuto a la estación de peajes sigue el modelo Poisson con " \
+           "m = 10,52" in r.conclusion
     assert "Si además" not in r.conclusion and "N = 50 < 60" in r.conclusion
 
 
@@ -114,9 +115,9 @@ def test_R3_presentacion_como_exige_el_profesor():
     an, (r,) = _res("R3")
     assert (an.datos["nombre1"], an.datos["nombre2"]) == ("adultos jóvenes", "varones adultos mayores")
     texto = "\n".join(r.pasos)
-    assert "El enunciado dice qué se quiere probar** («Confirman estos datos la conclusión del \"paper\" citado»)" in texto
+    assert "Lo que se quiere probar («Confirman estos datos la conclusión del \"paper\" citado») va en H1" in texto
     assert "criterio pesimista: hay" not in texto.lower()
-    assert "la varianza de adultos jóvenes es mayor que la de varones adultos mayores" in r.conclusion
+    assert "la varianza de la ferritina en suero de los adultos jóvenes es mayor que la de los varones adultos mayores" in r.conclusion
     assert "Normales y las muestras independientes" in texto      # la distribución justificada
 
 
